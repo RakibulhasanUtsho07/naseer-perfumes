@@ -11,6 +11,7 @@ export default function HeroSection() {
   return (
     <section className="cinematic-hero" aria-labelledby="cinematic-hero-title">
       <div className="cinematic-hero__bottle-stage">
+        <div className="cinematic-hero__bottle-wrap">
         <Link
           href={`/products/${heroProduct.slug}`}
           className="cinematic-hero__bottle"
@@ -24,7 +25,6 @@ export default function HeroSection() {
             sizes="(max-width: 760px) 38vw, 220px"
             style={{
               objectFit: "contain",
-              mixBlendMode: "multiply",
               filter: "drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55))",
               transform: "scaleX(0.72)",
             }}
@@ -33,8 +33,13 @@ export default function HeroSection() {
             <span className="cinematic-hero__label-brand">NASEER</span>
             <span className="cinematic-hero__label-sub">PERFUMES</span>
             <span className="cinematic-hero__label-number">NO. 01</span>
-          </span>
         </Link>
+        <span className="cinematic-hero__bottle-label" aria-hidden="true">
+          <span className="cinematic-hero__label-brand">NASEER</span>
+          <span className="cinematic-hero__label-sub">PERFUMES</span>
+          <span className="cinematic-hero__label-number">NO. 01</span>
+        </span>
+        </div>
       </div>
 
       <div className="cinematic-hero__copy">
