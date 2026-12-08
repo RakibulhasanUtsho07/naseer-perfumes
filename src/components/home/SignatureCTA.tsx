@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function SignatureCTA() {
   return (
-    <section className="naseer-signature-cta naseer-signature-moment" aria-labelledby="signature-cta-title">
+    <section className="naseer-signature-moment" aria-labelledby="signature-cta-title">
       <div className="naseer-signature-moment__copy">
         <span className="naseer-cinema-kicker"><span aria-hidden="true" />YOUR NEXT SIGNATURE</span>
         <p className="naseer-signature-moment__overline">MAKE IT YOURS</p>
