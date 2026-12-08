@@ -2928,3 +2928,64 @@ button:disabled {
   mix-blend-mode: multiply;
   filter: brightness(1.42) contrast(1.04) saturate(1.16);
 }
+
+
+.naseer-fragrance-card__bottle-label {
+  position: absolute;
+  top: 72%;
+  left: 50%;
+  z-index: 2;
+  width: 35%;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 1px solid rgba(222, 183, 118, 0.92);
+  background: linear-gradient(145deg, rgba(48, 26, 11, 0.94), rgba(22, 13, 7, 0.96));
+  box-shadow: 0 0 0 2px rgba(49, 30, 15, 0.25), 0 5px 16px rgba(0, 0, 0, 0.26);
+  color: #e8c68b;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.naseer-fragrance-card__bottle-label strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(8px, 0.9vw, 11px);
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  line-height: 1;
+}
+
+.naseer-fragrance-card__bottle-label small {
+  color: rgba(240, 219, 184, 0.88);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 2.1px;
+  line-height: 1;
+}
+
+.naseer-fragrance-card__bottle-label em {
+  margin-top: 2px;
+  color: #f0dcb8;
+  font-size: 5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .naseer-fragrance-card__bottle-label {
+    top: 72%;
+    min-height: 45px;
+    width: 38%;
+  }
+
+  .naseer-fragrance-card__bottle-label strong {
+    font-size: 8px;
+  }
+}
