@@ -3245,3 +3245,8 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .naseer-world-card__image,.naseer-signature-moment__image,.naseer-collection-showcase__filters button { transition: none; }
 }
+
+/* Prevent legacy centered CTA spacing/decorations from leaking into the split scene. */
+.naseer-signature-moment { padding: 0; text-align: left; }
+.naseer-signature-moment::before,
+.naseer-signature-moment::after { content: none; display: none; }
