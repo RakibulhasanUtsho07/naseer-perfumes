@@ -4,15 +4,12 @@ on:
   pull_request:
     branches:
       - main
-  push:
-    branches:
-      - design/luxury-editorial-refresh
 
 permissions:
   contents: read
 
 concurrency:
-  group: storefront-quality-${{ github.ref }}
+  group: storefront-quality-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
