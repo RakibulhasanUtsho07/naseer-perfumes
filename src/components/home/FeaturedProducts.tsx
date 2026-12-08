@@ -30,7 +30,7 @@ export default function FeaturedProducts() {
       : products.filter((product) => product.category === activeCategory);
 
   return (
-    <section id="collection" className="featured-section naseer-collection-showcase" aria-labelledby="collection-heading">
+    <section id="collection" className="naseer-collection-showcase" aria-labelledby="collection-heading">
       <div className="container-shell">
         <div className="naseer-collection-showcase__intro">
           <div>
