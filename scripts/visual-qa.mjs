@@ -175,6 +175,7 @@ try {
       { name: "collection", selector: "#collection" },
       { name: "brand-story", selector: "#story" },
       { name: "signature-cta", selector: ".naseer-signature-cta" },
+      { name: "footer", selector: "footer#contact" },
     ];
     for (const section of sectionCaptures) {
       const sectionLocator = page.locator(section.selector);
