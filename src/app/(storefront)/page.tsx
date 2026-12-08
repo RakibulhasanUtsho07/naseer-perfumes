@@ -5,6 +5,7 @@ import DiscoveryGiftSection from "@/components/home/DiscoveryGiftSection";
 import BrandStory from "@/components/home/BrandStory";
 import SignatureCTA from "@/components/home/SignatureCTA";
 import ReviewsSection from "@/components/home/ReviewsSection";
+import SocialHubSection from "@/components/home/SocialHubSection";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <BrandStory />
       <SignatureCTA />
       <ReviewsSection />
+      <SocialHubSection />
     </main>
   );
 }

@@ -9,22 +9,22 @@ export type JournalDraft = {
 export const journalDrafts: JournalDraft[] = [
   {
     slug: "building-a-signature",
-    title: "[FILL] Building a personal fragrance signature",
-    excerpt: "[FILL: Editorial introduction to choosing a fragrance that feels personal.]",
+    title: "Building a Personal Fragrance Signature",
+    excerpt: "[FILL: Approved introduction about choosing a personal fragrance signature.]",
     status: "draft",
     category: "THE PERSONAL EDIT",
   },
   {
     slug: "understanding-scent-notes",
-    title: "[FILL] Understanding the layers of a fragrance",
-    excerpt: "[FILL: Editorial introduction to top, heart and base notes.]",
+    title: "Understanding the Layers of a Fragrance",
+    excerpt: "[FILL: Approved introduction to top, heart and base notes.]",
     status: "draft",
     category: "SCENT JOURNAL",
   },
   {
     slug: "fragrance-through-the-seasons",
-    title: "[FILL] Fragrance through the seasons",
-    excerpt: "[FILL: Editorial introduction to seasonal fragrance preferences.]",
+    title: "Fragrance Through the Seasons",
+    excerpt: "[FILL: Approved editorial introduction to seasonal fragrance preferences.]",
     status: "draft",
     category: "THE FRAGRANCE EDIT",
   },

@@ -14,7 +14,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: JournalPostProps): Promise<Metadata> {
   const { slug } = await params;
   const post = journalDrafts.find((item) => item.slug === slug);
-  return { title: post?.title ?? "Journal story" };
+  if (!post) return { title: "Journal story", robots: { index: false, follow: false } };
+  return {
+    title: post.title,
+    description: post.excerpt,
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function JournalPostPage({ params }: JournalPostProps) {
@@ -24,12 +29,12 @@ export default async function JournalPostPage({ params }: JournalPostProps) {
 
   return (
     <EditorialPage
-      eyebrow={`THE NASEER JOURNAL · ${post.category}`}
-      title={<>A story<br /><em>in progress.</em></>}
-      description={post.title}
+      eyebrow={`THE NASEER JOURNAL · ${post.category} · DRAFT`}
+      title={<>{post.title.split(" ").slice(0, 2).join(" ")}<br /><em>in progress.</em></>}
+      description={post.excerpt}
     >
-      <p>{post.excerpt}</p>
       <p><span className="editorial-page__placeholder">DRAFT — REPLACE WITH APPROVED ARTICLE COPY</span></p>
+      <p>This article is not published yet. Its final editorial copy will be added after review.</p>
       <Link href="/journal" className="text-link">← BACK TO JOURNAL</Link>
     </EditorialPage>
   );

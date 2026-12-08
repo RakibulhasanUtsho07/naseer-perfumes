@@ -12,6 +12,7 @@ const footerColumns = [
       { label: "Our story", href: "/our-story" },
       { label: "Find your scent", href: "/find-your-scent" },
       { label: "The journal", href: "/journal" },
+      { label: "Social hub", href: "/social" },
     ],
   },
   {

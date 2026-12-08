@@ -15,6 +15,7 @@ const navigation = [
   { label: "COLLECTION", href: "/collection" },
   { label: "OUR STORY", href: "/our-story" },
   { label: "JOURNAL", href: "/journal" },
+  { label: "SOCIAL HUB", href: "/social" },
   { label: "STORES", href: "/stores" },
   { label: "CONTACT", href: "/contact" },
 ];
