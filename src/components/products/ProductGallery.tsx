@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Rotate3D, ImageIcon, Maximize2, X } from "lucide-react";
 
 import type { ProductConcept } from "@/data/products";
@@ -16,9 +16,52 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
   const touchStartX = useRef(0);
+  const zoomCloseButtonRef = useRef<HTMLButtonElement>(null);
 
   const activeImage = product.images.find((image) => image.view === activeView);
   const imageFailed = activeImage !== undefined && failedImages.includes(activeImage.view);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const frame = window.requestAnimationFrame(() => zoomCloseButtonRef.current?.focus());
+
+    function handleLightboxKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setZoomOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const closeButton = zoomCloseButtonRef.current;
+      const lightbox = closeButton?.closest<HTMLElement>('[role="dialog"]');
+      const focusable = lightbox?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    window.addEventListener("keydown", handleLightboxKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", handleLightboxKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, [zoomOpen]);
 
   function handleImageError(viewId: string) {
     setFailedImages((current) => current.includes(viewId) ? current : [...current, viewId]);
@@ -141,9 +184,8 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
           role="dialog"
           aria-modal="true"
           aria-label={`Enlarged image of ${product.name}`}
-          onKeyDown={(event) => { if (event.key === "Escape") setZoomOpen(false); }}
         >
-          <button type="button" className="product-image-lightbox__close" onClick={() => setZoomOpen(false)} aria-label="Close enlarged image">
+          <button ref={zoomCloseButtonRef} type="button" className="product-image-lightbox__close" onClick={() => setZoomOpen(false)} aria-label="Close enlarged image">
             <X size={22} />
           </button>
           <div className="product-image-lightbox__stage">
