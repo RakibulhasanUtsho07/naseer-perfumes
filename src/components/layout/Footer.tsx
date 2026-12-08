@@ -3,9 +3,28 @@ import { ArrowUpRight } from "lucide-react";
 
 const COPYRIGHT_YEAR = 2026;
 
+const footerGroups = [
+  {
+    title: "EXPLORE",
+    links: [
+      { label: "Collection", href: "/collection" },
+      { label: "Our Story", href: "/our-story" },
+      { label: "Journal", href: "/journal" },
+    ],
+  },
+  {
+    title: "ASSISTANCE",
+    links: [
+      { label: "Stores", href: "/stores" },
+      { label: "Contact", href: "/contact" },
+      { label: "Shopping Bag", href: "/cart" },
+    ],
+  },
+];
+
 export default function Footer() {
   return (
-    <footer id="contact" className="site-footer naseer-footer-scene">
+    <footer className="site-footer naseer-footer-scene">
       <div className="container-shell">
         <div className="naseer-footer-scene__top">
           <div className="naseer-footer-scene__brand-column">
@@ -13,17 +32,22 @@ export default function Footer() {
               <span>NASEER</span>
               <small>PERFUMES</small>
             </Link>
-            <p>A world of fragrance. Discover a scent that reflects your own sense of style.</p>
+            <p>A personal fragrance. An expression that is entirely yours.</p>
           </div>
 
           <div className="naseer-footer-scene__navigation">
-            <span>EXPLORE</span>
-            <nav aria-label="Footer navigation">
-              <Link href="/">HOME <ArrowUpRight size={13} /></Link>
-              <Link href="/#collection">COLLECTION <ArrowUpRight size={13} /></Link>
-              <Link href="/#story">OUR STORY <ArrowUpRight size={13} /></Link>
-              <Link href="/#contact">CONTACT <ArrowUpRight size={13} /></Link>
-            </nav>
+            {footerGroups.map((group) => (
+              <div key={group.title} className="footer-link-group">
+                <span>{group.title}</span>
+                <nav aria-label={`${group.title.toLowerCase()} footer links`}>
+                  {group.links.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      {link.label.toUpperCase()} <ArrowUpRight size={13} />
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ))}
           </div>
 
           <div className="naseer-footer-scene__closing">
@@ -36,7 +60,7 @@ export default function Footer() {
 
         <div className="naseer-footer-scene__bottom">
           <span>© {COPYRIGHT_YEAR} NASEER PERFUMES. ALL RIGHTS RESERVED.</span>
-          <span>CRAFTED TO BE REMEMBERED</span>
+          <span>EST. 2026 · A PERSONAL FRAGRANCE</span>
           <Link href="/#top" aria-label="Back to top">BACK TO TOP ↑</Link>
         </div>
       </div>

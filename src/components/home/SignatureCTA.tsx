@@ -2,7 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { products } from "@/data/products";
+
+const aquaticProduct = products.find((product) => product.mood === "aquatic");
+const aquaticImage = aquaticProduct?.images.find((image) => image.view === "angle-45");
+
 export default function SignatureCTA() {
+  if (!aquaticProduct || !aquaticImage) return null;
+
   return (
     <section className="naseer-signature-moment" aria-labelledby="signature-cta-title">
       <div className="naseer-signature-moment__copy">
@@ -12,17 +19,16 @@ export default function SignatureCTA() {
         <p className="naseer-signature-moment__description">
           Find the fragrance that feels like you. Explore the world of Naseer.
         </p>
-        <Link href="/#collection" className="naseer-signature-moment__button">
-          EXPLORE COLLECTION
-          <ArrowUpRight size={17} />
+        <Link href="/collection" className="naseer-signature-moment__button">
+          EXPLORE COLLECTION <ArrowUpRight size={17} />
         </Link>
         <span className="naseer-signature-moment__index">N° 01 — N° 03</span>
       </div>
 
       <div className="naseer-signature-moment__visual">
         <Image
-          src="/images/products/aquatic/angle-45.webp"
-          alt="Naseer Perfumes Fresh and Aquatic fragrance bottle with water"
+          src={aquaticImage.src}
+          alt={aquaticImage.alt}
           fill
           sizes="(max-width: 760px) 100vw, 54vw"
           className="naseer-signature-moment__image"

@@ -2,12 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { products } from "@/data/products";
+
+const storyProduct = products.find((product) => product.mood === "floral-woody");
+
 export default function BrandStory() {
+  const storyImage = storyProduct?.images[0];
+  if (!storyProduct || !storyImage) return null;
+
   return (
     <section id="story" className="naseer-story-scene" aria-labelledby="naseer-story-title">
       <Image
-        src="/images/products/floral-woody/front.webp"
-        alt="Naseer Perfumes Floral and Woody collection arranged with flowers"
+        src={storyImage.src}
+        alt={storyImage.alt}
         fill
         sizes="100vw"
         className="naseer-story-scene__image"
@@ -26,17 +33,16 @@ export default function BrandStory() {
           <p className="naseer-story-scene__overline">MORE THAN A BOTTLE</p>
           <h2 id="naseer-story-title">Fragrance is the art<br />of being <em>remembered.</em></h2>
           <p className="naseer-story-scene__description">
-            A scent can shape a moment, bring a memory closer, and become part of your own story. Discover three distinct fragrance worlds from Naseer Perfumes.
+            A scent can shape a moment, bring a memory closer, and become part of your own story.
           </p>
-          <Link href="/#collection" className="naseer-story-scene__link">
-            DISCOVER THE COLLECTION
-            <span><ArrowUpRight size={17} /></span>
+          <Link href="/our-story" className="naseer-story-scene__link">
+            DISCOVER OUR STORY <span><ArrowUpRight size={17} /></span>
           </Link>
         </div>
 
         <div className="naseer-story-scene__bottomline">
           <span>WARM & AMBER&nbsp; / &nbsp;FRESH & AQUATIC&nbsp; / &nbsp;FLORAL & WOODY</span>
-          <span>NASEER PERFUMES · 03 FRAGRANCE WORLDS</span>
+          <span>NASEER PERFUMES · EST. 2026</span>
         </div>
       </div>
     </section>
