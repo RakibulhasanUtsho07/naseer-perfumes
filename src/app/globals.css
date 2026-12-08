@@ -3496,3 +3496,27 @@ button:disabled {
   .collection-index__image img,
   .search-palette__result-copy strong { transition: none; }
 }
+
+
+/* Phase 1 finishing touches */
+.footer-link-group { display: flex; flex-direction: column; gap: 16px; }
+.footer-link-group > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--gold);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+.naseer-footer-scene__navigation { display: grid; grid-template-columns: repeat(2, minmax(110px, max-content)); gap: clamp(22px, 4vw, 54px); }
+.naseer-footer-scene__navigation nav { display: grid; gap: 14px; }
+.naseer-world-card__tagline { max-width: 330px; margin-top: 7px; color: rgba(255,247,233,.72); font-size: 11px; line-height: 1.6; }
+.naseer-world-card__notes { margin-top: 9px; color: rgba(255,247,233,.66); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+.collection-showcase__all-link { display: flex; justify-content: flex-end; margin-top: 20px; }
+.collection-showcase__all-link a { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-size: 9px; font-weight: 600; letter-spacing: .15em; }
+.collection-showcase__all-link a:hover { color: var(--ivory); }
+.mobile-nav-search { display: inline-flex; align-items: center; gap: 10px; width: fit-content; border: 0; background: transparent; color: var(--gold); font-size: 10px; letter-spacing: .16em; }
+@media (max-width: 760px) {
+  .naseer-footer-scene__navigation { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+  .naseer-footer-scene__navigation a { font-size: 8px; }
+}
