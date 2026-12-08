@@ -1,25 +1,34 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export default function SignatureCTA() {
   return (
-    <section className="naseer-signature-cta" aria-labelledby="signature-cta-title">
-      <div className="naseer-signature-cta__inner">
-        <span className="naseer-editorial-kicker">
-          <span aria-hidden="true" />
-          YOUR NEXT SIGNATURE
-        </span>
-        <h2 id="signature-cta-title">
-          Leave a little
-          <br />
-          <em>of you</em> in the air.
-        </h2>
-        <p>Find the fragrance that feels like yours.</p>
-        <Link href="/#collection" className="naseer-signature-cta__button">
+    <section className="naseer-signature-cta naseer-signature-moment" aria-labelledby="signature-cta-title">
+      <div className="naseer-signature-moment__copy">
+        <span className="naseer-cinema-kicker"><span aria-hidden="true" />YOUR NEXT SIGNATURE</span>
+        <p className="naseer-signature-moment__overline">MAKE IT YOURS</p>
+        <h2 id="signature-cta-title">Leave a trace<br /><em>worth remembering.</em></h2>
+        <p className="naseer-signature-moment__description">
+          Find the fragrance that feels like you. Explore the world of Naseer.
+        </p>
+        <Link href="/#collection" className="naseer-signature-moment__button">
           EXPLORE COLLECTION
-          <ArrowUpRight size={16} />
+          <ArrowUpRight size={17} />
         </Link>
-        <span className="naseer-signature-cta__mark" aria-hidden="true">N</span>
+        <span className="naseer-signature-moment__index">N° 01 — N° 03</span>
+      </div>
+
+      <div className="naseer-signature-moment__visual">
+        <Image
+          src="/images/products/aquatic/angle-45.webp"
+          alt="Naseer Perfumes Fresh and Aquatic fragrance bottle with water"
+          fill
+          sizes="(max-width: 760px) 100vw, 54vw"
+          className="naseer-signature-moment__image"
+        />
+        <span className="naseer-signature-moment__visual-veil" aria-hidden="true" />
+        <span className="naseer-signature-moment__visual-label">FRESH & AQUATIC / 02</span>
       </div>
     </section>
   );
