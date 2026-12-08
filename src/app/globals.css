@@ -2079,8 +2079,8 @@ button:disabled {
 .naseer-fragrance-card__image--amber,
 .naseer-fragrance-card .luxury-product-image--amber {
   background:
-    radial-gradient(ellipse at 52% 44%, rgba(186, 114, 43, 0.5), transparent 45%),
-    linear-gradient(145deg, #4c2b16, #120d08 75%);
+    radial-gradient(ellipse at 52% 42%, rgba(237, 199, 139, 0.98) 0%, rgba(194, 139, 77, 0.8) 42%, rgba(112, 66, 32, 0.2) 72%, transparent 84%),
+    linear-gradient(145deg, #9d6838, #28170d 88%);
 }
 
 .naseer-fragrance-card__image--ice,
@@ -2921,16 +2921,10 @@ button:disabled {
 }
 
 
-/* Isolate the amber bottle silhouette from its light studio backdrop. */
+/* Blend the amber studio bottle against its warm illuminated card surface. */
 .naseer-fragrance-card__image.luxury-product-image--amber img {
-  padding: 0;
+  padding: 12px;
   object-fit: contain;
-  clip-path: polygon(
-    24% 8%, 76% 8%, 76% 20%, 70% 22%, 63% 24%,
-    63% 31%, 68% 34%, 81% 37%, 85% 41%,
-    85% 89%, 81% 94%, 19% 94%, 15% 89%,
-    15% 41%, 19% 37%, 32% 34%, 37% 31%,
-    37% 24%, 30% 22%, 24% 20%
-  );
-  filter: drop-shadow(0 16px 25px rgba(0, 0, 0, 0.4));
+  mix-blend-mode: multiply;
+  filter: brightness(1.42) contrast(1.04) saturate(1.16);
 }
