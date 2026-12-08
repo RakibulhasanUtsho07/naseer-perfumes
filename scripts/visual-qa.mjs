@@ -169,8 +169,31 @@ try {
       });
     }
 
-    // The collection filter must reduce the three cards to the chosen category.
+    // Capture the redesigned below-the-fold homepage sections at each viewport.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "networkidle" });
+    const sectionCaptures = [
+      { name: "collection", selector: "#collection" },
+      { name: "brand-story", selector: "#story" },
+      { name: "signature-cta", selector: ".naseer-signature-cta" },
+    ];
+    for (const section of sectionCaptures) {
+      const sectionLocator = page.locator(section.selector);
+      await sectionLocator.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(180);
+      const sectionScreenshot = path.join(
+        outputDir,
+        `${section.name}--${viewport.name}.png`,
+      );
+      await page.screenshot({ path: sectionScreenshot, animations: "disabled" });
+      results.push({
+        type: "section-viewport",
+        section: section.selector,
+        viewport: viewport.name,
+        screenshot: path.basename(sectionScreenshot),
+      });
+    }
+
+    // The collection filter must reduce the three cards to the chosen category.
     await page.locator("#collection").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Warm & Amber", exact: true }).click();
     await page.waitForFunction(
@@ -255,7 +278,7 @@ try {
     imageAssetsChecked: 12,
     routesChecked: routes.map((route) => route.path),
     viewportsChecked: viewports,
-    screenshots: results.filter((result) => result.type === "viewport").length,
+    screenshots: results.filter((result) => result.type === "viewport").length,\n    sectionScreenshots: results.filter((result) => result.type === "section-viewport").length,
     results,
   };
   report.assetIssues = assetIssues;
