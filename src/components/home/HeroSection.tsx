@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { products } from "@/data/products";
 
-const heroProduct = products[2];
+const heroProduct = products[0];
 
 export default function HeroSection() {
   if (!heroProduct) return null;
@@ -18,11 +18,11 @@ export default function HeroSection() {
             aria-label={`Explore ${heroProduct.name}`}
           >
             <Image
-              src="/images/hero/naseer-woody-bottle.webp"
-              alt="Naseer Perfumes Woody Collection bottle"
+              src="/images/products/amber/front.webp"
+              alt=""
               fill
               preload
-              sizes="(max-width: 760px) 42vw, 205px"
+              sizes="(max-width: 760px) 38vw, 220px"
               style={{
                 objectFit: "contain",
                 filter: "drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55))",
@@ -30,6 +30,11 @@ export default function HeroSection() {
               }}
             />
           </Link>
+          <span className="cinematic-hero__bottle-label" aria-hidden="true">
+            <span className="cinematic-hero__label-brand">NASEER</span>
+            <span className="cinematic-hero__label-sub">PERFUMES</span>
+            <span className="cinematic-hero__label-number">NO. 01</span>
+          </span>
         </div>
       </div>
 
