@@ -2919,3 +2919,10 @@ button:disabled {
     transition: none;
   }
 }
+
+
+/* Integrate the warm amber studio bottle into its dark editorial card. */
+.naseer-fragrance-card__image--amber img {
+  mix-blend-mode: multiply;
+  filter: brightness(1.28) contrast(1.06) saturate(1.12);
+}
