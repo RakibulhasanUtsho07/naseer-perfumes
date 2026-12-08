@@ -4453,3 +4453,35 @@ button:disabled {
   z-index: 2;
   flex: 0 0 auto;
 }
+
+
+/* Use explicit grid tracks so the item list cannot overlap fixed cart chrome */
+.mini-cart-drawer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  overflow: hidden;
+}
+.mini-cart-header {
+  grid-row: 1;
+  min-width: 0;
+}
+.mini-cart-items,
+.mini-cart-empty {
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+.mini-cart-items {
+  height: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+.mini-cart-summary {
+  grid-row: 3;
+  min-width: 0;
+  align-self: end;
+}
