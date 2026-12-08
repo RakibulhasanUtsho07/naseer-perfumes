@@ -6,7 +6,7 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: storefront-quality-pr-${{ github.event.pull_request.number }}
@@ -42,18 +42,6 @@ jobs:
 
       - name: Normalize product image formats and remove baked-in filenames
         run: node scripts/normalize-product-images.mjs
-
-      - name: Commit normalized product assets to the PR branch
-        env:
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/images/products
-          if ! git diff --cached --quiet; then
-            git commit -m "fix: normalize perfume product images to WebP"
-            git push origin "HEAD:${BRANCH_NAME}"
-          fi
 
       - name: Build production application
         run: npm run build
