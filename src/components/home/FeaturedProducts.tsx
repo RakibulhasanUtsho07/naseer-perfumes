@@ -172,7 +172,7 @@ export default function FeaturedProducts() {
                   <div className="luxury-product-info naseer-fragrance-card__info">
                     <div className="naseer-fragrance-card__meta">
                       <span>COLLECTION {product.number}</span>
-                      <span>EAU DE PARFUM</span>
+                      <span>FRAGRANCE CONCEPT</span>
                     </div>
                     <h3>
                       <Link href={`/products/${product.slug}`}>

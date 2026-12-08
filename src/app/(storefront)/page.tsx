@@ -5,7 +5,7 @@ import SignatureCTA from "@/components/home/SignatureCTA";
 
 export default function Home() {
   return (
-    <main>
+    <main id="top">
       <HeroSection />
       <FeaturedProducts />
       <BrandStory />

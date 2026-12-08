@@ -17,7 +17,7 @@ export default function BrandStory() {
           </div>
           <div className="naseer-story__visual-top">
             <span>THE NASEER EXPERIENCE</span>
-            <span>EST. IN SCENT</span>
+            <span>NASEER PERFUMES</span>
           </div>
           <div className="naseer-story__visual-bottom">
             <span>03</span>
