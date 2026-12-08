@@ -245,7 +245,13 @@ try {
 
     // Search by collection/mood and region selector preferences.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Search fragrances" }).click();
+    if (viewport.width <= 760) {
+      // The desktop search trigger is intentionally hidden on mobile; use the full-screen menu action.
+      await page.locator('button[aria-controls="mobile-navigation"]').click();
+      await page.getByRole("button", { name: "SEARCH FRAGRANCES", exact: true }).click();
+    } else {
+      await page.getByRole("button", { name: "Search fragrances", exact: true }).click();
+    }
     const searchDialog = page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" });
     assert(await searchDialog.isVisible(), "Search overlay did not open");
     await searchDialog.getByRole("searchbox").fill("amber");
