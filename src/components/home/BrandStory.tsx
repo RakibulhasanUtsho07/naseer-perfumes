@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function BrandStory() {
   return (
-    <section id="story" className="story-section naseer-story-scene" aria-labelledby="naseer-story-title">
+    <section id="story" className="naseer-story-scene" aria-labelledby="naseer-story-title">
       <Image
         src="/images/products/floral-woody/front.webp"
         alt="Naseer Perfumes Floral and Woody collection arranged with flowers"
