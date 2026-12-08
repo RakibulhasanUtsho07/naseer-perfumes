@@ -1,0 +1,43 @@
+name: Storefront quality checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - design/luxury-editorial-refresh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-build:
+    name: Lint and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production application
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
