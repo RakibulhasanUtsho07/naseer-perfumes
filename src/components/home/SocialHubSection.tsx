@@ -21,7 +21,7 @@ export default function SocialHubSection() {
             {socialPosts.map((post) => (
               <a href={post.href} className="naseer-social-hub__post" key={post.id} target="_blank" rel="noreferrer">
                 <Image src={post.image} alt={post.alt} fill sizes="(max-width: 760px) 44vw, 23vw" />
-                <span><Instagram size={16} /> {post.caption}</span>
+                <span><Camera size={16} /> {post.caption}</span>
               </a>
             ))}
           </div>

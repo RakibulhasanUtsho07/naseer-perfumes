@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Camera, CreditCard, MessageCircle, Music2, Users, Wallet } from "lucide-react";
+import { ArrowUpRight, Camera, CreditCard, Music2, Users, Wallet } from "lucide-react";
 
 import NewsletterForm from "@/components/layout/NewsletterForm";
 import { socialChannels, paymentProviders } from "@/config/brand-channels";
