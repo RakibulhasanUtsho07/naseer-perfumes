@@ -1863,3 +1863,29 @@ button:disabled {
     transition: none;
   }
 }
+
+
+/* Keep the search, centered wordmark, and account controls in separate grid cells. */
+.navbar-top > .header-search {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.navbar-top > .header-actions {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: max-content;
+}
+
+/* Anchor the desktop bottle closer to the stone platform. */
+.cinematic-hero__bottle-wrap {
+  margin-bottom: 5%;
+}
+
+@media (max-width: 760px) {
+  .cinematic-hero__bottle-wrap {
+    margin-bottom: 17%;
+  }
+}
