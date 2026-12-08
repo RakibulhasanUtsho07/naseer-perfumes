@@ -199,7 +199,21 @@ try {
       await menuButton.click();
       assert(await menuButton.getAttribute("aria-expanded") === "true", "Mobile menu did not open");
       await page.locator("#mobile-navigation").getByRole("link", { name: "Our Story" }).click();
+      await page.waitForFunction(
+        () => document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false",
+        undefined,
+        { timeout: 5000 },
+      );
       assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close after navigation");
+
+      await menuButton.click();
+      assert(await menuButton.getAttribute("aria-expanded") === "true", "Mobile menu did not reopen for Escape test");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(
+        () => document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false",
+        undefined,
+        { timeout: 5000 },
+      );
     }
 
     // Verify admin navigation opens and navigates on the mobile layout.
@@ -208,7 +222,16 @@ try {
       await page.getByRole("button", { name: "Open admin navigation" }).click();
       assert(await page.locator(".admin-sidebar").evaluate((el) => el.classList.contains("admin-sidebar--open")), "Admin menu did not open");
       await page.locator(".admin-sidebar").getByRole("link", { name: "Customers" }).click();
+      await page.waitForURL(
+        (url) => url.pathname === "/admin/customers",
+        { timeout: 6000 },
+      );
       assert(new URL(page.url()).pathname === "/admin/customers", "Admin navigation did not reach Customers");
+      await page.waitForFunction(
+        () => !document.querySelector(".admin-sidebar")?.classList.contains("admin-sidebar--open"),
+        undefined,
+        { timeout: 5000 },
+      );
     }
 
     // Confirm the real cart and checkout preview remain usable.
