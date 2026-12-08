@@ -29,25 +29,25 @@ const paymentMethods: {
   {
     id: "cod",
     name: "Cash on Delivery",
-    description: "Pay when your order arrives.",
+    description: "Selection only; order submission is not connected.",
     icon: Package,
   },
   {
     id: "bkash",
     name: "bKash",
-    description: "Pay securely through bKash.",
+    description: "Gateway not connected; no payment is processed.",
     icon: Wallet,
   },
   {
     id: "nagad",
     name: "Nagad",
-    description: "Pay through Nagad.",
+    description: "Gateway not connected; no payment is processed.",
     icon: Wallet,
   },
   {
     id: "card",
     name: "Debit / Credit Card",
-    description: "Card payment through a payment gateway.",
+    description: "Card gateway not connected; no payment is processed.",
     icon: CreditCard,
   },
 ];
@@ -470,8 +470,7 @@ export default function CheckoutPage() {
 
               <p className="payment-security-note">
                 <ShieldCheck size={15} />
-                Secure payment integration will be enabled
-                after merchant gateway setup.
+                Payment options are shown for preview only. No payment is processed.
               </p>
             </section>
 
@@ -582,9 +581,7 @@ export default function CheckoutPage() {
               <ShieldCheck size={17} />
 
               <p>
-                Your order and payment information will be
-                handled securely after the official checkout
-                integration is enabled.
+                Payment processing is not active in this preview. No payment details are collected here.
               </p>
             </div>
 

@@ -1,63 +1,23 @@
-
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-
-import {
-  motion,
-  useReducedMotion,
-} from "framer-motion";
-
 import { ArrowUpRight } from "lucide-react";
 
-const Hero3DScene = dynamic(
-  () => import("@/components/3d/Hero3DScene"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="hero-3d-loading">
-        Preparing your 3D fragrance experience...
-      </div>
-    ),
-  }
-);
-
 export default function HeroSection() {
-  const shouldReduceMotion = Boolean(useReducedMotion());
-
   return (
     <section className="hero-section">
       <div className="container-shell hero-layout">
-
-        {/* Hero content */}
-        <motion.div
-          className="hero-copy"
-          initial={
-            shouldReduceMotion
-              ? false
-              : { opacity: 0, y: 30 }
-          }
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{ duration: 0.8 }}
-        >
-          <span className="section-kicker">
-            The Art of Fragrance
-          </span>
+        <div className="hero-copy">
+          <span className="section-kicker">The art of fragrance</span>
 
           <h1 className="hero-title">
-            Discover Your
+            A scent that feels
             <br />
-            Signature <em>Scent.</em>
+            unmistakably <em>yours.</em>
           </h1>
 
           <p className="hero-description">
-            Discover a fragrance that expresses your
-            individuality. Explore the world of scent
-            with Naseer Perfumes.
+            Explore the Naseer Perfumes collection: three fragrance concepts,
+            each with a distinct point of view and room for your own signature.
           </p>
 
           <div className="hero-actions">
@@ -67,32 +27,28 @@ export default function HeroSection() {
             </Link>
 
             <Link href="#story" className="outline-button">
-              Discover Our Story
+              Discover the Story
             </Link>
           </div>
-        </motion.div>
-
-        {/* Actual 3D scene */}
-        <div className="hero-art">
-          <div
-            className="hero-art__halo"
-            aria-hidden="true"
-          />
-
-          <div
-            className="hero-art__ring"
-            aria-hidden="true"
-          />
-
-          <Hero3DScene
-            reducedMotion={shouldReduceMotion}
-          />
-
-          <span className="hero-art__caption">
-            Drag to Explore · 3D Fragrance
-          </span>
         </div>
 
+        <div className="hero-product-stage">
+          <span className="hero-image-index">COLLECTION / 01</span>
+          <Link
+            href="/products/fragrance-concept-01"
+            className="hero-product-image"
+            aria-label="Explore Fragrance Concept 01"
+          >
+            <Image
+              src="/images/products/amber/front.webp"
+              alt="Naseer Perfumes Fragrance Concept 01 bottle"
+              fill
+              sizes="(max-width: 760px) 100vw, 52vw"
+              preload
+            />
+          </Link>
+          <span className="hero-image-caption">Fragrance Concept 01 · Warm &amp; Amber</span>
+        </div>
       </div>
     </section>
   );

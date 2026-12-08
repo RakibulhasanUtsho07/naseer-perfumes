@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 const COPYRIGHT_YEAR = 2026;
@@ -15,19 +14,16 @@ export default function Footer() {
             </Link>
 
             <p className="footer-description">
-              Discover a fragrance that feels unmistakably yours.
-              Welcome to the world of Naseer Perfumes.
+              Explore a considered collection of fragrance concepts and find
+              a scent that reflects your own sense of style.
             </p>
           </div>
 
-          <nav
-            className="footer-links"
-            aria-label="Footer navigation"
-          >
+          <nav className="footer-links" aria-label="Footer navigation">
             <Link href="/">Home</Link>
-            <Link href="#collection">Collection</Link>
-            <Link href="#story">Our Story</Link>
-            <Link href="#contact">Contact</Link>
+            <Link href="/#collection">Collection</Link>
+            <Link href="/#story">Our Story</Link>
+            <Link href="/#contact">Contact</Link>
           </nav>
         </div>
 
