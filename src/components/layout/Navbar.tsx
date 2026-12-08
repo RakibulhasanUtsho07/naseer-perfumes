@@ -70,11 +70,6 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
-  useEffect(() => {
-    setMenuOpen(false);
-    setSearchOpen(false);
-  }, [pathname]);
-
   const headerState = isHome
     ? (hasScrolled ? "site-header--home-fixed" : "site-header--home-top")
     : "site-header--solid";

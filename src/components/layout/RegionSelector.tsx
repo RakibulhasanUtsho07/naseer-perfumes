@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 
 import {
@@ -9,35 +9,55 @@ import {
   storeRegions,
 } from "@/config/regions";
 
-export default function RegionSelector() {
-  const [regionId, setRegionId] = useState(DEFAULT_REGION_ID);
-  const [showNote, setShowNote] = useState(false);
+const subscribers = new Set<() => void>();
+let fallbackRegion = DEFAULT_REGION_ID;
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
-      if (saved && storeRegions.some((region) => region.id === saved)) {
-        setRegionId(saved);
-      }
-    } catch {
-      // The selector remains usable when browser storage is unavailable.
-    }
-  }, []);
+function getRegionSnapshot() {
+  try {
+    const saved = window.localStorage.getItem(REGION_STORAGE_KEY);
+    return saved && storeRegions.some((region) => region.id === saved)
+      ? saved
+      : DEFAULT_REGION_ID;
+  } catch {
+    return fallbackRegion;
+  }
+}
+
+function getServerRegionSnapshot() {
+  return DEFAULT_REGION_ID;
+}
+
+function subscribeToRegion(listener: () => void) {
+  subscribers.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    subscribers.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function setRegionSnapshot(nextRegionId: string) {
+  fallbackRegion = nextRegionId;
+  try {
+    window.localStorage.setItem(REGION_STORAGE_KEY, nextRegionId);
+  } catch {
+    // Keep the selection for this session when storage is blocked.
+  }
+  subscribers.forEach((listener) => listener());
+}
+
+export default function RegionSelector() {
+  const regionId = useSyncExternalStore(
+    subscribeToRegion,
+    getRegionSnapshot,
+    getServerRegionSnapshot,
+  );
+  const [showNote, setShowNote] = useState(false);
 
   const selectedRegion = useMemo(
     () => storeRegions.find((region) => region.id === regionId) ?? storeRegions[0],
     [regionId],
   );
-
-  function handleChange(nextId: string) {
-    setRegionId(nextId);
-    setShowNote(true);
-    try {
-      window.localStorage.setItem(REGION_STORAGE_KEY, nextId);
-    } catch {
-      // Region selection still updates for the current session.
-    }
-  }
 
   return (
     <div className="region-control">
@@ -48,7 +68,10 @@ export default function RegionSelector() {
           id="store-region"
           className="region-control__select"
           value={regionId}
-          onChange={(event) => handleChange(event.target.value)}
+          onChange={(event) => {
+            setRegionSnapshot(event.target.value);
+            setShowNote(true);
+          }}
           onFocus={() => setShowNote(true)}
           onBlur={() => setShowNote(false)}
           aria-describedby="region-currency-note"
