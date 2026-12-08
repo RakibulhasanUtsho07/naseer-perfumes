@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { ChevronDown, Menu, Search, UserRound, X } from "lucide-react";
 
 import CartNavLink from "@/components/cart/CartNavLink";
 
+const navigation = [
+  { label: "SHOP CATALOG", href: "/#collection" },
+  { label: "SHOP COLLECTIONS", href: "/#collection" },
+  { label: "SOCIAL HUB", href: "/#story" },
+  { label: "OUR STORES", href: "/#contact" },
+  { label: "BLOG", href: "/#story" },
+  { label: "OUR STORY", href: "/#story", accessibleName: "Our Story" },
+  { label: "CONTACT US", href: "/#contact" },
+];
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -18,24 +27,33 @@ export default function Navbar() {
         if (event.key === "Escape") closeMenu();
       }}
     >
-      <div className="container-shell navbar-inner">
-        <Link href="/" className="brand-logo" onClick={closeMenu}>
-          NASEER
-          <span>PERFUMES</span>
+      <div className="announcement-bar">
+        WELCOME TO NASEER - DISCOVER OUR WORLD
+      </div>
+
+      <div className="navbar-top container-shell">
+        <Link href="/#collection" className="header-search" aria-label="Search fragrances">
+          <Search size={12} strokeWidth={1.7} />
+          <span>Search</span>
         </Link>
 
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/#collection">Collection</Link>
-          <Link href="/#story">Our Story</Link>
-          <Link href="/#contact">Contact</Link>
+        <Link href="/" className="brand-logo brand-logo--center" onClick={closeMenu}>
+          <span className="brand-lockup">
+            <span className="brand-word">NASEER</span>
+            <span className="brand-mark" aria-hidden="true">❧</span>
+          </span>
+          <span className="brand-sub">PERFUMES</span>
+        </Link>
+
+        <div className="header-actions">
+          <span className="header-account" aria-hidden="true">
+            <UserRound size={15} strokeWidth={1.5} />
+          </span>
           <CartNavLink />
-        </nav>
-
-        <Link href="/#collection" className="gold-button nav-cta">
-          Explore
-          <ArrowUpRight size={15} />
-        </Link>
+          <span className="region-selector" aria-label="Global region">
+            GLOBAL <ChevronDown size={10} />
+          </span>
+        </div>
 
         <button
           type="button"
@@ -45,9 +63,17 @@ export default function Navbar() {
           aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
       </div>
+
+      <nav className="desktop-nav" aria-label="Main navigation">
+        {navigation.map((item) => (
+          <Link key={item.label} href={item.href} aria-label={item.accessibleName}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
 
       <nav
         id="mobile-navigation"
@@ -55,10 +81,16 @@ export default function Navbar() {
         aria-label="Mobile navigation"
         aria-hidden={!menuOpen}
       >
-        <Link href="/" onClick={closeMenu}>Home</Link>
-        <Link href="/#collection" onClick={closeMenu}>Collection</Link>
-        <Link href="/#story" onClick={closeMenu}>Our Story</Link>
-        <Link href="/#contact" onClick={closeMenu}>Contact</Link>
+        {navigation.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-label={item.accessibleName}
+            onClick={closeMenu}
+          >
+            {item.label}
+          </Link>
+        ))}
         <CartNavLink onNavigate={closeMenu} />
       </nav>
     </header>

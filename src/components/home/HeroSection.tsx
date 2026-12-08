@@ -1,54 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+
+import { products } from "@/data/products";
+
+const heroProduct = products[0];
 
 export default function HeroSection() {
+  if (!heroProduct) return null;
+
   return (
-    <section className="hero-section">
-      <div className="container-shell hero-layout">
-        <div className="hero-copy">
-          <span className="section-kicker">The art of fragrance</span>
+    <section className="cinematic-hero" aria-labelledby="cinematic-hero-title">
+      <div className="cinematic-hero__bottle-stage" aria-hidden="true">
+        <Link
+          href={`/products/${heroProduct.slug}`}
+          className="cinematic-hero__bottle"
+          aria-label={`Explore ${heroProduct.name}`}
+          tabIndex={-1}
+        >
+          <Image
+            src="/images/products/amber/front.webp"
+            alt=""
+            fill
+            preload
+            sizes="(max-width: 760px) 38vw, 220px"
+            style={{
+              objectFit: "contain",
+              mixBlendMode: "multiply",
+              filter: "drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55))",
+            }}
+          />
+        </Link>
+      </div>
 
-          <h1 className="hero-title">
-            A scent that feels
-            <br />
-            unmistakably <em>yours.</em>
-          </h1>
-
-          <p className="hero-description">
-            Explore the Naseer Perfumes collection: three fragrance concepts,
-            each with a distinct point of view and room for your own signature.
-          </p>
-
-          <div className="hero-actions">
-            <Link href="#collection" className="gold-button">
-              Explore Collection
-              <ArrowUpRight size={16} />
-            </Link>
-
-            <Link href="#story" className="outline-button">
-              Discover the Story
-            </Link>
-          </div>
-        </div>
-
-        <div className="hero-product-stage">
-          <span className="hero-image-index">COLLECTION / 01</span>
-          <Link
-            href="/products/fragrance-concept-01"
-            className="hero-product-image"
-            aria-label="Explore Fragrance Concept 01"
-          >
-            <Image
-              src="/images/products/amber/front.webp"
-              alt="Naseer Perfumes Fragrance Concept 01 bottle"
-              fill
-              sizes="(max-width: 760px) 100vw, 52vw"
-              preload
-            />
-          </Link>
-          <span className="hero-image-caption">Fragrance Concept 01 · Warm &amp; Amber</span>
-        </div>
+      <div className="cinematic-hero__copy">
+        <p className="cinematic-hero__eyebrow">NEW LAUNCH</p>
+        <h1 id="cinematic-hero-title" className="cinematic-hero__title">
+          {heroProduct.name}
+        </h1>
+        <Link
+          href={`/products/${heroProduct.slug}`}
+          className="cinematic-hero__button"
+        >
+          SHOP NOW
+        </Link>
       </div>
     </section>
   );
