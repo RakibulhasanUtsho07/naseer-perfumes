@@ -1855,3 +1855,77 @@ button:disabled {
     transition: none;
   }
 }
+
+
+/* Hero bottle scale and bespoke brand plaque */
+.cinematic-hero__bottle {
+  width: clamp(156px, 18vw, 220px);
+  height: 68%;
+  bottom: 12%;
+}
+
+.cinematic-hero__bottle-label {
+  position: absolute;
+  top: 61%;
+  left: 50%;
+  width: 56%;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px 4px;
+  border: 1px solid rgba(212, 171, 101, 0.92);
+  background-color: rgba(37, 18, 8, 0.88);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(207, 151, 75, 0.13) 0,
+    rgba(207, 151, 75, 0.13) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  box-shadow: 0 0 0 2px rgba(33, 19, 11, 0.64), 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: #e6c58f;
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.cinematic-hero__label-brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(9px, 0.95vw, 12px);
+  font-weight: 600;
+  letter-spacing: 1.35px;
+  line-height: 1;
+}
+
+.cinematic-hero__label-sub {
+  color: rgba(245, 224, 192, 0.92);
+  font-size: 5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.cinematic-hero__label-number {
+  margin-top: 3px;
+  color: #fff1da;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .cinematic-hero__bottle {
+    width: clamp(154px, 48vw, 200px);
+    height: 58%;
+    bottom: 17%;
+  }
+
+  .cinematic-hero__bottle-label {
+    top: 61%;
+    min-height: 48px;
+  }
+}
