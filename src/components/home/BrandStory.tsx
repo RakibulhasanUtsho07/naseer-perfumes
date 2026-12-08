@@ -4,57 +4,39 @@ import { ArrowUpRight } from "lucide-react";
 
 export default function BrandStory() {
   return (
-    <section id="story" className="story-section naseer-story section-padding">
-      <div className="container-shell naseer-story__layout">
-        <div className="naseer-story__visual">
-          <div className="naseer-story__image">
-            <Image
-              src="/images/products/floral-woody/angle-45.webp"
-              alt="Naseer Perfumes Floral and Woody collection"
-              fill
-              sizes="(max-width: 760px) 100vw, 54vw"
-            />
-          </div>
-          <div className="naseer-story__visual-top">
-            <span>THE NASEER EXPERIENCE</span>
-            <span>NASEER PERFUMES</span>
-          </div>
-          <div className="naseer-story__visual-bottom">
-            <span>03</span>
-            <span>FLORAL / WOODY</span>
-          </div>
-          <span className="naseer-story__visual-frame" aria-hidden="true" />
+    <section id="story" className="story-section naseer-story-scene" aria-labelledby="naseer-story-title">
+      <Image
+        src="/images/products/floral-woody/front.webp"
+        alt="Naseer Perfumes Floral and Woody collection arranged with flowers"
+        fill
+        sizes="100vw"
+        className="naseer-story-scene__image"
+      />
+      <span className="naseer-story-scene__veil" aria-hidden="true" />
+      <span className="naseer-story-scene__frame" aria-hidden="true" />
+
+      <div className="container-shell naseer-story-scene__inner">
+        <div className="naseer-story-scene__topline">
+          <span>THE NASEER EXPERIENCE</span>
+          <span>AN EXPRESSION WITHOUT WORDS</span>
         </div>
 
-        <div className="naseer-story__copy">
-          <span className="naseer-editorial-kicker">
-            <span aria-hidden="true" />
-            A PERSONAL EXPRESSION
-          </span>
-          <p className="naseer-story__overline">MORE THAN A BOTTLE</p>
-          <h2 className="naseer-story__title">
-            A scent becomes
-            <br />
-            part of your <em>story.</em>
-          </h2>
-          <p className="naseer-story__description">
-            Fragrance is an expression without words. It can set a mood, bring a
-            memory closer, and become a signature that feels entirely your own.
-            Explore the world of Naseer through three distinct fragrance
-            directions.
+        <div className="naseer-story-scene__copy">
+          <span className="naseer-cinema-kicker"><span aria-hidden="true" />A PERSONAL EXPRESSION</span>
+          <p className="naseer-story-scene__overline">MORE THAN A BOTTLE</p>
+          <h2 id="naseer-story-title">Fragrance is the art<br />of being <em>remembered.</em></h2>
+          <p className="naseer-story-scene__description">
+            A scent can shape a moment, bring a memory closer, and become part of your own story. Discover three distinct fragrance worlds from Naseer Perfumes.
           </p>
-
-          <div className="naseer-story__families" aria-label="Fragrance families">
-            <span>WARM & AMBER</span>
-            <span>FRESH & AQUATIC</span>
-            <span>FLORAL & WOODY</span>
-          </div>
-
-          <Link href="/#collection" className="naseer-story__link">
-            EXPLORE THE COLLECTION
-            <span><ArrowUpRight size={16} /></span>
+          <Link href="/#collection" className="naseer-story-scene__link">
+            DISCOVER THE COLLECTION
+            <span><ArrowUpRight size={17} /></span>
           </Link>
-          <span className="naseer-story__signature">NASEER PERFUMES</span>
+        </div>
+
+        <div className="naseer-story-scene__bottomline">
+          <span>WARM & AMBER&nbsp; / &nbsp;FRESH & AQUATIC&nbsp; / &nbsp;FLORAL & WOODY</span>
+          <span>NASEER PERFUMES · 03 FRAGRANCE WORLDS</span>
         </div>
       </div>
     </section>
