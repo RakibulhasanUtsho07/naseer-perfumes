@@ -278,7 +278,8 @@ try {
     imageAssetsChecked: 12,
     routesChecked: routes.map((route) => route.path),
     viewportsChecked: viewports,
-    screenshots: results.filter((result) => result.type === "viewport").length,\n    sectionScreenshots: results.filter((result) => result.type === "section-viewport").length,
+    screenshots: results.filter((result) => result.type === "viewport").length,
+    sectionScreenshots: results.filter((result) => result.type === "section-viewport").length,
     results,
   };
   report.assetIssues = assetIssues;
