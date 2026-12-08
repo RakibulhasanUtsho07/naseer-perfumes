@@ -230,6 +230,12 @@ try {
       await page.evaluate(() => JSON.parse(localStorage.getItem("naseer-perfumes-cart") ?? "[]").length === 1),
       "Add-to-bag did not persist the product",
     );
+    // The header intentionally hides while scrolling down; return to the top before opening the bag.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() =>
+      window.scrollY === 0 &&
+      !document.querySelector(".site-header")?.classList.contains("site-header--hidden")
+    );
     await page.getByRole("button", { name: /Open shopping bag/ }).click();
     const miniCart = page.getByRole("dialog", { name: /Your bag/ });
     assert(await miniCart.isVisible(), "Mini-cart drawer did not open");
