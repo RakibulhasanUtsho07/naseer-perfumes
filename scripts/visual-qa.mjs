@@ -174,7 +174,7 @@ try {
     const sectionCaptures = [
       { name: "collection", selector: "#collection" },
       { name: "brand-story", selector: "#story" },
-      { name: "signature-cta", selector: ".naseer-signature-cta" },
+      { name: "signature-cta", selector: ".naseer-signature-moment" },
       { name: "footer", selector: "footer#contact" },
     ];
     for (const section of sectionCaptures) {
