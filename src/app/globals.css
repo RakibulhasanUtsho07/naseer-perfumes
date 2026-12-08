@@ -10,7 +10,8 @@
   --ivory: #F4EEE4;
   --paper: #F4EEE4;
   --gold: #C8A15A;
-  --muted: #8A7F72;
+  --muted: #74695C;
+  --muted-on-dark: #9B9183;
   --ice: #4F8F9D;
   --amber: #B8742A;
   --aqua: #4F8F9D;
@@ -4399,3 +4400,31 @@ button:disabled {
 
 .naseer-footer__social-placeholders { display: flex; align-items: center; gap: 9px; }
 .naseer-footer__social-placeholders span { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(244,238,228,.2); color: rgba(244,238,228,.5); }
+
+
+/* WCAG AA muted text variants and reduced-motion defaults */
+.naseer-hero,
+.naseer-products-section,
+.search-palette,
+.mobile-nav--full,
+.naseer-footer,
+.naseer-footer-scene,
+.naseer-reviews,
+.scent-quiz-page,
+.story-chapters,
+.social-hub-page,
+.naseer-social-hub,
+.editorial-page {
+  --muted: var(--muted-on-dark);
+}
+.naseer-hero__eyebrow,
+.naseer-hero__quiz-link { color: var(--hero-accent-text, var(--hero-accent)); }
+.naseer-product-card__collection { color: var(--card-accent-text, var(--card-accent)); }
+.naseer-hero__cta:hover {
+  border-color: var(--hero-accent-text, var(--hero-accent));
+  background: var(--hero-accent-text, var(--hero-accent));
+  color: #0B0907;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
