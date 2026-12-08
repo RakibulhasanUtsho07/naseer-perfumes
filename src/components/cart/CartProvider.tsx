@@ -264,7 +264,8 @@ export function CartProvider({
 
   const addItem = useCallback(
     (product: CartProduct, quantity = 1) => {
-      const safeQuantity = Math.min(99, Math.max(1, Math.floor(quantity)));
+      const requestedQuantity = Number.isFinite(quantity) ? Math.floor(quantity) : 1;
+      const safeQuantity = Math.min(99, Math.max(1, requestedQuantity));
       updateCartStore((current) => {
         const existing = current.find(
           (item) => item.slug === product.slug

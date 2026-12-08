@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Rotate3D, ImageIcon } from "lucide-react";
+import { useRef, useState, type TouchEvent } from "react";
+import { Rotate3D, ImageIcon, Maximize2, X } from "lucide-react";
 
 import type { ProductConcept } from "@/data/products";
 import Product3DViewerLoader from "./Product3DViewerLoader";
@@ -14,6 +14,8 @@ type ProductGalleryProps = {
 export default function ProductGallery({ product }: ProductGalleryProps) {
   const [activeView, setActiveView] = useState("front");
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const touchStartX = useRef(0);
 
   const activeImage = product.images.find((image) => image.view === activeView);
   const imageFailed = activeImage !== undefined && failedImages.includes(activeImage.view);
@@ -22,9 +24,26 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
     setFailedImages((current) => current.includes(viewId) ? current : [...current, viewId]);
   }
 
+  function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? 0;
+  }
+
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
+    if (activeView === "3d" || zoomOpen) return;
+    const endX = event.changedTouches[0]?.clientX ?? 0;
+    const difference = endX - touchStartX.current;
+    if (Math.abs(difference) < 48) return;
+    const currentIndex = product.images.findIndex((image) => image.view === activeView);
+    const nextIndex = difference < 0
+      ? (currentIndex + 1) % product.images.length
+      : (currentIndex - 1 + product.images.length) % product.images.length;
+    const nextImage = product.images[nextIndex];
+    if (nextImage) setActiveView(nextImage.view);
+  }
+
   return (
     <div className="product-gallery">
-      <div className="product-gallery-stage">
+      <div className="product-gallery-stage" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
         <div className="product-viewer-glow" />
         <span className="product-viewer-number">N° {product.number}</span>
 
@@ -45,9 +64,17 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
                 fill
                 preload={activeView === "front"}
                 sizes="(max-width: 680px) 100vw, 50vw"
-                style={{ objectFit: "contain", padding: "45px" }}
+                className="product-gallery-main-image__asset"
                 onError={() => handleImageError(activeImage.view)}
               />
+              <button
+                type="button"
+                className="product-gallery-zoom"
+                onClick={() => setZoomOpen(true)}
+                aria-label="Open larger product image"
+              >
+                <Maximize2 size={16} />
+              </button>
             </div>
           )
         )}
@@ -60,7 +87,7 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
           {activeView === "3d" ? (
             <><Rotate3D size={15} />DRAG TO ROTATE · SCROLL TO ZOOM</>
           ) : (
-            <><ImageIcon size={14} />PREMIUM PRODUCT PHOTOGRAPHY</>
+            <><ImageIcon size={14} />SWIPE TO EXPLORE · TAP TO ENLARGE</>
           )}
         </div>
       </div>
@@ -107,6 +134,24 @@ export default function ProductGallery({ product }: ProductGalleryProps) {
       </div>
 
       <p className="product-gallery-caption">Explore the fragrance from every angle.</p>
+
+      {zoomOpen && activeImage && (
+        <div
+          className="product-image-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Enlarged image of ${product.name}`}
+          onKeyDown={(event) => { if (event.key === "Escape") setZoomOpen(false); }}
+        >
+          <button type="button" className="product-image-lightbox__close" onClick={() => setZoomOpen(false)} aria-label="Close enlarged image">
+            <X size={22} />
+          </button>
+          <div className="product-image-lightbox__stage">
+            <Image src={activeImage.src} alt={activeImage.alt} fill sizes="100vw" priority style={{ objectFit: "contain" }} />
+          </div>
+          <p>PINCH TO ZOOM · TAP TO CLOSE</p>
+        </div>
+      )}
     </div>
   );
 }
