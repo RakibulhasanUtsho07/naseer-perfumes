@@ -77,22 +77,12 @@ export default function Navbar() {
   return (
     <>
       <header className={`site-header ${headerState} ${hidden ? "site-header--hidden" : ""} ${menuOpen ? "site-header--menu-open" : ""}`}>
-        <div className="announcement-bar">WELCOME TO NASEER — A PERSONAL FRAGRANCE</div>
+        <div className="announcement-bar">
+          <span>AN INDIVIDUAL EXPRESSION · A PERSONAL FRAGRANCE</span>
+        </div>
 
         <div className="navbar-top container-shell">
-          <button
-            type="button"
-            className="header-search"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Search fragrances"
-            aria-haspopup="dialog"
-          >
-            <Search size={14} strokeWidth={1.7} />
-            <span>Search</span>
-            <kbd>⌘ K</kbd>
-          </button>
-
-          <Link href="/" className="brand-logo brand-logo--center" onClick={closeMenu}>
+          <Link href="/" className="brand-logo brand-logo--center" onClick={closeMenu} aria-label="Naseer Perfumes home">
             <span className="brand-lockup">
               <span className="brand-word">NASEER</span>
               <span className="brand-mark" aria-hidden="true">❧</span>
@@ -100,8 +90,33 @@ export default function Navbar() {
             <span className="brand-sub">PERFUMES</span>
           </Link>
 
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
           <div className="header-actions">
-            <Link href="/find-your-scent" className="header-quiz-link">FIND YOUR SCENT</Link>
+            <button
+              type="button"
+              className="header-search"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search fragrances"
+              aria-haspopup="dialog"
+            >
+              <Search size={15} strokeWidth={1.7} />
+              <span>SEARCH</span>
+              <kbd>⌘ K</kbd>
+            </button>
+            <Link href="/find-your-scent" className="header-quiz-link">
+              FIND YOUR SCENT <ArrowRight size={13} />
+            </Link>
             <CartTrigger />
             <RegionSelector />
           </div>
@@ -117,10 +132,6 @@ export default function Navbar() {
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
         </div>
-
-        <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-        </nav>
 
         <AnimatePresence initial={false}>
           {menuOpen && (
@@ -146,9 +157,15 @@ export default function Navbar() {
                   </motion.div>
                 ))}
                 <div className="mobile-nav__actions">
-                  <Link href="/find-your-scent" className="mobile-quiz-link" onClick={closeMenu}>FIND YOUR SCENT <ArrowRight size={14} /></Link>
+                  <Link href="/find-your-scent" className="mobile-quiz-link" onClick={closeMenu}>
+                    FIND YOUR SCENT <ArrowRight size={14} />
+                  </Link>
                   <CartNavLink onNavigate={closeMenu} />
-                  <button type="button" className="mobile-nav-search" onClick={() => { closeMenu(); setSearchOpen(true); }}>
+                  <button
+                    type="button"
+                    className="mobile-nav-search"
+                    onClick={() => { closeMenu(); setSearchOpen(true); }}
+                  >
                     <Search size={16} /> SEARCH FRAGRANCES
                   </button>
                 </div>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import TrustStrip from "@/components/home/TrustStrip";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
+import ExperienceSection from "@/components/home/ExperienceSection";
 import DiscoveryGiftSection from "@/components/home/DiscoveryGiftSection";
 import BrandStory from "@/components/home/BrandStory";
 import SignatureCTA from "@/components/home/SignatureCTA";
@@ -21,6 +22,7 @@ export default function Home() {
       <HeroSection />
       <TrustStrip />
       <FeaturedProducts />
+      <ExperienceSection />
       <DiscoveryGiftSection />
       <BrandStory />
       <SignatureCTA />

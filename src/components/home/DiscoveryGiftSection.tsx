@@ -29,8 +29,7 @@ export default function DiscoveryGiftSection() {
               <div className="naseer-discovery-card__copy">
                 <span>THE FIRST ENCOUNTER</span>
                 <h3>Discover, at your own pace.</h3>
-                <p>Planned sampler formats: {discoverySetConfig.formatsMl.map((size) => `${size}ml`).join(" / ")}. Availability and pricing are not confirmed.</p>
-                <small>{discoverySetConfig.note}</small>
+                <p>The Discovery Set is being developed. Contact us for updates on confirmed formats, availability and pricing.</p>
                 <Link href="/contact">ASK ABOUT THE DISCOVERY SET <ArrowUpRight size={14} /></Link>
               </div>
             </article>
@@ -42,8 +41,7 @@ export default function DiscoveryGiftSection() {
               <div className="naseer-gifting-card__copy">
                 <span>THE ART OF GIVING</span>
                 <h3>A fragrance, thoughtfully given.</h3>
-                <p>Gift wrap and a personal message card are planned options. Availability, presentation and any additional cost remain to be confirmed.</p>
-                <small>{giftingConfig.note}</small>
+                <p>Gift presentation and message-card options are being considered. Contact us for current arrangements and availability.</p>
                 <Link href="/contact">GIFTING ENQUIRIES <ArrowUpRight size={14} /></Link>
               </div>
               <span className="naseer-gifting-card__ornament" aria-hidden="true">N.</span>

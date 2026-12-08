@@ -1,25 +1,39 @@
-import { ArrowUpRight, BadgeCheck, Package, RefreshCcw, Wallet } from "lucide-react";
-import { trustHighlights } from "@/config/storefront";
-
-const icons = [BadgeCheck, Package, RefreshCcw, Wallet];
+const highlights = [
+  {
+    number: "03",
+    label: "Fragrance directions",
+    detail: "Warm & Amber · Fresh & Aquatic · Floral & Woody",
+  },
+  {
+    number: "04",
+    label: "Product perspectives",
+    detail: "Front · 45° · Side · Rear",
+  },
+  {
+    number: "04",
+    label: "Guided discovery steps",
+    detail: "Occasion · Season · Mood · Intensity",
+  },
+  {
+    number: "3D",
+    label: "Interactive product view",
+    detail: "Explore the product gallery experience",
+  },
+];
 
 export default function TrustStrip() {
   return (
-    <section className="naseer-trust-strip" aria-label="Store information">
+    <section className="naseer-trust-strip" aria-label="Ways to explore Naseer">
       <div className="container-shell naseer-trust-strip__grid">
-        {trustHighlights.map((item, index) => {
-          const Icon = icons[index] ?? ArrowUpRight;
-          return (
-            <div className="naseer-trust-strip__item" key={item.label}>
-              <Icon size={18} strokeWidth={1.35} aria-hidden="true" />
-              <div>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-              </div>
-              {item.state === "pending" && <small>DETAILS PENDING</small>}
+        {highlights.map((item) => (
+          <div className="naseer-trust-strip__item" key={item.label}>
+            <span className="naseer-trust-strip__number">{item.number}</span>
+            <div className="naseer-trust-strip__copy">
+              <strong>{item.label}</strong>
+              <span>{item.detail}</span>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
     </section>
   );

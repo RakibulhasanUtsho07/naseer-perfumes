@@ -246,9 +246,8 @@ try {
     // Search by collection/mood and region selector preferences.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
     if (viewport.width <= 760) {
-      // The desktop search trigger is intentionally hidden on mobile; use the full-screen menu action.
-      await page.locator('button[aria-controls="mobile-navigation"]').click();
-      await page.getByRole("button", { name: "SEARCH FRAGRANCES", exact: true }).click();
+      // The visible mobile header prioritizes the menu and bag; Ctrl/⌘+K opens search.
+      await page.keyboard.press("Control+k");
     } else {
       await page.getByRole("button", { name: "Search fragrances", exact: true }).click();
     }

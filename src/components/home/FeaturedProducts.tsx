@@ -29,7 +29,7 @@ const moodTextColors: Record<FragranceMood, string> = {
 };
 
 function formatPrice(price: number | null) {
-  if (price === null) return "Price to be confirmed";
+  if (price === null) return "DETAILS SOON";
   return `From ${new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
@@ -103,6 +103,7 @@ export default function FeaturedProducts() {
               const front = product.images.find((image) => image.view === "front") ?? product.images[0];
               const angle = product.images.find((image) => image.view === "angle-45") ?? front;
               const notes = getProductNotes(product).slice(0, 3);
+              const displayName = /^Fragrance Concept /i.test(product.name) ? `Naseer No. ${product.number}` : product.name;
               const failed = failedImages.includes(product.slug);
               const cardColor = moodColors[product.mood];
 
@@ -156,15 +157,17 @@ export default function FeaturedProducts() {
                   <div className="naseer-product-card__details">
                     <div className="naseer-product-card__collection">{product.collection.toUpperCase()}</div>
                     <div className="naseer-product-card__title-row">
-                      <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
+                      <h3><Link href={`/products/${product.slug}`}>{displayName}</Link></h3>
                       <span>{formatPrice(product.sizes[0]?.price ?? null)}</span>
                     </div>
                     <p className="naseer-product-card__tagline">
-                      {product.tagline === "[FILL]" ? "Tagline to be confirmed" : product.tagline}
+                      {product.tagline === "[FILL]" ? `A ${product.collection.toLowerCase()} fragrance direction.` : product.tagline}
                     </p>
-                    <div className="naseer-product-card__notes" aria-label="Key fragrance notes">
-                      {notes.length ? notes.map((note) => <span key={note}>{note}</span>) : <span>Fragrance notes to be confirmed</span>}
-                    </div>
+                    {notes.length > 0 && (
+                      <div className="naseer-product-card__notes" aria-label="Key fragrance notes">
+                        {notes.map((note) => <span key={note}>{note}</span>)}
+                      </div>
+                    )}
                     <div className="naseer-product-card__actions">
                       <AddToCartButton product={product} />
                       <Link href={`/products/${product.slug}`} aria-label={`View details for ${product.name}`}>
