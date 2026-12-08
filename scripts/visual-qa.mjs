@@ -75,6 +75,17 @@ try {
   });
 
   // Inspect the real source bytes of all twelve product images.
+  const assetIssues = [];
+  const assetResults = [];
+
+  function identifyImage(bytes) {
+    if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp";
+    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
+    if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) return "png";
+    if (bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6))) return "gif";
+    return "unknown";
+  }
+
   for (const folder of productFolders) {
     for (const view of imageViews) {
       const imagePath = `/images/products/${folder}/${view}.webp`;
@@ -82,18 +93,28 @@ try {
       assert(response.ok, `${imagePath}: HTTP ${response.status}`);
       const contentType = response.headers.get("content-type") ?? "";
       const bytes = Buffer.from(await response.arrayBuffer());
-      const isWebP =
-        bytes.length >= 12 &&
-        bytes.toString("ascii", 0, 4) === "RIFF" &&
-        bytes.toString("ascii", 8, 12) === "WEBP";
-      assert(
-        contentType.toLowerCase().includes("image/webp"),
-        `${imagePath}: unexpected Content-Type ${contentType}`,
-      );
-      assert(isWebP, `${imagePath}: file bytes are not a valid WebP signature`);
-      results.push({ type: "asset", path: imagePath, contentType, bytes: bytes.length, signature: "RIFF/WEBP" });
+      const format = identifyImage(bytes);
+      const signatureHex = bytes.subarray(0, 16).toString("hex");
+      const asset = {
+        type: "asset",
+        path: imagePath,
+        contentType,
+        bytes: bytes.length,
+        actualFormat: format,
+        extension: "webp",
+        signatureHex,
+      };
+      assetResults.push(asset);
+      results.push(asset);
+      if (format !== "webp") assetIssues.push(`${imagePath}: actual ${format.toUpperCase()} data has a .webp extension`);
+      if (!contentType.toLowerCase().includes("image/webp")) assetIssues.push(`${imagePath}: server Content-Type is ${contentType}`);
     }
   }
+
+  await writeFile(
+    path.join(outputDir, "asset-report.json"),
+    JSON.stringify({ checked: assetResults.length, issues: assetIssues, assets: assetResults }, null, 2),
+  );
 
   for (const viewport of viewports) {
     const context = await browser.newContext({
@@ -203,8 +224,11 @@ try {
     screenshots: results.filter((result) => result.type === "viewport").length,
     results,
   };
+  report.assetIssues = assetIssues;
+  report.result = assetIssues.length === 0 ? "passed" : "failed";
   await writeFile(path.join(outputDir, "report.json"), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ result: report.result, imageAssetsChecked: report.imageAssetsChecked, screenshots: report.screenshots, results: report.results }, null, 2));
+  console.log(JSON.stringify({ result: report.result, imageAssetsChecked: report.imageAssetsChecked, screenshots: report.screenshots, assetIssues, results: report.results }, null, 2));
+  if (assetIssues.length > 0) throw new Error(`Product image format validation failed: ${assetIssues.join("; ")}`);
 } catch (error) {
   failures.push(error instanceof Error ? error.stack ?? error.message : String(error));
   await writeFile(
