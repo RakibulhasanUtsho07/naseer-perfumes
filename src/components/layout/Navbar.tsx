@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, Search, X } from "lucide-react";
 
 import CartNavLink from "@/components/cart/CartNavLink";
+import CartTrigger from "@/components/cart/CartTrigger";
 import RegionSelector from "@/components/layout/RegionSelector";
 import SearchPalette from "@/components/layout/SearchPalette";
 
@@ -17,9 +20,38 @@ const navigation = [
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const reduceMotion = Boolean(useReducedMotion());
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const isHome = pathname === "/";
+
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    function handleScroll() {
+      const currentY = window.scrollY;
+      setHasScrolled(currentY > 36);
+      if (menuOpen) {
+        previousY = currentY;
+        return;
+      }
+      if (currentY < 36) {
+        setHidden(false);
+      } else if (currentY - previousY > 7 && currentY > 160) {
+        setHidden(true);
+      } else if (previousY - currentY > 7) {
+        setHidden(false);
+      }
+      previousY = currentY;
+    }
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [menuOpen]);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
@@ -30,24 +62,26 @@ export default function Navbar() {
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
-        closeMenu();
+        setMenuOpen(false);
       }
     }
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
+  const headerState = isHome
+    ? (hasScrolled ? "site-header--home-fixed" : "site-header--home-top")
+    : "site-header--solid";
+
   return (
     <>
-      <header
-        className="site-header"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") closeMenu();
-        }}
-      >
-        <div className="announcement-bar">
-          WELCOME TO NASEER — A PERSONAL FRAGRANCE
-        </div>
+      <header className={`site-header ${headerState} ${hidden ? "site-header--hidden" : ""} ${menuOpen ? "site-header--menu-open" : ""}`}>
+        <div className="announcement-bar">WELCOME TO NASEER — A PERSONAL FRAGRANCE</div>
 
         <div className="navbar-top container-shell">
           <button
@@ -71,7 +105,7 @@ export default function Navbar() {
           </Link>
 
           <div className="header-actions">
-            <CartNavLink />
+            <CartTrigger />
             <RegionSelector />
           </div>
 
@@ -88,28 +122,45 @@ export default function Navbar() {
         </div>
 
         <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href}>{item.label}</Link>
-          ))}
+          {navigation.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
 
-        <nav
-          id="mobile-navigation"
-          className={menuOpen ? "mobile-nav mobile-nav--open" : "mobile-nav"}
-          aria-label="Mobile navigation"
-          aria-hidden={!menuOpen}
-        >
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href} onClick={closeMenu}>
-              {item.label}
-            </Link>
-          ))}
-          <CartNavLink onNavigate={closeMenu} />
-          <button type="button" className="mobile-nav-search" onClick={() => { closeMenu(); setSearchOpen(true); }}>
-            <Search size={16} /> SEARCH
-          </button>
-        </nav>
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-navigation"
+              className="mobile-nav mobile-nav--full"
+              aria-label="Mobile navigation"
+              initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="mobile-nav__inner">
+                <span className="mobile-nav__eyebrow">THE WORLD OF NASEER</span>
+                {navigation.map((item, index) => (
+                  <motion.div
+                    key={item.href}
+                    initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.32, delay: reduceMotion ? 0 : index * 0.055 }}
+                  >
+                    <Link href={item.href} onClick={closeMenu}>{item.label}</Link>
+                  </motion.div>
+                ))}
+                <div className="mobile-nav__actions">
+                  <CartNavLink onNavigate={closeMenu} />
+                  <button type="button" className="mobile-nav-search" onClick={() => { closeMenu(); setSearchOpen(true); }}>
+                    <Search size={16} /> SEARCH FRAGRANCES
+                  </button>
+                </div>
+                <span className="mobile-nav__signature">A PERSONAL FRAGRANCE · EST. 2026</span>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
+
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
