@@ -198,7 +198,7 @@ try {
     await page.locator("#collection").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Warm & Amber", exact: true }).click();
     await page.waitForFunction(
-      () => document.querySelectorAll(".luxury-product-card").length === 1,
+      () => document.querySelectorAll(".naseer-world-card").length === 1,
       undefined,
       { timeout: 5000 },
     );
