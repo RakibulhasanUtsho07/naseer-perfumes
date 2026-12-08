@@ -1,13 +1,33 @@
+import type { Metadata } from "next";
+
 import HeroSection from "@/components/home/HeroSection";
+import TrustStrip from "@/components/home/TrustStrip";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
+import ExperienceSection from "@/components/home/ExperienceSection";
+import DiscoveryGiftSection from "@/components/home/DiscoveryGiftSection";
 import BrandStory from "@/components/home/BrandStory";
+import SignatureCTA from "@/components/home/SignatureCTA";
+import ReviewsSection from "@/components/home/ReviewsSection";
+import SocialHubSection from "@/components/home/SocialHubSection";
+
+export const metadata: Metadata = {
+  title: { absolute: "Naseer Perfumes | A Personal Fragrance" },
+  description: "Three fragrance directions from Naseer Perfumes. Discover Warm & Amber, Fresh & Aquatic, and Floral & Woody.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
-    <main>
+    <main id="top">
       <HeroSection />
+      <TrustStrip />
       <FeaturedProducts />
+      <ExperienceSection />
+      <DiscoveryGiftSection />
       <BrandStory />
+      <SignatureCTA />
+      <ReviewsSection />
+      <SocialHubSection />
     </main>
   );
 }
