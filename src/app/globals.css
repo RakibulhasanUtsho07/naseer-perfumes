@@ -1929,3 +1929,51 @@ button:disabled {
     min-height: 48px;
   }
 }
+
+
+/* Blend the cutout product photo against the hero art, not a white box */
+.cinematic-hero__bottle-stage {
+  z-index: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cinematic-hero__bottle-wrap {
+  position: relative;
+  width: clamp(156px, 18vw, 220px);
+  height: 68%;
+  margin-bottom: 12%;
+  pointer-events: none;
+}
+
+.cinematic-hero__bottle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  transform: none;
+  pointer-events: auto;
+}
+
+.cinematic-hero__bottle img {
+  object-fit: contain;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55));
+}
+
+.cinematic-hero__bottle-label {
+  z-index: 2;
+  top: 61%;
+  left: 50%;
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 760px) {
+  .cinematic-hero__bottle-wrap {
+    width: clamp(154px, 48vw, 200px);
+    height: 58%;
+    margin-bottom: 17%;
+  }
+}
