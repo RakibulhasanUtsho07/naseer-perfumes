@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowUpRight, Camera } from "lucide-react";
 
 import { socialPosts } from "@/config/social-hub";
 
@@ -27,7 +27,7 @@ export default function SocialHubSection() {
           </div>
         ) : (
           <div className="naseer-social-hub__empty">
-            <span><Instagram size={18} /></span>
+            <span><Camera size={18} /></span>
             <p>Our visual journal is taking shape.</p>
             <small>Official social images and links will appear here when supplied.</small>
           </div>

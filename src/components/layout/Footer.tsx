@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Camera, CreditCard, Facebook, Instagram, Music2, Wallet } from "lucide-react";
+import { ArrowUpRight, Camera, CreditCard, MessageCircle, Music2, Users, Wallet } from "lucide-react";
 
 import NewsletterForm from "@/components/layout/NewsletterForm";
 import { socialChannels, paymentProviders } from "@/config/brand-channels";
@@ -59,8 +59,8 @@ export default function Footer() {
                 </a>
               )) : (
                 <div className="naseer-footer__social-placeholders" aria-label="Social profile links pending confirmation">
-                  <span aria-label="Instagram link pending" title="Instagram link pending"><Instagram size={15} /></span>
-                  <span aria-label="Facebook link pending" title="Facebook link pending"><Facebook size={15} /></span>
+                  <span aria-label="Photo channel pending" title="Instagram link pending"><Camera size={15} /></span>
+                  <span aria-label="Community link pending" title="Facebook link pending"><Users size={15} /></span>
                   <span aria-label="Visual journal link pending" title="Visual journal link pending"><Camera size={15} /></span>
                   <span aria-label="Short video channel link pending" title="Short video channel link pending"><Music2 size={15} /></span>
                 </div>
