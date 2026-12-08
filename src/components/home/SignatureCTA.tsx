@@ -19,9 +19,12 @@ export default function SignatureCTA() {
         <p className="naseer-signature-moment__description">
           Find the fragrance that feels like you. Explore the world of Naseer.
         </p>
-        <Link href="/collection" className="naseer-signature-moment__button">
-          EXPLORE COLLECTION <ArrowUpRight size={17} />
-        </Link>
+        <div className="naseer-signature-moment__actions">
+          <Link href="/collection" className="naseer-signature-moment__button">
+            EXPLORE COLLECTION <ArrowUpRight size={17} />
+          </Link>
+          <Link href="/find-your-scent" className="signature-quiz-link">FIND YOUR SCENT <ArrowUpRight size={14} /></Link>
+        </div>
         <span className="naseer-signature-moment__index">N° 01 — N° 03</span>
       </div>
 

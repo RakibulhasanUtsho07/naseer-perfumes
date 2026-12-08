@@ -109,9 +109,12 @@ export default function HeroSection() {
             <span className="naseer-hero__index">CONCEPT {product.number} / 03</span>
             <h1 className="naseer-hero__title">{product.name}</h1>
             <p className="naseer-hero__tagline">{getTagline(product.tagline)}</p>
-            <Link href={`/products/${product.slug}`} className="naseer-hero__cta">
-              SHOP NOW <ArrowUpRight size={16} />
-            </Link>
+            <div className="naseer-hero__actions">
+              <Link href={`/products/${product.slug}`} className="naseer-hero__cta">
+                SHOP NOW <ArrowUpRight size={16} />
+              </Link>
+              <Link href="/find-your-scent" className="naseer-hero__quiz-link">FIND YOUR SCENT</Link>
+            </div>
           </div>
         </motion.div>
       </AnimatePresence>

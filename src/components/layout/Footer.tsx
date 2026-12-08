@@ -10,6 +10,7 @@ const footerColumns = [
     links: [
       { label: "All collections", href: "/collection" },
       { label: "Our story", href: "/our-story" },
+      { label: "Find your scent", href: "/find-your-scent" },
       { label: "The journal", href: "/journal" },
     ],
   },

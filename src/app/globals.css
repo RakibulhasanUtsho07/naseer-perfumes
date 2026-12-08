@@ -4204,3 +4204,73 @@ button:disabled {
   .naseer-gifting-card { min-height: 330px; }
   .naseer-reviews__grid { grid-template-columns: 1fr; }
 }
+
+
+/* Phase 7 — Find Your Scent guided questionnaire */
+.scent-quiz-page { min-height: 78vh; padding: clamp(68px,9vw,112px) 0; background: #0B0907; color: var(--ivory); }
+.scent-quiz-shell { width: min(900px,calc(100% - 44px)); margin-inline: auto; }
+.scent-quiz-heading { text-align: center; }
+.scent-quiz-heading > span { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); font-size: 8px; font-weight: 700; letter-spacing: .2em; }
+.scent-quiz-heading h1 { margin: 22px 0 14px; font-family: var(--serif); font-size: clamp(50px,8vw,92px); font-weight: 400; letter-spacing: -.05em; line-height: .9; }
+.scent-quiz-heading h1 em,.scent-quiz-step h2 em,.scent-quiz-results h2 em { color: var(--gold); font-weight: 400; }
+.scent-quiz-heading > p { margin: 0; color: rgba(244,238,228,.56); font-size: 12px; line-height: 1.7; }
+.scent-quiz-progress { max-width: 620px; margin: 48px auto 40px; }
+.scent-quiz-progress__topline { display: flex; justify-content: space-between; margin-bottom: 10px; color: rgba(244,238,228,.54); font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+.scent-quiz-progress__track { height: 2px; overflow: hidden; background: rgba(244,238,228,.17); }
+.scent-quiz-progress__track span { display: block; height: 100%; background: var(--gold); transition: width 360ms ease; }
+.scent-quiz-step,.scent-quiz-results { max-width: 720px; margin-inline: auto; }
+.scent-quiz-step__eyebrow { color: var(--gold); font-size: 8px; font-weight: 700; letter-spacing: .18em; }
+.scent-quiz-step h2,.scent-quiz-results h2 { margin: 12px 0 9px; font-family: var(--serif); font-size: clamp(34px,5vw,54px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02; }
+.scent-quiz-step > p,.scent-quiz-results__note { margin: 0; color: rgba(244,238,228,.58); font-size: 11px; line-height: 1.8; }
+.scent-quiz-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 28px; }
+.scent-quiz-options button { display: flex; min-height: 90px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; padding: 17px 18px; border: 1px solid rgba(244,238,228,.17); background: rgba(244,238,228,.035); color: var(--ivory); text-align: left; transition: border-color 200ms ease, background 200ms ease, transform 200ms ease; }
+.scent-quiz-options button:hover { border-color: rgba(200,161,90,.62); transform: translateY(-2px); }
+.scent-quiz-options button.is-selected { border-color: var(--gold); background: rgba(200,161,90,.11); }
+.scent-quiz-options button > span { font-family: var(--serif); font-size: 22px; }
+.scent-quiz-options button > small { color: rgba(244,238,228,.46); font-size: 9px; line-height: 1.5; }
+.scent-quiz-options--mood { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.scent-quiz-options--mood button { min-height: 130px; }
+.scent-quiz-actions { display: flex; justify-content: space-between; align-items: center; max-width: 720px; margin: 30px auto 0; padding-top: 20px; border-top: 1px solid rgba(244,238,228,.13); }
+.scent-quiz-back,.scent-quiz-reset { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: rgba(244,238,228,.7); font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+.scent-quiz-next { display: inline-flex; min-width: 160px; min-height: 48px; align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--gold); background: var(--gold); color: #0B0907; font-size: 8px; font-weight: 700; letter-spacing: .15em; }
+.scent-quiz-next:disabled { opacity: .35; cursor: not-allowed; }
+.scent-quiz-results__note { max-width: 650px; }
+.scent-quiz-results__grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 25px; }
+.scent-quiz-result-card { overflow: hidden; border: 1px solid rgba(244,238,228,.16); background: rgba(244,238,228,.035); }
+.scent-quiz-result-card--primary { border-color: rgba(200,161,90,.55); }
+.scent-quiz-result-card__image { position: relative; display: block; aspect-ratio: 1.15; background: #211c17; }
+.scent-quiz-result-card__image img { object-fit: contain; padding: 12%; }
+.scent-quiz-result-card__copy { padding: 17px; }
+.scent-quiz-result-card__copy > span { color: var(--gold); font-size: 7px; font-weight: 700; letter-spacing: .16em; }
+.scent-quiz-result-card__copy h3 { margin: 7px 0 4px; color: var(--ivory); font-family: var(--serif); font-size: 26px; font-weight: 400; }
+.scent-quiz-result-card__copy p { margin: 0; color: rgba(244,238,228,.55); font-size: 9px; }
+.scent-quiz-result-card__copy small { display: block; min-height: 30px; margin-top: 12px; color: rgba(244,238,228,.46); font-size: 8px; line-height: 1.5; }
+.scent-quiz-result-card__copy a { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; color: var(--gold); font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.scent-quiz-results__footnote { margin: 20px 0 0; color: var(--muted); font-size: 9px; line-height: 1.7; }
+.header-quiz-link { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border: 1px solid rgba(200,161,90,.58); color: var(--gold); font-size: 8px; font-weight: 700; letter-spacing: .13em; white-space: nowrap; }
+.site-header--home-fixed .header-quiz-link,.site-header--solid .header-quiz-link { color: #8A6531; border-color: rgba(138,101,49,.4); }
+.mobile-quiz-link { display: inline-flex; align-items: center; gap: 9px; width: fit-content; margin-top: 20px; padding: 10px 0; color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .16em; }
+.naseer-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+.naseer-hero__quiz-link,.signature-quiz-link { color: var(--hero-accent,var(--gold)); font-size: 8px; font-weight: 700; letter-spacing: .14em; text-decoration: underline; text-decoration-color: rgba(200,161,90,.45); text-underline-offset: 5px; }
+.naseer-signature-moment__actions { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.signature-quiz-link { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); }
+@media (max-width: 760px) {
+  .header-quiz-link { display: none; }
+  .naseer-hero__actions { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .scent-quiz-page { padding-block: 60px; }
+  .scent-quiz-options,.scent-quiz-options--mood { grid-template-columns: 1fr; }
+  .scent-quiz-options button,.scent-quiz-options--mood button { min-height: 76px; }
+  .scent-quiz-results__grid { grid-template-columns: 1fr; }
+  .scent-quiz-result-card { display: grid; grid-template-columns: 42% minmax(0,1fr); }
+  .scent-quiz-result-card__image { height: 100%; min-height: 200px; aspect-ratio: auto; }
+  .scent-quiz-result-card__copy { padding: 13px; }
+  .scent-quiz-result-card__copy h3 { font-size: 21px; }
+}
+@media (max-width: 380px) {
+  .scent-quiz-shell { width: calc(100% - 32px); }
+  .scent-quiz-result-card { grid-template-columns: 1fr; }
+  .scent-quiz-result-card__image { min-height: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scent-quiz-options button,.scent-quiz-progress__track span { transition: none; }
+}

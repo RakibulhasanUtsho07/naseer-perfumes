@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, Search, X } from "lucide-react";
+import { ArrowRight, Menu, Search, X } from "lucide-react";
 
 import CartNavLink from "@/components/cart/CartNavLink";
 import CartTrigger from "@/components/cart/CartTrigger";
@@ -105,6 +105,7 @@ export default function Navbar() {
           </Link>
 
           <div className="header-actions">
+            <Link href="/find-your-scent" className="header-quiz-link">FIND YOUR SCENT</Link>
             <CartTrigger />
             <RegionSelector />
           </div>
@@ -149,6 +150,7 @@ export default function Navbar() {
                   </motion.div>
                 ))}
                 <div className="mobile-nav__actions">
+                  <Link href="/find-your-scent" className="mobile-quiz-link" onClick={closeMenu}>FIND YOUR SCENT <ArrowRight size={14} /></Link>
                   <CartNavLink onNavigate={closeMenu} />
                   <button type="button" className="mobile-nav-search" onClick={() => { closeMenu(); setSearchOpen(true); }}>
                     <Search size={16} /> SEARCH FRAGRANCES
