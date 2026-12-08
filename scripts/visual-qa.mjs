@@ -194,13 +194,26 @@ try {
       });
     }
 
-    // The collection filter must reduce the three cards to the chosen category.
+    // The collection filter must select Warm & Amber and reduce three worlds to one.
     await page.locator("#collection").scrollIntoViewIfNeeded();
-    await page.getByRole("button", { name: "Warm & Amber", exact: true }).click();
+    const warmFilterButton = page.getByRole("button", { name: "Warm & Amber", exact: true });
+    await warmFilterButton.waitFor({ state: "visible" });
     await page.waitForFunction(
-      () => document.querySelectorAll(".naseer-world-card").length === 1,
+      () => document.querySelectorAll(".naseer-world-card").length === 3,
       undefined,
       { timeout: 5000 },
+    );
+    await warmFilterButton.click();
+    await page.waitForFunction(
+      () => {
+        const activeButton = document.querySelector(
+          ".naseer-collection-showcase__filters button.is-active",
+        );
+        const visibleWorlds = document.querySelectorAll(".naseer-world-card").length;
+        return activeButton?.textContent?.trim() === "Warm & Amber" && visibleWorlds === 1;
+      },
+      undefined,
+      { timeout: 8000 },
     );
     const filteredCount = await page.locator(".naseer-world-card").count();
     assert(filteredCount === 1, `Warm & Amber filter returned ${filteredCount} cards instead of 1`);
