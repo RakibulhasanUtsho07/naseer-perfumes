@@ -1,4 +1,5 @@
-import Image from "next/image";
+import ScrollReveal from "@/components/motion/ScrollReveal";
+import ParallaxImage from "@/components/motion/ParallaxImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -12,7 +13,7 @@ export default function SignatureCTA() {
 
   return (
     <section className="naseer-signature-moment" aria-labelledby="signature-cta-title">
-      <div className="naseer-signature-moment__copy">
+      <ScrollReveal className="naseer-signature-moment__copy">
         <span className="naseer-cinema-kicker"><span aria-hidden="true" />YOUR NEXT SIGNATURE</span>
         <p className="naseer-signature-moment__overline">MAKE IT YOURS</p>
         <h2 id="signature-cta-title">Leave a trace<br /><em>worth remembering.</em></h2>
@@ -26,15 +27,15 @@ export default function SignatureCTA() {
           <Link href="/find-your-scent" className="signature-quiz-link">FIND YOUR SCENT <ArrowUpRight size={14} /></Link>
         </div>
         <span className="naseer-signature-moment__index">N° 01 — N° 03</span>
-      </div>
+      </ScrollReveal>
 
       <div className="naseer-signature-moment__visual">
-        <Image
+        <ParallaxImage
           src={aquaticImage.src}
           alt={aquaticImage.alt}
-          fill
           sizes="(max-width: 760px) 100vw, 54vw"
-          className="naseer-signature-moment__image"
+          className="naseer-signature-moment__parallax"
+          imageClassName="naseer-signature-moment__image"
         />
         <span className="naseer-signature-moment__visual-veil" aria-hidden="true" />
         <span className="naseer-signature-moment__visual-label">FRESH & AQUATIC / 02</span>

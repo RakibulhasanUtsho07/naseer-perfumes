@@ -1,4 +1,5 @@
-import Image from "next/image";
+import ScrollReveal from "@/components/motion/ScrollReveal";
+import ParallaxImage from "@/components/motion/ParallaxImage";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -12,12 +13,12 @@ export default function BrandStory() {
 
   return (
     <section id="story" className="naseer-story-scene" aria-labelledby="naseer-story-title">
-      <Image
+      <ParallaxImage
         src={storyImage.src}
         alt={storyImage.alt}
-        fill
         sizes="100vw"
-        className="naseer-story-scene__image"
+        className="naseer-story-scene__parallax"
+        imageClassName="naseer-story-scene__image"
       />
       <span className="naseer-story-scene__veil" aria-hidden="true" />
       <span className="naseer-story-scene__frame" aria-hidden="true" />
@@ -28,7 +29,7 @@ export default function BrandStory() {
           <span>AN EXPRESSION WITHOUT WORDS</span>
         </div>
 
-        <div className="naseer-story-scene__copy">
+        <ScrollReveal className="naseer-story-scene__copy">
           <span className="naseer-cinema-kicker"><span aria-hidden="true" />A PERSONAL EXPRESSION</span>
           <p className="naseer-story-scene__overline">MORE THAN A BOTTLE</p>
           <h2 id="naseer-story-title">Fragrance is the art<br />of being <em>remembered.</em></h2>
@@ -38,12 +39,12 @@ export default function BrandStory() {
           <Link href="/our-story" className="naseer-story-scene__link">
             DISCOVER OUR STORY <span><ArrowUpRight size={17} /></span>
           </Link>
-        </div>
+        </ScrollReveal>
 
-        <div className="naseer-story-scene__bottomline">
+        <ScrollReveal className="naseer-story-scene__bottomline">
           <span>WARM & AMBER&nbsp; / &nbsp;FRESH & AQUATIC&nbsp; / &nbsp;FLORAL & WOODY</span>
           <span>NASEER PERFUMES · EST. 2026</span>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

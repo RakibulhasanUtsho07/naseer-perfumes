@@ -1,4 +1,5 @@
-import Image from "next/image";
+import ScrollReveal from "@/components/motion/ScrollReveal";
+import ParallaxImage from "@/components/motion/ParallaxImage";
 import Link from "next/link";
 import { ArrowUpRight, Gift, FlaskConical } from "lucide-react";
 
@@ -12,16 +13,16 @@ export default function DiscoveryGiftSection() {
   return (
     <section className="naseer-discovery-gifting" aria-labelledby="discovery-gifting-heading">
       <div className="container-shell">
-        <div className="naseer-discovery-gifting__heading">
+        <ScrollReveal className="naseer-discovery-gifting__heading">
           <span className="naseer-cinema-kicker"><span aria-hidden="true" />A MORE PERSONAL WAY TO DISCOVER</span>
           <h2 id="discovery-gifting-heading">Small moments.<br /><em>Meaningful gestures.</em></h2>
-        </div>
+        </ScrollReveal>
 
         <div className="naseer-discovery-gifting__grid">
           {discoverySetConfig.visible && (
             <article className="naseer-discovery-card">
               <div className="naseer-discovery-card__visual">
-                {featureImage ? <Image src={featureImage.src} alt={featureImage.alt} fill sizes="(max-width: 760px) 90vw, 45vw" /> : null}
+                {featureImage ? <ParallaxImage src={featureImage.src} alt={featureImage.alt} sizes="(max-width: 760px) 90vw, 45vw" fit="contain" className="naseer-discovery-card__parallax" /> : null}
                 <span>THE DISCOVERY SET</span>
                 <FlaskConical size={20} aria-hidden="true" />
               </div>
