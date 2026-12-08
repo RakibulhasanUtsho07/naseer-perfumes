@@ -15,7 +15,6 @@ export default function HeroSection() {
           href={`/products/${heroProduct.slug}`}
           className="cinematic-hero__bottle"
           aria-label={`Explore ${heroProduct.name}`}
-          tabIndex={-1}
         >
           <Image
             src="/images/products/amber/front.webp"
