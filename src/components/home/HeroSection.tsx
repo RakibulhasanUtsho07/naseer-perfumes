@@ -10,7 +10,7 @@ export default function HeroSection() {
 
   return (
     <section className="cinematic-hero" aria-labelledby="cinematic-hero-title">
-      <div className="cinematic-hero__bottle-stage" aria-hidden="true">
+      <div className="cinematic-hero__bottle-stage">
         <Link
           href={`/products/${heroProduct.slug}`}
           className="cinematic-hero__bottle"
