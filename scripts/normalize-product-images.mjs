@@ -1,8 +1,10 @@
 import path from "node:path";
-import { readdir, rename } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import sharp from "sharp";
 
 const root = path.resolve("public/images/products");
+const sourceRoot = "public/images/products";
 const folders = ["amber", "aquatic", "floral-woody"];
 const views = ["front.webp", "side.webp", "angle-45.webp", "back.webp"];
 const captionedAssets = new Set([
@@ -16,15 +18,25 @@ for (const folder of folders) {
   for (const filename of views) {
     const relative = `${folder}/${filename}`;
     const filePath = path.join(root, folder, filename);
-    const metadata = await sharp(filePath).metadata();
+    const sourcePath = `${sourceRoot}/${relative}`;
+    const original = spawnSync("git", ["show", `origin/main:${sourcePath}`], {
+      encoding: null,
+      maxBuffer: 25 * 1024 * 1024,
+    });
+
+    if (original.status !== 0 || !original.stdout?.length) {
+      throw new Error(`Could not read original source asset from main: ${sourcePath}`);
+    }
+
+    const sourceBuffer = original.stdout;
+    const metadata = await sharp(sourceBuffer).metadata();
 
     if (!metadata.width || !metadata.height) {
       throw new Error(`Could not read dimensions for ${relative}`);
     }
 
     const cropBottom = captionedAssets.has(relative) ? 60 : 0;
-    const outputPath = `${filePath}.normalized.tmp`;
-    let pipeline = sharp(filePath, { failOn: "error" });
+    let pipeline = sharp(sourceBuffer, { failOn: "error" });
 
     if (cropBottom > 0) {
       if (metadata.height - cropBottom < 300) {
@@ -38,13 +50,18 @@ for (const folder of folders) {
       });
     }
 
-    await pipeline
+    const outputBuffer = await pipeline
       .webp({ quality: 92, effort: 6, smartSubsample: true })
-      .toFile(outputPath);
+      .toBuffer();
 
-    await rename(outputPath, filePath);
+    const currentBuffer = await readFile(filePath);
+    const changed = !currentBuffer.equals(outputBuffer);
 
-    const converted = await sharp(filePath).metadata();
+    if (changed) {
+      await writeFile(filePath, outputBuffer);
+    }
+
+    const converted = await sharp(outputBuffer).metadata();
     results.push({
       path: relative,
       sourceFormat: metadata.format,
@@ -52,7 +69,8 @@ for (const folder of folders) {
       width: converted.width,
       height: converted.height,
       croppedCaptionStripPx: cropBottom,
-      bytes: (await sharp(filePath).toBuffer()).length,
+      changed,
+      bytes: outputBuffer.length,
     });
   }
 }
@@ -60,8 +78,9 @@ for (const folder of folders) {
 const rearView = results.find((result) => result.path === "floral-woody/back.webp");
 console.log(JSON.stringify({
   converted: results.length,
+  changed: results.filter((result) => result.changed).length,
   results,
   warning: rearView
-    ? "floral-woody/back.webp is now a real WebP file, but its source remains a 363×321 screenshot containing a share overlay; it needs a clean replacement photo before launch."
+    ? "floral-woody/back.webp is encoded as WebP but the original main-branch source remains a 363×321 screenshot containing a share overlay; it needs a clean replacement photo before launch."
     : null,
 }, null, 2));
