@@ -154,6 +154,13 @@ export default function FeaturedProducts() {
                       </div>
                     )}
 
+                    {product.number === "01" && (
+                      <span className="naseer-fragrance-card__bottle-label" aria-hidden="true">
+                        <strong>NASEER</strong>
+                        <small>PERFUMES</small>
+                        <em>WARM & AMBER</em>
+                      </span>
+                    )}
                     <span className="naseer-fragrance-card__shade" aria-hidden="true" />
                     <span className="luxury-product-number">
                       N° {product.number}
