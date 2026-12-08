@@ -12,7 +12,12 @@ export default function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="site-header">
+    <header
+      className="site-header"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") closeMenu();
+      }}
+    >
       <div className="container-shell navbar-inner">
         <Link href="/" className="brand-logo" onClick={closeMenu}>
           NASEER
@@ -48,9 +53,7 @@ export default function Navbar() {
         id="mobile-navigation"
         className={menuOpen ? "mobile-nav mobile-nav--open" : "mobile-nav"}
         aria-label="Mobile navigation"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") closeMenu();
-        }}
+        aria-hidden={!menuOpen}
       >
         <Link href="/" onClick={closeMenu}>Home</Link>
         <Link href="/#collection" onClick={closeMenu}>Collection</Link>
