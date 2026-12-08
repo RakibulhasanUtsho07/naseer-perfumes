@@ -202,7 +202,7 @@ try {
       undefined,
       { timeout: 5000 },
     );
-    const filteredCount = await page.locator(".luxury-product-card").count();
+    const filteredCount = await page.locator(".naseer-world-card").count();
     assert(filteredCount === 1, `Warm & Amber filter returned ${filteredCount} cards instead of 1`);
 
     // Verify every gallery view selects the expected product image.
