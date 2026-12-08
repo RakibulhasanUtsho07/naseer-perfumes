@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: JournalPostProps): Promise<Me
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: `/journal/${slug}` },
     robots: { index: false, follow: false },
   };
 }

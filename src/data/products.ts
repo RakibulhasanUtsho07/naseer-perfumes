@@ -143,3 +143,38 @@ export function getProductNotes(product: ProductConcept): string[] {
 export function formatProductSize(size: ProductSize): string {
   return size.ml === null ? "Size to be confirmed" : `${size.ml} ml`;
 }
+
+/**
+ * Product catalogue publication gate. Product search, structured data and
+ * sitemap entries must not expose the current concept placeholders as facts.
+ */
+export function isProductPublishable(product: ProductConcept): boolean {
+  const isConfirmed = (value: string) => Boolean(value.trim()) && value !== "[FILL]";
+  const hasConfirmedNotes = Object.values(product.notes).every(
+    (notes) => notes.length > 0 && notes.every(isConfirmed),
+  );
+  const hasPricedSize = product.sizes.some(
+    (size) => size.ml !== null && size.ml > 0 && size.price !== null && size.price >= 0,
+  );
+
+  return (
+    !/^Fragrance Concept /i.test(product.name) &&
+    isConfirmed(product.name) &&
+    isConfirmed(product.tagline) &&
+    isConfirmed(product.description) &&
+    !product.description.toLocaleLowerCase().includes("visual concept") &&
+    hasConfirmedNotes &&
+    hasPricedSize &&
+    product.priceBDT !== null &&
+    product.priceBDT >= 0 &&
+    product.inStock !== null &&
+    product.longevity.value !== null &&
+    product.projection.value !== null &&
+    product.season.length > 0 &&
+    product.season.every(isConfirmed) &&
+    product.occasion.length > 0 &&
+    product.occasion.every(isConfirmed) &&
+    product.images.length > 0 &&
+    product.images.every((image) => image.src.startsWith("/") && isConfirmed(image.alt))
+  );
+}

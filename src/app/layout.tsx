@@ -19,14 +19,32 @@ const bodyFont = Jost({
   display: "swap",
 });
 
+const siteTitle = "Naseer Perfumes | A Personal Fragrance";
+const siteDescription = "Explore the fragrance concepts of Naseer Perfumes and find a scent direction that feels like you.";
+const socialImage = "/images/products/amber/front.webp";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://naseer-perfumes.vercel.app"),
   title: {
-    default: "Naseer Perfumes | A Personal Fragrance",
+    default: siteTitle,
     template: "%s | Naseer Perfumes",
   },
-  description:
-    "Explore three fragrance concepts from Naseer Perfumes and discover a scent that reflects your personal style.",
+  description: siteDescription,
+  applicationName: "Naseer Perfumes",
+  openGraph: {
+    type: "website",
+    siteName: "Naseer Perfumes",
+    locale: "en_US",
+    title: siteTitle,
+    description: siteDescription,
+    images: [{ url: socialImage, alt: "Naseer Perfumes fragrance concept" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: [socialImage],
+  },
 };
 
 export default function RootLayout({

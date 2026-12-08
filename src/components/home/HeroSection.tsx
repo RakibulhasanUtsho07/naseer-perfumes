@@ -14,6 +14,11 @@ const moodAccents: Record<FragranceMood, string> = {
   aquatic: "#4F8F9D",
   "floral-woody": "#8C5A4A",
 };
+const moodTextAccents: Record<FragranceMood, string> = {
+  amber: "#B8742A",
+  aquatic: "#4F8F9D",
+  "floral-woody": "#B27E6C",
+};
 
 function getTagline(tagline: string) {
   return tagline === "[FILL]" ? "A fragrance direction, awaiting its final notes." : tagline;
@@ -38,7 +43,10 @@ export default function HeroSection() {
   const image = product.images.find((item) => item.view === "front") ?? product.images[0];
   if (!image) return null;
 
-  const accentStyle = { "--hero-accent": moodAccents[product.mood] } as CSSProperties;
+  const accentStyle = {
+    "--hero-accent": moodAccents[product.mood],
+    "--hero-accent-text": moodTextAccents[product.mood],
+  } as CSSProperties;
 
   function showPrevious() {
     setActiveIndex((current) => (current - 1 + products.length) % products.length);

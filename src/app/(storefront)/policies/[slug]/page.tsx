@@ -13,7 +13,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PolicyRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const policy = getPolicyBySlug(slug);
-  return { title: policy?.title ?? "Policy" };
+  return {
+    title: policy?.title ?? "Policy",
+    alternates: { canonical: `/policies/${slug}` },
+    robots: { index: false, follow: false },
+  };
 }
 
 export default async function PolicyPage({ params }: PolicyRouteProps) {

@@ -26,7 +26,7 @@ jobs:
       - name: Check out PR branch
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -43,6 +43,9 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
+      - name: TypeScript type check
+        run: npm run typecheck
 
       - name: Normalize product image formats and remove baked-in filenames
         run: node scripts/normalize-product-images.mjs

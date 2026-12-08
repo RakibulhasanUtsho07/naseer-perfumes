@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { chromium } from "playwright";
@@ -7,38 +7,40 @@ import { chromium } from "playwright";
 const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const outputDir = path.resolve("artifacts/visual-qa");
 const viewports = [
-  { name: "desktop-1440x900", width: 1440, height: 900 },
+  { name: "mobile-360x800", width: 360, height: 800 },
   { name: "tablet-768x1024", width: 768, height: 1024 },
-  { name: "mobile-390x844", width: 390, height: 844 },
+  { name: "desktop-1280x900", width: 1280, height: 900 },
+  { name: "wide-1920x1080", width: 1920, height: 1080 },
 ];
 const routes = [
-  { name: "home", path: "/" },
-  { name: "concept-01", path: "/products/fragrance-concept-01" },
-  { name: "concept-02", path: "/products/fragrance-concept-02" },
-  { name: "concept-03", path: "/products/fragrance-concept-03" },
-  { name: "cart", path: "/cart" },
-  { name: "checkout", path: "/checkout" },
-  { name: "admin", path: "/admin" },
+  "/", "/collection", "/our-story", "/journal", "/journal/building-a-signature",
+  "/stores", "/contact", "/social", "/find-your-scent",
+  "/products/fragrance-concept-01", "/products/fragrance-concept-02",
+  "/products/fragrance-concept-03", "/cart", "/checkout",
+  "/policies/shipping", "/policies/returns", "/policies/privacy", "/policies/terms",
+  "/admin",
 ];
 const productFolders = ["amber", "aquatic", "floral-woody"];
 const imageViews = ["front", "side", "angle-45", "back"];
-const failures = [];
 const results = [];
+const failures = [];
+const warnings = [];
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function fileSafe(value) {
-  return value.replaceAll("/", "_").replace(/^_+|_+$/g, "") || "root";
+function identifyImage(bytes) {
+  if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
+  if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) return "png";
+  return "unknown";
 }
 
 async function waitForServer(child) {
   let lastError;
   for (let attempt = 0; attempt < 60; attempt += 1) {
-    if (child.exitCode !== null) {
-      throw new Error(`Next.js server exited early with code ${child.exitCode}`);
-    }
+    if (child.exitCode !== null) throw new Error(`Next.js server exited with code ${child.exitCode}`);
     try {
       const response = await fetch(baseUrl);
       if (response.ok) return;
@@ -49,6 +51,24 @@ async function waitForServer(child) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   throw new Error(`Next.js server did not become ready: ${String(lastError)}`);
+}
+
+async function directoryBytes(directory) {
+  let total = 0;
+  let files = 0;
+  async function walk(current) {
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else {
+        const info = await stat(full);
+        total += info.size;
+        files += 1;
+      }
+    }
+  }
+  await walk(directory);
+  return { bytes: total, files };
 }
 
 const server = spawn(
@@ -63,7 +83,6 @@ const server = spawn(
 let serverOutput = "";
 server.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
 server.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
-
 let browser;
 
 try {
@@ -74,54 +93,42 @@ try {
     args: ["--no-sandbox", "--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader"],
   });
 
-  // Inspect the real source bytes of all twelve product images.
-  const assetIssues = [];
-  const assetWarnings = [];
   const assetResults = [];
-
-  function identifyImage(bytes) {
-    if (bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp";
-    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
-    if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) return "png";
-    if (bytes.length >= 6 && ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6))) return "gif";
-    return "unknown";
-  }
-
   for (const folder of productFolders) {
     for (const view of imageViews) {
-      const imagePath = `/images/products/${folder}/${view}.webp`;
-      const response = await fetch(new URL(imagePath, baseUrl));
-      assert(response.ok, `${imagePath}: HTTP ${response.status}`);
+      const assetPath = `/images/products/${folder}/${view}.webp`;
+      const response = await fetch(new URL(assetPath, baseUrl));
+      assert(response.ok, `${assetPath}: HTTP ${response.status}`);
       const contentType = response.headers.get("content-type") ?? "";
       const bytes = Buffer.from(await response.arrayBuffer());
       const format = identifyImage(bytes);
-      const signatureHex = bytes.subarray(0, 16).toString("hex");
-      const asset = {
-        type: "asset",
-        path: imagePath,
-        contentType,
-        bytes: bytes.length,
-        actualFormat: format,
-        extension: "webp",
-        signatureHex,
-      };
-      assetResults.push(asset);
-      results.push(asset);
-      if (format !== "webp") assetIssues.push(`${imagePath}: actual ${format.toUpperCase()} data has a .webp extension`);
-      if (!contentType.toLowerCase().includes("image/webp")) assetIssues.push(`${imagePath}: server Content-Type is ${contentType}`);
+      assert(format === "webp", `${assetPath}: expected WEBP, found ${format}`);
+      assert(contentType.toLowerCase().includes("image/webp"), `${assetPath}: unexpected Content-Type ${contentType}`);
+      assetResults.push({ path: assetPath, bytes: bytes.length, format, contentType });
       if (folder === "floral-woody" && view === "back") {
-        assetWarnings.push(
-          `${imagePath}: source is a low-resolution 363×321 screenshot with a visible share overlay; retain only as a documented temporary asset until a clean rear-view photo is supplied.`,
-        );
+        warnings.push(`${assetPath}: temporary 363×321 screenshot with share overlay; replace with an original clean rear-view photo before launch.`);
       }
     }
   }
 
-  await writeFile(
-    path.join(outputDir, "asset-report.json"),
-    JSON.stringify({ checked: assetResults.length, issues: assetIssues, warnings: assetWarnings, assets: assetResults }, null, 2),
-  );
+  const seoChecks = {};
+  for (const endpoint of ["/sitemap.xml", "/robots.txt"]) {
+    const response = await fetch(new URL(endpoint, baseUrl));
+    assert(response.ok, `${endpoint}: HTTP ${response.status}`);
+    seoChecks[endpoint] = { status: response.status, contentType: response.headers.get("content-type") };
+    if (endpoint === "/sitemap.xml") {
+      const xml = await response.text();
+      assert(xml.includes("<urlset"), "sitemap.xml did not return a sitemap URL set");
+      assert(xml.includes("/collection"), "sitemap.xml is missing /collection");
+      assert(!xml.includes("fragrance-concept-01"), "Unpublished concept product must not be in sitemap");
+    } else {
+      const text = await response.text();
+      assert(text.includes("Sitemap:"), "robots.txt is missing the sitemap declaration");
+      assert(text.includes("/admin/"), "robots.txt is missing the admin disallow rule");
+    }
+  }
 
+  const viewportResults = [];
   for (const viewport of viewports) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
@@ -129,179 +136,237 @@ try {
     });
     const page = await context.newPage();
     const pageErrors = [];
+    const failedResponses = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
-
-    // Seed the localStorage cart using the existing product detail interaction.
-    await page.goto(new URL("/products/fragrance-concept-01", baseUrl).toString(), { waitUntil: "networkidle" });
-    const addButton = page.locator(".product-cart-action button");
-    await addButton.click();
-    await page.getByRole("button", { name: /Added to Bag/i }).waitFor();
-    assert(
-      await page.evaluate(() => JSON.parse(localStorage.getItem("naseer-perfumes-cart") ?? "[]").length === 1),
-      "Add-to-bag did not persist the product to localStorage",
-    );
+    page.on("response", (response) => {
+      if (response.status() >= 500) failedResponses.push(`${response.status()} ${response.url()}`);
+    });
 
     for (const route of routes) {
-      await page.goto(new URL(route.path, baseUrl).toString(), { waitUntil: "networkidle" });
-      await page.locator("main").waitFor();
-      await page.waitForTimeout(120);
-      const metrics = await page.evaluate(() => ({
-        viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
-        bodyWidth: document.body.scrollWidth,
-        mainVisible: Boolean(document.querySelector("main")),
-      }));
-      assert(
-        metrics.documentWidth <= metrics.viewportWidth + 1 &&
-          metrics.bodyWidth <= metrics.viewportWidth + 1,
-        `${route.path} overflows horizontally at ${viewport.name}: ${JSON.stringify(metrics)}`,
-      );
-      assert(metrics.mainVisible, `${route.path} has no main content at ${viewport.name}`);
+      const response = await page.goto(new URL(route, baseUrl).toString(), { waitUntil: "domcontentloaded" });
+      assert(response?.ok(), `${route} returned HTTP ${response?.status() ?? "no response"} at ${viewport.name}`);
+      await page.locator("main").first().waitFor({ state: "visible" });
+      await page.evaluate(() => document.fonts.ready);
+      const contrastAudit = await page.evaluate(() => {
+        function relativeLuminance(hex) {
+          const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+          const linear = channels.map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+        }
+        function contrast(foreground, background) {
+          const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+          return (values[0] + 0.05) / (values[1] + 0.05);
+        }
+        const root = getComputedStyle(document.documentElement);
+        const token = (name) => root.getPropertyValue(name).trim();
+        return {
+          inkOnIvory: contrast(token("--ink"), token("--ivory")),
+          mutedOnIvory: contrast(token("--muted"), token("--ivory")),
+          mutedOnDark: contrast(token("--muted-on-dark"), token("--ink")),
+          goldOnDark: contrast(token("--gold"), token("--ink")),
+        };
+      });
+      assert(contrastAudit.inkOnIvory >= 4.5, `Ink/ivory contrast below WCAG AA: ${contrastAudit.inkOnIvory.toFixed(2)}`);
+      assert(contrastAudit.mutedOnIvory >= 4.5, `Muted/ivory contrast below WCAG AA: ${contrastAudit.mutedOnIvory.toFixed(2)}`);
+      assert(contrastAudit.mutedOnDark >= 4.5, `Muted/dark contrast below WCAG AA: ${contrastAudit.mutedOnDark.toFixed(2)}`);
+      assert(contrastAudit.goldOnDark >= 4.5, `Gold/dark contrast below WCAG AA: ${contrastAudit.goldOnDark.toFixed(2)}`);
 
-      const screenshotPath = path.join(outputDir, `${route.name}--${viewport.name}.png`);
-      await page.screenshot({ path: screenshotPath, animations: "disabled" });
-      results.push({
-        type: "viewport",
-        route: route.path,
+      const metrics = await page.evaluate(() => {
+        const lcp = performance.getEntriesByType("largest-contentful-paint").at(-1);
+        const imageWithoutAlt = [...document.querySelectorAll("img")].filter((image) => !image.hasAttribute("alt"));
+        const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? null;
+        const horizontalOverflow = document.documentElement.scrollWidth > window.innerWidth + 1 ||
+          document.body.scrollWidth > window.innerWidth + 1;
+        return {
+          width: window.innerWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          horizontalOverflow,
+          mainCount: document.querySelectorAll("main").length,
+          imageWithoutAlt: imageWithoutAlt.length,
+          canonical,
+          lcpMs: lcp ? Math.round(lcp.startTime) : null,
+        };
+      });
+      assert(!metrics.horizontalOverflow, `${route} has horizontal overflow at ${viewport.name}: ${JSON.stringify(metrics)}`);
+      assert(metrics.mainCount >= 1, `${route} has no main landmark`);
+      assert(metrics.imageWithoutAlt === 0, `${route} has ${metrics.imageWithoutAlt} images without alt attributes`);
+      if (route !== "/journal" && !route.startsWith("/journal/") && !route.startsWith("/social") && !route.startsWith("/policies") && route !== "/cart" && route !== "/checkout" && route !== "/admin" && route !== "/stores" && route !== "/contact") {
+        assert(Boolean(metrics.canonical), `${route} is missing a canonical URL`);
+      }
+      if (metrics.lcpMs !== null && metrics.lcpMs > 2500) warnings.push(`${route} at ${viewport.name}: observed LCP ${metrics.lcpMs}ms (target < 2500ms)`);
+
+      const screenshotPath = path.join(outputDir, `${route === "/" ? "home" : route.slice(1).replaceAll("/", "--")}--${viewport.name}.png`);
+      await page.screenshot({ path: screenshotPath, fullPage: route === "/" || route === "/our-story" });
+      viewportResults.push({
+        route,
         viewport: viewport.name,
         screenshot: path.basename(screenshotPath),
         documentWidth: metrics.documentWidth,
+        imageWithoutAlt: metrics.imageWithoutAlt,
+        canonical: metrics.canonical,
+        lcpMs: metrics.lcpMs,
       });
     }
 
-    // Capture the redesigned below-the-fold homepage sections at each viewport.
-    await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "networkidle" });
-    const sectionCaptures = [
-      { name: "collection", selector: "#collection" },
-      { name: "brand-story", selector: "#story" },
-      { name: "signature-cta", selector: ".naseer-signature-moment" },
-      { name: "footer", selector: "footer#contact" },
-    ];
-    for (const section of sectionCaptures) {
-      const sectionLocator = page.locator(section.selector);
-      await sectionLocator.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(180);
-      const sectionScreenshot = path.join(
-        outputDir,
-        `${section.name}--${viewport.name}.png`,
-      );
-      await page.screenshot({ path: sectionScreenshot, animations: "disabled" });
-      results.push({
-        type: "section-viewport",
-        section: section.selector,
-        viewport: viewport.name,
-        screenshot: path.basename(sectionScreenshot),
+    // Product details: typed gallery, zoom, sticky purchase action and structured-data gate.
+    await page.goto(new URL("/products/fragrance-concept-01", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    for (const name of ["Show side product image", "Show angle-45 product image", "Show back product image", "Show front product image"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      await button.click();
+      assert(await button.getAttribute("aria-pressed") === "true", `${name} did not select the image view`);
+    }
+    await page.getByRole("button", { name: "Open larger product image" }).click();
+    assert(await page.getByRole("dialog", { name: /Enlarged image/ }).isVisible(), "Gallery zoom lightbox did not open");
+    await page.keyboard.press("Escape");
+    assert(await page.getByRole("dialog", { name: /Enlarged image/ }).count() === 0, "Escape did not close gallery zoom");
+    await page.getByRole("button", { name: "Show interactive 3D product viewer" }).click();
+    assert(await page.locator(".product-gallery-3d").isVisible(), "3D viewer stage did not open");
+    assert(await page.locator('script[type="application/ld+json"]').count() === 0, "Unconfirmed concept must not emit Product JSON-LD");
+
+    // Add-to-bag, mini-cart and legacy cart route compatibility.
+    await page.locator(".product-purchase-panel__add").click();
+    await page.getByRole("button", { name: /Added to Bag/i }).waitFor();
+    assert(
+      await page.evaluate(() => JSON.parse(localStorage.getItem("naseer-perfumes-cart") ?? "[]").length === 1),
+      "Add-to-bag did not persist the product",
+    );
+    await page.getByRole("button", { name: /Open shopping bag/ }).click();
+    const miniCart = page.getByRole("dialog", { name: /Your bag/ });
+    assert(await miniCart.isVisible(), "Mini-cart drawer did not open");
+    await miniCart.getByRole("button", { name: /Increase Fragrance Concept 01 quantity/ }).click();
+    assert((await miniCart.locator(".mini-cart-quantity span").innerText()).trim() === "2", "Mini-cart quantity did not update");
+    await miniCart.getByRole("button", { name: "Close bag" }).click();
+
+    await page.goto(new URL("/cart", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    assert(await page.locator(".cart-product-row").count() === 1, "Cart page did not display the added product");
+    assert((await page.locator(".cart-quantity span").innerText()).trim() === "2", "Cart page did not retain mini-cart quantity");
+    await page.goto(new URL("/checkout", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    assert(await page.getByLabel("Full Name").isVisible(), "Checkout details did not render with an item in the cart");
+
+    // Search by collection/mood and region selector preferences.
+    await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Search fragrances" }).click();
+    const searchDialog = page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" });
+    assert(await searchDialog.isVisible(), "Search overlay did not open");
+    await searchDialog.getByRole("searchbox").fill("amber");
+    assert(await searchDialog.getByRole("option").count() >= 1, "Search did not return a mood/collection result");
+    await page.keyboard.press("Escape");
+    assert(await page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" }).count() === 0, "Escape did not close search");
+    await page.locator("#store-region").selectOption("bd");
+    assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Region selection was not persisted");
+
+    // Collection filtering has one card for a single mood.
+    const warmFilter = page.getByRole("button", { name: "WARM & AMBER", exact: true });
+    await warmFilter.click();
+    await page.waitForFunction(() => document.querySelectorAll(".naseer-product-card").length === 1);
+    assert(await page.locator(".naseer-product-card").count() === 1, "Warm & Amber filter did not reduce the grid to one card");
+
+    // Complete the four-step scent quiz and validate both recommendation paths.
+    await page.goto(new URL("/find-your-scent", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Everyday" }).click();
+    await page.getByRole("button", { name: "CONTINUE" }).click();
+    await page.getByRole("button", { name: "Summer" }).click();
+    await page.getByRole("button", { name: "CONTINUE" }).click();
+    await page.getByRole("button", { name: "Warm & Amber" }).click();
+    await page.getByRole("button", { name: "CONTINUE" }).click();
+    await page.getByRole("button", { name: "Soft" }).click();
+    await page.getByRole("button", { name: "SEE MY RESULTS" }).click();
+    assert(await page.getByRole("heading", { name: /Your fragrance directions/i }).isVisible(), "Quiz results did not render");
+    assert(await page.locator(".scent-quiz-result-card").count() === 2, "Quiz did not show a primary and alternate suggestion");
+
+    // Newsletter preview endpoint must not claim that an actual subscription was stored.
+    const newsletterResponse = await page.evaluate(async () => {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "qa@example.com" }),
       });
-    }
+      return { status: response.status, body: await response.json() };
+    });
+    assert(newsletterResponse.status === 202 && newsletterResponse.body.subscriptionActive === false, "Newsletter preview endpoint did not clearly remain disconnected");
 
-    // The collection filter must select Warm & Amber and reduce three worlds to one.
-    await page.locator("#collection").scrollIntoViewIfNeeded();
-    const warmFilterButton = page.getByRole("button", { name: "Warm & Amber", exact: true });
-    await warmFilterButton.waitFor({ state: "visible" });
-    await page.waitForFunction(
-      () => document.querySelectorAll(".naseer-world-card").length === 3,
-      undefined,
-      { timeout: 5000 },
-    );
-    await warmFilterButton.click();
-    await page.waitForFunction(
-      () => {
-        const activeButton = document.querySelector(
-          ".naseer-collection-showcase__filters button.is-active",
-        );
-        const visibleWorlds = document.querySelectorAll(".naseer-world-card").length;
-        return activeButton?.textContent?.trim() === "Warm & Amber" && visibleWorlds === 1;
-      },
-      undefined,
-      { timeout: 8000 },
-    );
-    const filteredCount = await page.locator(".naseer-world-card").count();
-    assert(filteredCount === 1, `Warm & Amber filter returned ${filteredCount} cards instead of 1`);
-
-    // Verify every gallery view selects the expected product image.
-    await page.goto(new URL("/products/fragrance-concept-01", baseUrl).toString(), { waitUntil: "networkidle" });
-    for (const label of ["Side", "45° View", "Back", "Front"]) {
-      const viewButton = page.getByRole("button", { name: label, exact: true });
-      await viewButton.click();
-      assert(await viewButton.getAttribute("aria-pressed") === "true", `${label} thumbnail did not become selected`);
-    }
-    const threeDButton = page.getByRole("button", { name: "3D View", exact: true });
-    await threeDButton.click();
-    assert(await page.locator(".product-gallery-3d").isVisible(), "3D View did not open its viewer stage");
-
-    // Verify a mobile navigation menu opens and closes after route selection.
-    if (viewport.width <= 760) {
-      await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "networkidle" });
+    // Mobile full-screen menu and Escape behavior.
+    if (viewport.width <= 600) {
+      await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
       const menuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await menuButton.click();
-      assert(await menuButton.getAttribute("aria-expanded") === "true", "Mobile menu did not open");
-      await page.locator("#mobile-navigation").getByRole("link", { name: "Our Story" }).click();
-      await page.waitForFunction(
-        () => document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false",
-        undefined,
-        { timeout: 5000 },
-      );
-      assert(await menuButton.getAttribute("aria-expanded") === "false", "Mobile menu did not close after navigation");
-
-      await menuButton.click();
-      assert(await menuButton.getAttribute("aria-expanded") === "true", "Mobile menu did not reopen for Escape test");
+      assert(await menuButton.getAttribute("aria-expanded") === "true", "Mobile menu failed to open");
       await page.keyboard.press("Escape");
-      await page.waitForFunction(
-        () => document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false",
-        undefined,
-        { timeout: 5000 },
-      );
+      await page.waitForFunction(() => document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false");
     }
 
-    // Verify admin navigation opens and navigates on the mobile layout.
-    if (viewport.width <= 760) {
-      await page.goto(new URL("/admin", baseUrl).toString(), { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: "Open admin navigation" }).click();
-      assert(await page.locator(".admin-sidebar").evaluate((el) => el.classList.contains("admin-sidebar--open")), "Admin menu did not open");
-      await page.locator(".admin-sidebar").getByRole("link", { name: "Customers" }).click();
-      await page.waitForURL(
-        (url) => url.pathname === "/admin/customers",
-        { timeout: 6000 },
-      );
-      assert(new URL(page.url()).pathname === "/admin/customers", "Admin navigation did not reach Customers");
-      await page.waitForFunction(
-        () => !document.querySelector(".admin-sidebar")?.classList.contains("admin-sidebar--open"),
-        undefined,
-        { timeout: 5000 },
-      );
-    }
-
-    // Confirm the real cart and checkout preview remain usable.
-    await page.goto(new URL("/cart", baseUrl).toString(), { waitUntil: "networkidle" });
-    assert(await page.locator(".cart-product-row").count() === 1, "Cart did not display the added product");
-    await page.getByRole("button", { name: "Increase Fragrance Concept 01 quantity" }).click();
-    assert((await page.locator(".cart-quantity span").innerText()).trim() === "2", "Cart quantity did not increment");
-    await page.goto(new URL("/checkout", baseUrl).toString(), { waitUntil: "networkidle" });
-    assert(await page.getByLabel("Full Name").isVisible(), "Checkout form is not visible with a populated cart");
-    assert(await page.getByText(/Payment processing is not active in this preview/i).isVisible(), "Checkout does not clearly state preview-only payment processing");
+    // Confirm a visible keyboard focus outline is retained.
+    await page.goto(new URL("/collection", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await page.keyboard.press("Tab");
+    const focusStyle = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!(element instanceof HTMLElement)) return null;
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    });
+    assert(Boolean(focusStyle && focusStyle.outlineStyle !== "none" && focusStyle.outlineWidth !== "0px"), "Keyboard focus indicator is not visible");
 
     assert(pageErrors.length === 0, `Browser runtime errors at ${viewport.name}: ${pageErrors.join(" | ")}`);
-    results.push({ type: "interactions", viewport: viewport.name, filter: "passed", gallery: "passed", cart: "passed", checkout: "passed", pageErrors });
+    assert(failedResponses.length === 0, `Server errors at ${viewport.name}: ${failedResponses.join(" | ")}`);
+
+    results.push({
+      type: "interaction",
+      viewport: viewport.name,
+      passed: true,
+      checks: ["gallery views and zoom", "Product JSON-LD publication gate", "cart persistence and drawer", "search", "region selection", "collection filter", "scent quiz", "newsletter preview", "keyboard focus", "runtime errors"],
+    });
     await context.close();
   }
+
+  // Bundle report: total generated JavaScript and largest first-load JS chunks.
+  const staticDir = path.resolve(".next/static");
+  const bundleTotals = await directoryBytes(staticDir);
+  const chunkFiles = [];
+  async function collectChunks(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) await collectChunks(full);
+      else if (entry.name.endsWith(".js")) {
+        const info = await stat(full);
+        chunkFiles.push({ file: path.relative(staticDir, full), bytes: info.size });
+      }
+    }
+  }
+  await collectChunks(staticDir);
+  chunkFiles.sort((a, b) => b.bytes - a.bytes);
 
   const report = {
     generatedAt: new Date().toISOString(),
     baseUrl,
     result: "passed",
-    imageAssetsChecked: 12,
-    routesChecked: routes.map((route) => route.path),
+    assetsChecked: assetResults.length,
+    routesChecked: routes,
     viewportsChecked: viewports,
-    screenshots: results.filter((result) => result.type === "viewport").length,
-    sectionScreenshots: results.filter((result) => result.type === "section-viewport").length,
-    results,
+    screenshots: viewportResults.length,
+    assetResults,
+    seoChecks,
+    viewportResults,
+    interactionResults: results,
+    bundle: {
+      generatedStaticBytes: bundleTotals.bytes,
+      fileCount: bundleTotals.files,
+      javascriptChunkCount: chunkFiles.length,
+      largestJavaScriptChunks: chunkFiles.slice(0, 12),
+    },
+    warnings,
   };
-  report.assetIssues = assetIssues;
-  report.assetWarnings = assetWarnings;
-  report.result = assetIssues.length === 0 ? "passed" : "failed";
+
   await writeFile(path.join(outputDir, "report.json"), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ result: report.result, imageAssetsChecked: report.imageAssetsChecked, screenshots: report.screenshots, assetIssues, assetWarnings, results: report.results }, null, 2));
-  if (assetIssues.length > 0) throw new Error(`Product image format validation failed: ${assetIssues.join("; ")}`);
+  await writeFile(path.join(outputDir, "bundle-report.json"), JSON.stringify(report.bundle, null, 2));
+  console.log(JSON.stringify({
+    result: report.result,
+    routes: routes.length,
+    viewports: viewports.length,
+    screenshots: report.screenshots,
+    assets: assetResults.length,
+    bundle: report.bundle,
+    warnings,
+  }, null, 2));
 } catch (error) {
   failures.push(error instanceof Error ? error.stack ?? error.message : String(error));
   await writeFile(

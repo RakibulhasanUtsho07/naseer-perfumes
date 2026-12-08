@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CreditCard, Wallet } from "lucide-react";
+import { ArrowUpRight, Camera, CreditCard, Facebook, Instagram, Music2, Wallet } from "lucide-react";
 
 import NewsletterForm from "@/components/layout/NewsletterForm";
 import { socialChannels, paymentProviders } from "@/config/brand-channels";
@@ -57,7 +57,14 @@ export default function Footer() {
                 <a key={channel.href} href={channel.href} target="_blank" rel="noreferrer" aria-label={channel.label}>
                   {channel.label}
                 </a>
-              )) : <small>[FILL: Official social profile links]</small>}
+              )) : (
+                <div className="naseer-footer__social-placeholders" aria-label="Social profile links pending confirmation">
+                  <span aria-label="Instagram link pending" title="Instagram link pending"><Instagram size={15} /></span>
+                  <span aria-label="Facebook link pending" title="Facebook link pending"><Facebook size={15} /></span>
+                  <span aria-label="Visual journal link pending" title="Visual journal link pending"><Camera size={15} /></span>
+                  <span aria-label="Short video channel link pending" title="Short video channel link pending"><Music2 size={15} /></span>
+                </div>
+              )}
             </div>
           </div>
 

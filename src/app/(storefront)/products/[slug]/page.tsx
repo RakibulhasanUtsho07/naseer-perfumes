@@ -4,9 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
-import { products, getProductBySlug } from "@/data/products";
+import { products, getProductBySlug, isProductPublishable } from "@/data/products";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductPurchasePanel from "@/components/products/ProductPurchasePanel";
+
+const siteUrl = "https://naseer-perfumes.vercel.app";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
@@ -17,14 +19,28 @@ type ProductPageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = getProductBySlug(slug);
-  if (!product) return { title: "Fragrance not found" };
+  if (!product) return { title: "Fragrance not found", robots: { index: false, follow: false } };
+
+  const publishable = isProductPublishable(product);
+  const image = product.images[0]?.src ?? "/images/products/amber/front.webp";
+
   return {
     title: product.name,
     description: product.description,
+    alternates: { canonical: `/products/${product.slug}` },
+    robots: { index: publishable, follow: true },
     openGraph: {
+      type: "website",
       title: `${product.name} | Naseer Perfumes`,
       description: product.description,
-      images: [product.images[0]?.src ?? "/images/hero/naseer-cinematic-stage.webp"],
+      url: `${siteUrl}/products/${product.slug}`,
+      images: [{ url: image, alt: product.images[0]?.alt ?? product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description: product.description,
+      images: [image],
     },
   };
 }
@@ -60,9 +76,43 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
   const topNotes = displayValues(product.notes.top);
   const heartNotes = displayValues(product.notes.heart);
   const baseNotes = displayValues(product.notes.base);
+  const publishable = isProductPublishable(product);
+
+  const productJsonLd = publishable
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        description: product.description,
+        image: product.images.map((image) => new URL(image.src, siteUrl).toString()),
+        sku: `NP-${product.number}`,
+        category: product.collection,
+        brand: { "@type": "Brand", name: "Naseer Perfumes" },
+        offers: product.sizes
+          .filter((size) => size.ml !== null && size.price !== null)
+          .map((size) => ({
+            "@type": "Offer",
+            url: `${siteUrl}/products/${product.slug}`,
+            priceCurrency: "BDT",
+            price: size.price,
+            availability: product.inStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+            itemOffered: { "@type": "Product", name: product.name, size: `${size.ml} ml` },
+          })),
+      }
+    : null;
 
   return (
     <main className="product-detail-page product-detail-page--editorial">
+      {productJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
       <div className="container-shell">
         <nav className="product-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span>/</span><Link href="/collection">Collection</Link><span>/</span>

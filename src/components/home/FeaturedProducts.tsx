@@ -22,6 +22,11 @@ const moodColors: Record<FragranceMood, string> = {
   aquatic: "#4F8F9D",
   "floral-woody": "#8C5A4A",
 };
+const moodTextColors: Record<FragranceMood, string> = {
+  amber: "#B8742A",
+  aquatic: "#4F8F9D",
+  "floral-woody": "#B27E6C",
+};
 
 function formatPrice(price: number | null) {
   if (price === null) return "Price to be confirmed";
@@ -106,7 +111,10 @@ export default function FeaturedProducts() {
                   key={product.slug}
                   layout
                   className={`naseer-product-card naseer-product-card--${product.mood}`}
-                  style={{ "--card-accent": cardColor } as CSSProperties}
+                  style={{
+                    "--card-accent": cardColor,
+                    "--card-accent-text": moodTextColors[product.mood],
+                  } as CSSProperties}
                   initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}

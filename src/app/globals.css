@@ -3811,7 +3811,7 @@ button:disabled {
   letter-spacing: .17em;
   transition: background 220ms ease, color 220ms ease, border-color 220ms ease;
 }
-.naseer-hero__cta:hover { border-color: var(--hero-accent); background: var(--hero-accent); color: #0B0907; }
+.naseer-hero__cta:hover { border-color: var(--hero-accent-text, var(--hero-accent)); background: var(--hero-accent-text, var(--hero-accent)); color: #0B0907; }
 .naseer-hero__bottom {
   position: absolute;
   right: max(7vw, calc((100vw - 1280px) / 2));
@@ -4395,3 +4395,7 @@ button:disabled {
   .naseer-hero__cta,.naseer-signature-moment__button,.gold-button,.outline-button,.naseer-story-scene__link span,.naseer-signature-moment__button svg,.story-text-link svg { transition: none; transform: none; }
   .parallax-image-frame__inner { transform: none !important; }
 }
+
+
+.naseer-footer__social-placeholders { display: flex; align-items: center; gap: 9px; }
+.naseer-footer__social-placeholders span { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(244,238,228,.2); color: rgba(244,238,228,.5); }

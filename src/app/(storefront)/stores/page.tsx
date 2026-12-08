@@ -5,6 +5,8 @@ import EditorialPage from "@/components/ui/EditorialPage";
 export const metadata: Metadata = {
   title: "Stores",
   description: "Store and stockist information for Naseer Perfumes.",
+  alternates: { canonical: "/stores" },
+  robots: { index: false, follow: false },
 };
 
 export default function StoresPage() {

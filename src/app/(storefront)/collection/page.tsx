@@ -9,6 +9,7 @@ import { products } from "@/data/products";
 export const metadata: Metadata = {
   title: "The Collections",
   description: "Explore the three fragrance worlds of Naseer Perfumes.",
+  alternates: { canonical: "/collection" },
 };
 
 export default function CollectionPage() {

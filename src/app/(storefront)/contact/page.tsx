@@ -4,6 +4,8 @@ import EditorialPage from "@/components/ui/EditorialPage";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Contact information for Naseer Perfumes.",
+  alternates: { canonical: "/contact" },
+  robots: { index: false, follow: false },
 };
 
 export default function ContactPage() {
