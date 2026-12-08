@@ -26,6 +26,7 @@ export default function HeroSection() {
               objectFit: "contain",
               mixBlendMode: "multiply",
               filter: "drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55))",
+              transform: "scaleX(0.72)",
             }}
           />
           <span className="cinematic-hero__bottle-label" aria-hidden="true">
