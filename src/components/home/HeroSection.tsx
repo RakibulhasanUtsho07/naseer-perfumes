@@ -28,6 +28,11 @@ export default function HeroSection() {
               filter: "drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55))",
             }}
           />
+          <span className="cinematic-hero__bottle-label" aria-hidden="true">
+            <span className="cinematic-hero__label-brand">NASEER</span>
+            <span className="cinematic-hero__label-sub">PERFUMES</span>
+            <span className="cinematic-hero__label-number">NO. 01</span>
+          </span>
         </Link>
       </div>
 
