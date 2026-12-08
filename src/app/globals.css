@@ -4428,3 +4428,28 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+/* Mini-cart flex sizing: keep controls inside the scrollable item region */
+.mini-cart-drawer {
+  min-height: 0;
+  overflow: hidden;
+}
+.mini-cart-header {
+  flex: 0 0 auto;
+}
+.mini-cart-items {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mini-cart-item {
+  position: relative;
+}
+.mini-cart-summary {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+}
