@@ -9,10 +9,10 @@ import { ArrowUpRight, ImageIcon } from "lucide-react";
 import { products } from "@/data/products";
 
 const categories = [
-  { label: "All fragrances", value: "ALL" },
-  { label: "Warm & amber", value: "WARM & AMBER" },
-  { label: "Fresh & aquatic", value: "FRESH & AQUATIC" },
-  { label: "Floral & woody", value: "FLORAL & WOODY" },
+  { label: "All Fragrances", value: "ALL" },
+  { label: "Warm & Amber", value: "WARM & AMBER" },
+  { label: "Fresh & Aquatic", value: "FRESH & AQUATIC" },
+  { label: "Floral & Woody", value: "FLORAL & WOODY" },
 ];
 
 const imageFolders: Record<string, string> = {
