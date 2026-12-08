@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint-and-build:
-    name: Lint and production build
+  lint-build-and-browser-qa:
+    name: Lint, production build, and browser QA
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -38,3 +38,20 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Install Playwright for browser verification
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.2
+          npx playwright install --with-deps chromium
+
+      - name: Run responsive browser and asset QA
+        run: node scripts/visual-qa.mjs
+
+      - name: Upload viewport screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: naseer-perfumes-visual-qa
+          path: artifacts/visual-qa/
+          if-no-files-found: warn
+          retention-days: 7
