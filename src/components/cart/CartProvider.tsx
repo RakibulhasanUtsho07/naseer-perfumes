@@ -27,7 +27,7 @@ type CartContextValue = {
   subtotal: number;
   hasUnpricedItems: boolean;
   isHydrated: boolean;
-  addItem: (product: CartProduct) => void;
+  addItem: (product: CartProduct, quantity?: number) => void;
   removeItem: (slug: string) => void;
   updateQuantity: (slug: string, quantity: number) => void;
   clearCart: () => void;
@@ -263,7 +263,8 @@ export function CartProvider({
   // =====================================
 
   const addItem = useCallback(
-    (product: CartProduct) => {
+    (product: CartProduct, quantity = 1) => {
+      const safeQuantity = Math.min(99, Math.max(1, Math.floor(quantity)));
       updateCartStore((current) => {
         const existing = current.find(
           (item) => item.slug === product.slug
@@ -276,7 +277,7 @@ export function CartProvider({
                   ...item,
                   ...product,
                   quantity: Math.min(
-                    item.quantity + 1,
+                    item.quantity + safeQuantity,
                     99
                   ),
                 }
@@ -288,7 +289,7 @@ export function CartProvider({
           ...current,
           {
             ...product,
-            quantity: 1,
+            quantity: safeQuantity,
           },
         ];
       });
