@@ -1434,7 +1434,7 @@ button:disabled {
 }
 
 
-/* Afnan-inspired cinematic storefront header and hero */
+/* Cinematic perfume reference header and hero */
 .site-header {
   position: relative;
   top: auto;
@@ -1650,23 +1650,31 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cinematic-hero__bottle-wrap {
+  position: relative;
+  width: clamp(144px, 16vw, 205px);
+  height: 62%;
+  margin-bottom: 13%;
   pointer-events: none;
 }
 
 .cinematic-hero__bottle {
   position: absolute;
-  bottom: 13%;
-  left: 50%;
-  width: clamp(112px, 13vw, 190px);
-  height: 60%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
   pointer-events: auto;
-  transform: translateX(-50%);
 }
 
 .cinematic-hero__bottle img {
   object-fit: contain;
-  mix-blend-mode: multiply;
   filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55));
 }
 
@@ -1826,10 +1834,10 @@ button:disabled {
     background-position: center 55%;
   }
 
-  .cinematic-hero__bottle {
-    bottom: 17%;
-    width: clamp(112px, 35vw, 166px);
+  .cinematic-hero__bottle-wrap {
+    width: clamp(135px, 42vw, 180px);
     height: 52%;
+    margin-bottom: 17%;
   }
 
   .cinematic-hero__copy {
@@ -1853,127 +1861,5 @@ button:disabled {
   .cinematic-hero__button,
   .mobile-nav {
     transition: none;
-  }
-}
-
-
-/* Hero bottle scale and bespoke brand plaque */
-.cinematic-hero__bottle {
-  width: clamp(156px, 18vw, 220px);
-  height: 68%;
-  bottom: 12%;
-}
-
-.cinematic-hero__bottle-label {
-  position: absolute;
-  top: 61%;
-  left: 50%;
-  width: 56%;
-  min-height: 54px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 5px 4px 4px;
-  border: 1px solid rgba(212, 171, 101, 0.92);
-  background-color: rgba(37, 18, 8, 0.88);
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(207, 151, 75, 0.13) 0,
-    rgba(207, 151, 75, 0.13) 1px,
-    transparent 1px,
-    transparent 4px
-  );
-  box-shadow: 0 0 0 2px rgba(33, 19, 11, 0.64), 0 4px 16px rgba(0, 0, 0, 0.35);
-  color: #e6c58f;
-  pointer-events: none;
-  text-align: center;
-  transform: translate(-50%, -50%);
-}
-
-.cinematic-hero__label-brand {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(9px, 0.95vw, 12px);
-  font-weight: 600;
-  letter-spacing: 1.35px;
-  line-height: 1;
-}
-
-.cinematic-hero__label-sub {
-  color: rgba(245, 224, 192, 0.92);
-  font-size: 5px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  line-height: 1;
-}
-
-.cinematic-hero__label-number {
-  margin-top: 3px;
-  color: #fff1da;
-  font-size: 6px;
-  font-weight: 700;
-  letter-spacing: 1.3px;
-  line-height: 1;
-}
-
-@media (max-width: 760px) {
-  .cinematic-hero__bottle {
-    width: clamp(154px, 48vw, 200px);
-    height: 58%;
-    bottom: 17%;
-  }
-
-  .cinematic-hero__bottle-label {
-    top: 61%;
-    min-height: 48px;
-  }
-}
-
-
-/* Blend the cutout product photo against the hero art, not a white box */
-.cinematic-hero__bottle-stage {
-  z-index: auto;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.cinematic-hero__bottle-wrap {
-  position: relative;
-  width: clamp(156px, 18vw, 220px);
-  height: 68%;
-  margin-bottom: 12%;
-  pointer-events: none;
-}
-
-.cinematic-hero__bottle {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  mix-blend-mode: multiply;
-  transform: none;
-  pointer-events: auto;
-}
-
-.cinematic-hero__bottle img {
-  object-fit: contain;
-  mix-blend-mode: normal;
-  filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55));
-}
-
-.cinematic-hero__bottle-label {
-  z-index: 2;
-  top: 61%;
-  left: 50%;
-  mix-blend-mode: normal;
-}
-
-@media (max-width: 760px) {
-  .cinematic-hero__bottle-wrap {
-    width: clamp(154px, 48vw, 200px);
-    height: 58%;
-    margin-bottom: 17%;
   }
 }
