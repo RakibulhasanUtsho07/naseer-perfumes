@@ -1,45 +1,43 @@
-
-"use client";
-
-import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 export default function BrandStory() {
   return (
     <section id="story" className="story-section section-padding">
       <div className="container-shell story-layout">
-        <motion.div
-          className="story-visual"
-          initial={{ opacity: 0, scale: 0.94 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <span className="story-monogram">N.</span>
-        </motion.div>
+        <div className="story-visual">
+          <div className="story-image">
+            <Image
+              src="/images/products/floral-woody/angle-45.webp"
+              alt="Fragrance Concept 03 product presentation"
+              fill
+              sizes="(max-width: 760px) 100vw, 48vw"
+            />
+          </div>
+          <span className="story-visual-caption">Naseer Perfumes · The collection</span>
+        </div>
 
-        <motion.div
-          className="story-copy"
-          initial={{ opacity: 0, x: 35 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <span className="section-kicker">
-            The Naseer Experience
-          </span>
+        <div className="story-copy">
+          <span className="section-kicker">The Naseer experience</span>
 
           <h2 className="section-title">
-            More Than Just
+            More than a bottle.
             <br />
-            A <em>Fragrance.</em>
+            A personal <em>signature.</em>
           </h2>
 
           <p>
-            A fragrance can become a part of your identity.
-            Naseer Perfumes invites you to explore scents
-            that reflect your personal style and expression.
+            Fragrance is personal. It can set a mood, bring a memory into focus,
+            or become part of the way you express yourself. Explore the three
+            Naseer Perfumes concepts and find the character that speaks to you.
           </p>
-        </motion.div>
+
+          <Link href="#collection" className="outline-button">
+            Find Your Fragrance
+            <ArrowUpRight size={15} />
+          </Link>
+        </div>
       </div>
     </section>
   );

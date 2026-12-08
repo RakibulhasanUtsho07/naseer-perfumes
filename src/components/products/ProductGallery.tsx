@@ -115,7 +115,7 @@ export default function ProductGallery({
                 src={activeImage.src}
                 alt={`${productName} - ${activeImage.label} view`}
                 fill
-                priority={activeView === "front"}
+                preload={activeView === "front"}
                 sizes="(max-width: 680px) 100vw, 50vw"
                 style={{
                   objectFit: "contain",

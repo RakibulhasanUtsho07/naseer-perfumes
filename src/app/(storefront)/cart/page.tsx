@@ -158,7 +158,7 @@ export default function CartPage() {
 
             <div className="cart-summary-row">
               <span>Items ({itemCount})</span>
-              <strong>{formatBDT(subtotal)}</strong>
+              <strong>{hasUnpricedItems ? "To be confirmed" : formatBDT(subtotal)}</strong>
             </div>
 
             <div className="cart-summary-row">

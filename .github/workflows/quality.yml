@@ -1,0 +1,66 @@
+name: Storefront quality checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storefront-quality-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-build-and-browser-qa:
+    name: Lint, production build, and browser QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install image and browser QA tools
+        run: npm install --no-save --package-lock=false playwright@1.65.2 sharp@0.35.6
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Normalize product image formats and remove baked-in filenames
+        run: node scripts/normalize-product-images.mjs
+
+      - name: Build production application
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Install Chromium for browser verification
+        run: npx playwright install --with-deps chromium
+
+      - name: Run responsive browser and asset QA
+        run: node scripts/visual-qa.mjs
+
+      - name: Upload viewport screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: naseer-perfumes-visual-qa
+          path: |
+            artifacts/visual-qa/
+            public/images/products/
+          if-no-files-found: warn
+          retention-days: 7

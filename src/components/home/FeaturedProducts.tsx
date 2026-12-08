@@ -1,10 +1,9 @@
-
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ImageIcon } from "lucide-react";
 
 import { products } from "@/data/products";
@@ -24,99 +23,69 @@ const imageFolders: Record<string, string> = {
 
 const imageThemes: Record<string, string> = {
   "fragrance-concept-01": "amber",
-  "fragrance-concept-02": "aquatic",
+  "fragrance-concept-02": "ice",
   "fragrance-concept-03": "floral",
 };
-
-function formatPrice(price: number) {
-  return new Intl.NumberFormat("en-BD", {
-    style: "currency",
-    currency: "BDT",
-    maximumFractionDigits: 0,
-  }).format(price);
-}
 
 export default function FeaturedProducts() {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const reducedMotion = Boolean(useReducedMotion());
 
   const filteredProducts =
     activeCategory === "ALL"
       ? products
-      : products.filter(
-          (product) => product.category === activeCategory
-        );
+      : products.filter((product) => product.category === activeCategory);
 
   function handleImageError(slug: string) {
     setFailedImages((current) =>
-      current.includes(slug)
-        ? current
-        : [...current, slug]
+      current.includes(slug) ? current : [...current, slug]
     );
   }
 
   return (
-    <section
-      id="collection"
-      className="featured-section collection-showcase section-padding"
-    >
+    <section id="collection" className="featured-section section-padding">
       <div className="container-shell">
-
-        {/* Section Introduction */}
-        <motion.div
+        <div
           className="collection-intro"
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          aria-labelledby="collection-heading"
         >
           <div className="collection-intro-copy">
-            <span className="section-kicker">
-              THE NASEER COLLECTION
-            </span>
-
-            <h2 className="collection-main-title">
-              Discover Your
+            <span className="section-kicker">The Naseer collection</span>
+            <h2 id="collection-heading" className="collection-main-title">
+              Discover your
               <br />
-              Signature <em>Fragrance.</em>
+              signature <em>fragrance.</em>
             </h2>
           </div>
 
           <div className="collection-intro-description">
             <p>
-              Every fragrance tells a different story.
-              Explore our collection and discover
-              a scent that expresses your identity.
+              Three fragrance concepts, presented through warm, fresh, and
+              floral-woody directions. Select a collection to explore its details.
             </p>
-
-            <span className="collection-edition">
-              A WORLD OF FRAGRANCE · NASEER PERFUMES
-            </span>
+            <span className="collection-edition">A world of fragrance · Naseer Perfumes</span>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Category Filters */}
         <div
           className="collection-filter"
           role="group"
           aria-label="Filter products by fragrance category"
         >
           {categories.map((category) => {
-            const active =
-              activeCategory === category.value;
+            const active = activeCategory === category.value;
 
             return (
               <button
                 key={category.value}
                 type="button"
-                className={`collection-filter-button ${
+                className={
                   active
-                    ? "collection-filter-button--active"
-                    : ""
-                }`}
-                onClick={() =>
-                  setActiveCategory(category.value)
+                    ? "collection-filter-button collection-filter-button--active"
+                    : "collection-filter-button"
                 }
+                onClick={() => setActiveCategory(category.value)}
                 aria-pressed={active}
               >
                 {category.label}
@@ -125,50 +94,29 @@ export default function FeaturedProducts() {
           })}
         </div>
 
-        {/* Product Count */}
-        <div className="collection-results">
-          <span>CURATED FRAGRANCES</span>
-
-          <span>
-            {filteredProducts.length.toString().padStart(2, "0")} PRODUCTS
-          </span>
+        <div className="collection-results" aria-live="polite">
+          <span>Curated fragrance concepts</span>
+          <span>{filteredProducts.length.toString().padStart(2, "0")} products</span>
         </div>
 
-        {/* Product Grid */}
-        <motion.div
-          layout
-          className="luxury-product-grid"
-        >
+        <motion.div layout={!reducedMotion} className="luxury-product-grid">
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, index) => {
-              const folder =
-                imageFolders[product.slug] ?? product.slug;
-
-              const theme =
-                imageThemes[product.slug] ?? "amber";
-
-              const imageSrc =
-                `/images/products/${folder}/front.webp`;
-
-              const imageFailed =
-                failedImages.includes(product.slug);
+              const folder = imageFolders[product.slug] ?? product.slug;
+              const theme = imageThemes[product.slug] ?? "amber";
+              const imageSrc = `/images/products/${folder}/front.webp`;
+              const imageFailed = failedImages.includes(product.slug);
 
               return (
                 <motion.article
-                  layout
+                  layout={!reducedMotion}
                   key={product.slug}
                   className="luxury-product-card"
-                  initial={{ opacity: 0, y: 25 }}
+                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 20 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: index * 0.07,
-                  }}
-                  whileHover={{ y: -7 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: 12 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.32, delay: index * 0.04 }}
                 >
-
-                  {/* Product Image */}
                   <Link
                     href={`/products/${product.slug}`}
                     className={`luxury-product-image luxury-product-image--${theme}`}
@@ -179,101 +127,61 @@ export default function FeaturedProducts() {
                         src={imageSrc}
                         alt={`${product.name} perfume bottle`}
                         fill
-                        sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 33vw"
-                        onError={() =>
-                          handleImageError(product.slug)
-                        }
-                        style={{
-                          objectFit: "contain",
-                        }}
+                        sizes="(max-width: 520px) 100vw, (max-width: 760px) 50vw, (max-width: 1100px) 33vw, 390px"
+                        onError={() => handleImageError(product.slug)}
                       />
                     ) : (
                       <div className="luxury-image-placeholder">
                         <ImageIcon size={28} />
-
                         <span>NASEER</span>
                         <small>PERFUMES</small>
-
                         <p>Product photography coming soon</p>
                       </div>
                     )}
 
-                    {/* Image Overlays */}
-                    <div className="luxury-product-image-overlay" />
-
-                    <span className="luxury-product-number">
-                      N° {product.number}
-                    </span>
-
-                    <span className="luxury-product-category">
-                      {product.category}
-                    </span>
-
-                    <span className="luxury-product-explore">
+                    <span className="luxury-product-number">N° {product.number}</span>
+                    <span className="luxury-product-category">{product.category}</span>
+                    <span className="luxury-product-explore" aria-hidden="true">
                       <ArrowUpRight size={18} />
                     </span>
                   </Link>
 
-                  {/* Product Information */}
                   <div className="luxury-product-info">
-
                     <div className="luxury-product-info-top">
                       <div>
-                        <span className="luxury-product-index">
-                          COLLECTION {product.number}
-                        </span>
-
+                        <span className="luxury-product-index">Collection {product.number}</span>
                         <h3>
-                          <Link href={`/products/${product.slug}`}>
-                            {product.name}
-                          </Link>
+                          <Link href={`/products/${product.slug}`}>{product.name}</Link>
                         </h3>
                       </div>
-
                       <span className="luxury-product-price">
-                        {product.priceBDT !== null
-                          ? formatPrice(product.priceBDT)
-                          : product.price}
+                        {product.price}
                       </span>
                     </div>
 
-                    <p className="luxury-product-description">
-                      {product.description}
-                    </p>
+                    <p className="luxury-product-description">{product.description}</p>
 
                     <div className="luxury-product-footer">
-                      <span>
-                        NASEER PERFUMES
-                      </span>
-
-                      <Link
-                        href={`/products/${product.slug}`}
-                      >
-                        EXPLORE PRODUCT
+                      <span>Naseer Perfumes</span>
+                      <Link href={`/products/${product.slug}`}>
+                        Explore product
                         <ArrowUpRight size={14} />
                       </Link>
                     </div>
-
                   </div>
-
                 </motion.article>
               );
             })}
           </AnimatePresence>
         </motion.div>
 
-        {/* Collection Footer */}
         <div className="collection-bottom">
-          <span>
-            DISCOVER YOUR PERSONAL SIGNATURE
-          </span>
-
+          <span>Discover your personal signature</span>
           <Link href="/#collection">
-            EXPLORE THE COLLECTION
+            Explore the collection
             <ArrowUpRight size={15} />
           </Link>
         </div>
-
       </div>
     </section>
   );
