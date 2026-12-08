@@ -76,6 +76,7 @@ try {
 
   // Inspect the real source bytes of all twelve product images.
   const assetIssues = [];
+  const assetWarnings = [];
   const assetResults = [];
 
   function identifyImage(bytes) {
@@ -108,12 +109,17 @@ try {
       results.push(asset);
       if (format !== "webp") assetIssues.push(`${imagePath}: actual ${format.toUpperCase()} data has a .webp extension`);
       if (!contentType.toLowerCase().includes("image/webp")) assetIssues.push(`${imagePath}: server Content-Type is ${contentType}`);
+      if (folder === "floral-woody" && view === "back") {
+        assetWarnings.push(
+          `${imagePath}: source is a low-resolution 363×321 screenshot with a visible share overlay; retain only as a documented temporary asset until a clean rear-view photo is supplied.`,
+        );
+      }
     }
   }
 
   await writeFile(
     path.join(outputDir, "asset-report.json"),
-    JSON.stringify({ checked: assetResults.length, issues: assetIssues, assets: assetResults }, null, 2),
+    JSON.stringify({ checked: assetResults.length, issues: assetIssues, warnings: assetWarnings, assets: assetResults }, null, 2),
   );
 
   for (const viewport of viewports) {
@@ -167,6 +173,11 @@ try {
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "networkidle" });
     await page.locator("#collection").scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "Warm & Amber", exact: true }).click();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".luxury-product-card").length === 1,
+      undefined,
+      { timeout: 5000 },
+    );
     const filteredCount = await page.locator(".luxury-product-card").count();
     assert(filteredCount === 1, `Warm & Amber filter returned ${filteredCount} cards instead of 1`);
 
@@ -225,9 +236,10 @@ try {
     results,
   };
   report.assetIssues = assetIssues;
+  report.assetWarnings = assetWarnings;
   report.result = assetIssues.length === 0 ? "passed" : "failed";
   await writeFile(path.join(outputDir, "report.json"), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ result: report.result, imageAssetsChecked: report.imageAssetsChecked, screenshots: report.screenshots, assetIssues, results: report.results }, null, 2));
+  console.log(JSON.stringify({ result: report.result, imageAssetsChecked: report.imageAssetsChecked, screenshots: report.screenshots, assetIssues, assetWarnings, results: report.results }, null, 2));
   if (assetIssues.length > 0) throw new Error(`Product image format validation failed: ${assetIssues.join("; ")}`);
 } catch (error) {
   failures.push(error instanceof Error ? error.stack ?? error.message : String(error));

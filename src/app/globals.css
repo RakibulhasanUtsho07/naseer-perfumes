@@ -257,7 +257,7 @@ button:disabled {
 .hero-copy { max-width: 590px; }
 .hero-title {
   margin-block: 25px 24px;
-  font-size: clamp(54px, 6.4vw, 88px);
+  font-size: clamp(54px, 5vw, 72px);
   line-height: 0.99;
 }
 
@@ -876,7 +876,8 @@ button:disabled {
 
 .product-information { padding-top: 8px; }
 .product-back-link {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 8px;
   margin-bottom: 35px;
@@ -1075,7 +1076,8 @@ button:disabled {
 
 /* Checkout */
 .checkout-back-link {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 8px;
   margin-bottom: 29px;
