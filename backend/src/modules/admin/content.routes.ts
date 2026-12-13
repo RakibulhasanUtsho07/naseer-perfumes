@@ -39,7 +39,19 @@ const pageSchema = z.object({
   }
 });
 
-const pagePatchSchema = pageSchema.partial().strict();
+const pagePatchSchema = z.object({
+  slug: slugSchema.optional(),
+  titleEn: z.string().trim().min(2).max(180).optional(),
+  titleBn: z.string().trim().min(2).max(180).optional(),
+  excerptEn: z.string().trim().max(500).nullable().optional(),
+  excerptBn: z.string().trim().max(500).nullable().optional(),
+  contentBlocks: z.array(contentBlockSchema).max(100).optional(),
+  metaTitleEn: z.string().trim().max(180).nullable().optional(),
+  metaTitleBn: z.string().trim().max(180).nullable().optional(),
+  metaDescriptionEn: z.string().trim().max(320).nullable().optional(),
+  metaDescriptionBn: z.string().trim().max(320).nullable().optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+}).strict();
 const pageListSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -66,7 +78,20 @@ const bannerSchema = z.object({
   }
 });
 
-const bannerPatchSchema = bannerSchema.partial().strict();
+const bannerPatchSchema = z.object({
+  titleEn: z.string().trim().min(2).max(180).optional(),
+  titleBn: z.string().trim().min(2).max(180).optional(),
+  subtitleEn: z.string().trim().max(300).nullable().optional(),
+  subtitleBn: z.string().trim().max(300).nullable().optional(),
+  imageUrl: httpsUrl.optional(),
+  imageAltEn: z.string().trim().min(1).max(300).optional(),
+  imageAltBn: z.string().trim().max(300).nullable().optional(),
+  targetUrl: httpsUrl.nullable().optional(),
+  position: z.number().int().min(0).max(10_000).optional(),
+  isActive: z.boolean().optional(),
+  startsAt: z.string().datetime({ offset: true }).nullable().optional(),
+  endsAt: z.string().datetime({ offset: true }).nullable().optional(),
+}).strict();
 const bannerListSchema = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
