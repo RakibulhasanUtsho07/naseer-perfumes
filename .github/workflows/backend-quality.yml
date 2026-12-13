@@ -1,0 +1,115 @@
+name: Backend quality and integration checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "docs/BACKEND-IMPLEMENTATION-ROADMAP.md"
+      - ".github/workflows/backend-quality.yml"
+      - "docker-compose.yml"
+      - ".gitignore"
+  push:
+    branches:
+      - backend/express-postgres-foundation
+    paths:
+      - "backend/**"
+      - "docs/BACKEND-IMPLEMENTATION-ROADMAP.md"
+      - ".github/workflows/backend-quality.yml"
+      - "docker-compose.yml"
+      - ".gitignore"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend typecheck, migration and PostgreSQL integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: naseer_perfumes_test
+          POSTGRES_USER: naseer_app
+          POSTGRES_PASSWORD: test-only-local-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U naseer_app -d naseer_perfumes_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      DATABASE_URL: postgresql://naseer_app:test-only-local-password@127.0.0.1:5432/naseer_perfumes_test
+      DATABASE_SSL_MODE: disable
+      CORS_ORIGINS: http://localhost:3000
+      TRUST_PROXY_HOPS: 0
+      RATE_LIMIT_WINDOW_MS: 60000
+      RATE_LIMIT_MAX: 120
+      LOG_LEVEL: silent
+
+    steps:
+      - name: Checkout backend branch
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Generate lockfile on initial bootstrap
+        run: |
+          if [ ! -f backend/package-lock.json ]; then
+            npm install --prefix backend --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+
+      - name: Install exact locked dependencies
+        run: npm ci --prefix backend
+
+      - name: Audit production dependencies
+        run: npm audit --prefix backend --omit=dev --audit-level=high
+
+      - name: TypeScript strict typecheck
+        run: npm run typecheck --prefix backend
+
+      - name: Build API
+        run: npm run build --prefix backend
+
+      - name: Apply database migrations
+        run: npm run db:migrate --prefix backend
+
+      - name: Run unit and HTTP tests
+        run: npm test --prefix backend
+
+      - name: Run PostgreSQL integration tests
+        run: npm run test:integration --prefix backend
+
+      - name: Upload generated dependency lockfile
+        if: always() && hashFiles('backend/package-lock.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-package-lock
+          path: backend/package-lock.json
+          retention-days: 7
+
+      - name: Upload backend test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-evidence
+          path: |
+            backend/coverage/
+            backend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
