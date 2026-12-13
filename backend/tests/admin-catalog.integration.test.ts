@@ -160,14 +160,14 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
 
   await database.query(`
     CREATE OR REPLACE FUNCTION qa_reject_uploaded_media_audit() RETURNS trigger
-    LANGUAGE plpgsql AS $
+    LANGUAGE plpgsql AS $qa$
     BEGIN
       IF NEW.action = 'product_media_uploaded' THEN
         RAISE EXCEPTION 'QA media audit failure';
       END IF;
       RETURN NEW;
     END;
-    $;
+    $qa$;
   `);
   await database.query(`
     CREATE TRIGGER qa_reject_uploaded_media_audit
