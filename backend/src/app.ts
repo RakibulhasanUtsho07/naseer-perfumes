@@ -58,6 +58,7 @@ export function createApp(dependencies: {
           account: "/api/v1/account",
           adminAuth: "/api/v1/admin/auth",
           adminTeam: "/api/v1/admin/team",
+          adminSettings: "/api/v1/admin/settings",
           orders: "/api/v1/orders",
         },
       },
