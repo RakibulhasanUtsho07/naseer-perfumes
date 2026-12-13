@@ -159,6 +159,7 @@ test("verified-purchase reviews, moderation and double-opt-in newsletter control
   const base = await start(appServer);
   const noDeliveryBase = await start(noDeliveryServer);
   const jsonHeaders = { "Content-Type": "application/json" };
+  const jsonHeadersWithAuth = { ...jsonHeaders, ...managerAuth };
   const customerAuth = { Authorization: "Bearer " + customerToken };
 
   const anonymousReview = await fetch(base + "/api/v1/account/reviews", {
@@ -291,6 +292,25 @@ test("verified-purchase reviews, moderation and double-opt-in newsletter control
   const newsletterListPayload = await managerSubscriberList.json() as { data: { subscribers: Array<{ id: string; status: string }> } };
   assert.ok(newsletterListPayload.data.subscribers.some((item) => item.id === subscriberRow.id && item.status === "active"));
 
+  // Repeating a subscribe request for an already-active address is idempotent:
+  // no second confirmation message is sent and consent remains active.
+  const duplicateActiveSubscribe = await fetch(base + "/api/v1/newsletter/subscribe", {
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ email: newsletterEmail }),
+  });
+  assert.equal(duplicateActiveSubscribe.status, 202);
+  assert.equal(deliveryMessages.length, 1);
+  const afterDuplicateSubscribe = await database.query<{ status: string } & QueryResultRow>(
+    "SELECT status FROM newsletter_subscribers WHERE id = $1", [subscriberRow.id],
+  );
+  assert.equal(afterDuplicateSubscribe.rows[0]?.status, "active");
+
+  const unsubscribe = await fetch(base + "/api/v1/newsletter/unsubscribe", {
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ token: deliveryMessages[0]?.unsubscribeToken }),
+  });
+  assert.equal(unsubscribe.status, 204);
+
+  // A previously unsubscribed address can opt in again, but must reconfirm
+  // using a fresh token pair.
   const resubscribe = await fetch(base + "/api/v1/newsletter/subscribe", {
     method: "POST", headers: jsonHeaders, body: JSON.stringify({ email: newsletterEmail }),
   });
@@ -299,21 +319,38 @@ test("verified-purchase reviews, moderation and double-opt-in newsletter control
   const afterResubscribe = await database.query<{ status: string } & QueryResultRow>(
     "SELECT status FROM newsletter_subscribers WHERE id = $1", [subscriberRow.id],
   );
-  assert.equal(afterResubscribe.rows[0]?.status, "active");
+  assert.equal(afterResubscribe.rows[0]?.status, "pending");
 
-  const unsubscribe = await fetch(base + "/api/v1/newsletter/unsubscribe", {
-    method: "POST", headers: jsonHeaders, body: JSON.stringify({ token: deliveryMessages[0]?.unsubscribeToken }),
+  const staleConfirm = await fetch(base + "/api/v1/newsletter/confirm", {
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ token: deliveryMessages[0]?.confirmationToken }),
   });
-  assert.equal(unsubscribe.status, 204);
+  assert.equal(staleConfirm.status, 400);
 
-  const adminPending = await fetch(base + "/api/v1/admin/newsletter/subscribers?status=pending", { headers: managerAuth });
-  assert.equal(adminPending.status, 200);
-  const pendingAdminPayload = await adminPending.json() as { data: { subscribers: Array<{ id: string }> } };
-  assert.equal(pendingAdminPayload.data.subscribers.some((item) => item.id === subscriberRow.id), false);
+  const adminUnsubscribe = await fetch(base + "/api/v1/admin/newsletter/subscribers/" + subscriberRow.id + "/unsubscribe", {
+    method: "POST", headers: jsonHeadersWithAuth(managerAuth),
+  });
+  assert.equal(adminUnsubscribe.status, 200);
+  const adminUnsubscribePayload = await adminUnsubscribe.json() as { data: { changed: boolean; status: string } };
+  assert.equal(adminUnsubscribePayload.data.changed, true);
+  assert.equal(adminUnsubscribePayload.data.status, "unsubscribed");
+
+  const revokedConfirm = await fetch(base + "/api/v1/newsletter/confirm", {
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ token: deliveryMessages[1]?.confirmationToken }),
+  });
+  assert.equal(revokedConfirm.status, 400);
+  const revokedUnsubscribe = await fetch(base + "/api/v1/newsletter/unsubscribe", {
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ token: deliveryMessages[1]?.unsubscribeToken }),
+  });
+  assert.equal(revokedUnsubscribe.status, 400);
 
   const newsletterAudits = await database.query<{ count: number } & QueryResultRow>(
     "SELECT COUNT(*)::INT AS count FROM admin_audit_logs WHERE resource_type = 'review' AND resource_id = ANY($1::UUID[])",
     [cleanup.reviewIds],
   );
   assert.equal(newsletterAudits.rows[0]?.count, 2);
+  const subscriberAudit = await database.query<{ count: number } & QueryResultRow>(
+    "SELECT COUNT(*)::INT AS count FROM admin_audit_logs WHERE resource_id = $1 AND resource_type = 'newsletter_subscriber'",
+    [subscriberRow.id],
+  );
+  assert.equal(subscriberAudit.rows[0]?.count, 1);
 });
