@@ -24,8 +24,8 @@
 | B-06 | Transactional checkout, guest/registered orders, immutable item/address/price snapshots, order idempotency, COD | COD-only transactional checkout implemented with server-derived prices, configurable shipping/tax, coupon validation, immutable snapshots, stock reservation, pending COD payment row, guest order token and same-key replay. PostgreSQL integration covers missing-settings rollback, coupon calculations, idempotency, and concurrent last-stock contention. Owner settings API and role-protected admin order dashboard are implemented. Order transitions are transactionally validated; cancellation releases reserved inventory, delivery consumes it, and COD collection is a separately audited action |
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
 | B-08 | Courier adapter, consignment creation, tracking callbacks, COD remittance and reverse shipment | Schema foundation only; courier agreement and API credentials required |
-| B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Schema foundation only |
-| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment, coupon and customer management APIs implemented; content APIs, analytics and export remain open |
+| B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Verified-purchase reviews, Owner/Manager moderation and double-opt-in newsletter subscriber APIs implemented; actual email delivery adapter, campaign sending and content/settings APIs remain external/open |
+| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment, coupon, customer, review moderation and newsletter subscriber APIs implemented; content APIs, campaign delivery, analytics and export remain open |
 | B-11 | Security hardening, backup/restore drills, observability, load testing, OWASP testing and production deployment runbook | Not started |
 
 ## SRS traceability and current gaps
@@ -115,3 +115,19 @@ The current B-01/B-02/B-03/B-04/B-05/B-06 foundation still does not authorize pr
 - A pending/unverified customer cannot be activated by an admin; at least one email or phone verification timestamp is required.
 - Customer login session creation locks and re-checks the customer row in the same transaction. This serializes login against admin blocking so a concurrent login cannot leave a fresh session alive after a block.
 - Customer deletion, address inspection, direct password changes, and customer-facing UI are not included in this API slice.
+
+
+## Review submission and moderation
+
+- Authenticated customers can submit one review per published product only when they own a delivered order containing that product. The order is recorded on the review as verified-purchase evidence.
+- New reviews always enter `pending`; customer-supplied status, customer ID, moderator ID and moderation timestamps are not accepted.
+- Owner/Manager review queue: `GET /api/v1/admin/reviews?status=pending`. Moderation: `PATCH /api/v1/admin/reviews/:reviewId/moderation` with `approved` or `rejected` and an optional moderation note. Changes and actor identity are audited in the same transaction.
+- Public `GET /api/v1/products/:slug/reviews` exposes approved reviews only, plus an aggregate count/average. Pending and rejected reviews remain visible only to their author and authorized admins.
+- Migration 007 adds order linkage, moderation notes and a unique customer/product review constraint. It refuses to apply if existing duplicate customer/product reviews need owner reconciliation; it does not delete or merge them.
+
+## Newsletter subscriber management
+
+- `POST /api/v1/newsletter/subscribe` starts a 24-hour double-opt-in flow. Confirmation and unsubscribe bearers are random 256-bit tokens; only purpose-bound keyed hashes are stored. Responses never return bearer tokens.
+- `POST /api/v1/newsletter/confirm` activates a pending address only with a valid, unexpired confirmation token. `POST /api/v1/newsletter/unsubscribe` consumes its unsubscribe token and revokes consent.
+- Owner/Manager can list/search/filter subscribers with bounded pagination at `GET /api/v1/admin/newsletter/subscribers`, and record an admin unsubscribe with `POST /api/v1/admin/newsletter/subscribers/:subscriberId/unsubscribe`.
+- No email provider or campaign sender is claimed. The API requires an injected `NewsletterDelivery` adapter and fails closed with 503 when one is not configured; campaign authoring/sending remains open.

@@ -22,6 +22,8 @@ import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
 import { createAdminSettingsRouter } from "./modules/admin/settings.routes.js";
 import { createAdminCouponsRouter } from "./modules/admin/coupons.routes.js";
 import { createAdminCustomersRouter } from "./modules/admin/customers.routes.js";
+import { createCustomerReviewsRouter, createPublicReviewsRouter, createAdminReviewsRouter } from "./modules/reviews/reviews.routes.js";
+import { createPublicNewsletterRouter, createAdminNewsletterRouter, type NewsletterDelivery } from "./modules/newsletter/newsletter.routes.js";
 import { createAdminOrdersRouter } from "./modules/admin/orders.routes.js";
 import { createAdminCatalogRouter, createAdminInventoryRouter } from "./modules/admin/catalog.routes.js";
 import { createCustomerAddressRouter } from "./modules/account/address.routes.js";
@@ -32,8 +34,9 @@ export function createApp(dependencies: {
   database: Pick<Pool, "query" | "connect">;
   logger: Logger;
   otpDelivery?: OtpDelivery;
+  newsletterDelivery?: NewsletterDelivery;
 }): Express {
-  const { config, database, logger, otpDelivery } = dependencies;
+  const { config, database, logger, otpDelivery, newsletterDelivery } = dependencies;
   const app = express();
 
   app.disable("x-powered-by");
@@ -69,6 +72,9 @@ export function createApp(dependencies: {
           adminInventory: "/api/v1/admin/inventory",
           adminCoupons: "/api/v1/admin/coupons",
           adminCustomers: "/api/v1/admin/customers",
+          adminReviews: "/api/v1/admin/reviews",
+          adminNewsletter: "/api/v1/admin/newsletter",
+          newsletter: "/api/v1/newsletter",
           orders: "/api/v1/orders",
         },
       },
@@ -78,14 +84,19 @@ export function createApp(dependencies: {
   app.use("/api/v1/auth", createAuthRouter(database, config, otpDelivery));
   app.use("/api/v1/account", createCustomerAddressRouter(database, config));
   app.use("/api/v1/account/orders", createCustomerOrderRouter(database, config));
+  app.use("/api/v1/account/reviews", createCustomerReviewsRouter(database, config));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
   app.use("/api/v1/admin/settings", createAdminSettingsRouter(database, config));
   app.use("/api/v1/admin/coupons", createAdminCouponsRouter(database, config));
   app.use("/api/v1/admin/customers", createAdminCustomersRouter(database, config));
+  app.use("/api/v1/admin/reviews", createAdminReviewsRouter(database, config));
+  app.use("/api/v1/admin/newsletter", createAdminNewsletterRouter(database, config));
   app.use("/api/v1/admin/orders", createAdminOrdersRouter(database, config));
   app.use("/api/v1/admin/catalog", createAdminCatalogRouter(database, config));
   app.use("/api/v1/admin/inventory", createAdminInventoryRouter(database, config));
   app.use("/api/v1/admin/team", createAdminTeamRouter(database, config));
+  app.use("/api/v1/newsletter", createPublicNewsletterRouter(database, config, newsletterDelivery));
+  app.use("/api/v1/products", createPublicReviewsRouter(database));
   app.use("/api/v1/cart", createCartRouter(database));
   app.use("/api/v1/orders", createCheckoutRouter(database, config));
   app.use("/api/v1", createCatalogRouter(database));
