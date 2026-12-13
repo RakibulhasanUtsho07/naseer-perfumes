@@ -14,7 +14,16 @@ import { hashPassword } from "../src/modules/auth/auth.security.js";
 import { bootstrapInitialOwner } from "../src/modules/admin/bootstrap.js";
 
 test("Owner/Manager catalog publishing and inventory controls preserve catalogue and stock invariants", async (context) => {
-  const config=loadConfig(),logger=createLogger("silent"),database=createDatabasePool(config,logger);
+  const config = {
+    ...loadConfig(),
+    MEDIA_STORAGE_ENDPOINT: "https://storage.example.test",
+    MEDIA_STORAGE_REGION: "auto",
+    MEDIA_STORAGE_BUCKET: "naseer-test-media",
+    MEDIA_STORAGE_ACCESS_KEY_ID: "test-access-key",
+    MEDIA_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+    MEDIA_PUBLIC_BASE_URL: "https://cdn.example.test",
+  };
+  const logger=createLogger("silent"),database=createDatabasePool(config,logger);
   const suffix=randomUUID().replaceAll("-","").slice(0,10);
   const ownerUsername="qa-catalog-owner-"+suffix,ownerEmail=ownerUsername+"@example.test";
   const managerUsername="qa-catalog-manager-"+suffix,managerEmail=managerUsername+"@example.test";
