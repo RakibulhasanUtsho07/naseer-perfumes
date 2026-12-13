@@ -1,42 +1,25 @@
+"use client";
 
-import {
-  Warehouse,
-} from "lucide-react";
+import { useCallback,useEffect,useState,type FormEvent } from "react";
+import { Search,RefreshCw,Warehouse,PlusCircle } from "lucide-react";
+import {useAdminAuth} from "@/components/admin/AdminAuthProvider";
+import {AdminNotice,AdminLoading,AdminPagination,AdminPageIntro,AdminTableEmpty,formatMoney} from "@/components/admin/AdminDataUI";
 
-import AdminEmptyState from "@/components/admin/AdminEmptyState";
-
-export default function AdminInventoryPage() {
-  return (
-    <div className="admin-page">
-      <div className="admin-page-heading">
-        <div>
-          <span className="admin-eyebrow">
-            STOCK CONTROL
-          </span>
-
-          <h2>Inventory</h2>
-
-          <p>
-            Monitor product stock and inventory levels.
-          </p>
-        </div>
-
-        <span className="admin-count-badge">
-          Backend pending
-        </span>
-      </div>
-
-      <section className="admin-panel">
-        <div className="admin-panel-heading">
-          <h3>Inventory Overview</h3>
-        </div>
-
-        <AdminEmptyState
-          icon={Warehouse}
-          title="No inventory data available"
-          description="Stock quantities, low-stock alerts and inventory movements will appear after product and inventory APIs are connected."
-        />
-      </section>
-    </div>
-  );
+type Item={variant_id:string;product_id:string;product_slug:string;product_name:string;sku:string;size_ml:string|null;price_paisa:string;stock_on_hand:number;stock_reserved:number;available_stock:number};
+type Data={items:Item[];pagination:{page:number;pages:number;total:number}};
+export default function AdminInventoryPage(){
+ const {request}=useAdminAuth();const [items,setItems]=useState<Item[]>([]),[page,setPage]=useState(1),[pages,setPages]=useState(1),[total,setTotal]=useState(0),[search,setSearch]=useState(""),[lowOnly,setLowOnly]=useState(false),[threshold,setThreshold]=useState("5");
+ const [busy,setBusy]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState(""),[selected,setSelected]=useState<Item|null>(null),[delta,setDelta]=useState(""),[reason,setReason]=useState<"received"|"returned"|"adjusted">("received"),[note,setNote]=useState(""),[saving,setSaving]=useState(false);
+ const load=useCallback(async()=>{setBusy(true);setError("");try{const p=new URLSearchParams({page:String(page),limit:"25"});if(search.trim())p.set("search",search.trim());if(lowOnly)p.set("lowStockAt",threshold);const d=await request<Data>("/admin/inventory?"+p.toString());setItems(d.items);setPages(d.pagination.pages||1);setTotal(d.pagination.total);}catch(e){setError(e instanceof Error?e.message:"Inventory could not be loaded.");}finally{setBusy(false);}},[request,page,search,lowOnly,threshold]);
+ useEffect(()=>{void load();},[load]);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!selected)return;setSaving(true);setError("");setMessage("");try{const d=await request<{adjustment:{availableStock:number}}>("/admin/inventory/adjustments",{method:"POST",body:{variantId:selected.variant_id,quantityDelta:Number(delta),reason,note}});setMessage("Inventory adjusted. Available units: "+d.adjustment.availableStock);setSelected(null);setDelta("");setNote("");await load();}catch(e){setError(e instanceof Error?e.message:"Inventory adjustment failed.");}finally{setSaving(false);}}
+ return <div className="admin-page"><AdminPageIntro eyebrow="STOCK CONTROL" title="Inventory" description="Monitor on-hand, reserved and available units. Stock movements are posted through the audited adjustment API."/>
+ {error&&<AdminNotice tone="error">{error}</AdminNotice>}{message&&<AdminNotice tone="success">{message}</AdminNotice>}
+ <section className="admin-panel"><div className="admin-panel-heading"><div><h3>Inventory overview</h3><p>{total} active variant record{total===1?"":"s"}</p></div><button className="admin-action-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
+ <div className="admin-toolbar"><div className="admin-toolbar-group"><label className="admin-toolbar-search"><Search size={14}/><input className="admin-control" placeholder="Product or SKU…" value={search} onChange={e=>{setPage(1);setSearch(e.target.value);}}/></label><label className="admin-field-label" style={{flexDirection:"row",alignItems:"center"}}><input type="checkbox" checked={lowOnly} onChange={e=>setLowOnly(e.target.checked)}/> Low stock</label><input className="admin-control" style={{width:90}} type="number" min="0" value={threshold} onChange={e=>setThreshold(e.target.value)}/></div></div>
+ {busy?<AdminLoading/>:items.length===0?<AdminTableEmpty><Warehouse size={24}/><p>No inventory variants found.</p></AdminTableEmpty>:<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT / SKU</th><th>PRICE</th><th>ON HAND</th><th>RESERVED</th><th>AVAILABLE</th><th>ACTION</th></tr></thead><tbody>{items.map(v=><tr key={v.variant_id}><td><strong>{v.product_name}</strong><small>{v.sku} · {v.size_ml??"—"} ml</small></td><td>{formatMoney(v.price_paisa)}</td><td>{v.stock_on_hand}</td><td>{v.stock_reserved}</td><td><strong>{v.available_stock}</strong></td><td><button className="admin-action-button" onClick={()=>{setSelected(v);setDelta("");setReason("received");setNote("");}}><PlusCircle size={13}/> Adjust</button></td></tr>)}</tbody></table></div>}
+ <AdminPagination page={page} pages={pages} onChange={setPage}/></section>
+ {selected&&<section className="admin-panel"><div className="admin-panel-heading"><div><span className="admin-eyebrow">STOCK MOVEMENT</span><h3>{selected.product_name} · {selected.sku}</h3></div><button className="admin-action-button" onClick={()=>setSelected(null)}>Close</button></div>
+ <form className="admin-inline-form" onSubmit={submit}><label className="admin-field-label">Movement type<select value={reason} onChange={e=>setReason(e.target.value as typeof reason)}><option value="received">Stock received</option><option value="returned">Customer return received</option><option value="adjusted">Manual adjustment</option></select></label><label className="admin-field-label">Quantity change (+/-)<input type="number" min="-100000" max="100000" step="1" value={delta} onChange={e=>setDelta(e.target.value)} required/></label><label className="admin-field-label admin-field-full">Reason / note (min. 5 characters)<textarea minLength={5} value={note} onChange={e=>setNote(e.target.value)} required/></label><div className="admin-data-form-actions"><button type="button" className="admin-secondary-button" onClick={()=>setSelected(null)}>Cancel</button><button className="admin-primary-button" disabled={saving}>{saving?"Saving…":"Save adjustment"}</button></div></form></section>}
+ </div>;
 }
