@@ -16,7 +16,18 @@ export type AddressInput = {
   postalCode?: string | null | undefined;
   isDefault?: boolean | undefined;
 };
-export type AddressPatch = Partial<AddressInput>;
+export type AddressPatch = {
+  label?: string | null | undefined;
+  recipientName?: string | undefined;
+  phone?: string | undefined;
+  addressLine1?: string | undefined;
+  addressLine2?: string | null | undefined;
+  area?: string | null | undefined;
+  city?: string | undefined;
+  district?: string | undefined;
+  postalCode?: string | null | undefined;
+  isDefault?: boolean | undefined;
+};
 
 type AddressRow = QueryResultRow & {
   id: string;
