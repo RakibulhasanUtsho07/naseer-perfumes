@@ -47,6 +47,9 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          # CI-only same-origin mock target used by visual-qa.mjs; deployments
+          # must provide their real backend origin in NEXT_PUBLIC_API_BASE_URL.
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:3000
 
       - name: Install Chromium for browser verification
         run: npx playwright install --with-deps chromium
