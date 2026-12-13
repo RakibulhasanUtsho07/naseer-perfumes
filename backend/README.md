@@ -34,6 +34,12 @@ The API listens on `http://localhost:4000`.
 - `GET /api/v1/categories` — active categories and published-product counts.
 - `GET /api/v1/products` — published products with pagination, category/family filters, price filters and sorting.
 - `GET /api/v1/products/:slug` — product detail, active variants, media and fragrance notes.
+- `POST /api/v1/cart` — create a 30-day guest cart and receive its one-time opaque token.
+- `GET /api/v1/cart` — read the cart using `X-Cart-Token`.
+- `POST /api/v1/cart/items` — add a product variant using the database price and live available stock.
+- `PATCH /api/v1/cart/items/:itemId` — update quantity after stock validation.
+- `DELETE /api/v1/cart/items/:itemId` — remove one item.
+- `DELETE /api/v1/cart` — clear the guest cart.
 
 Catalogue filters: `q`, `category`, `family`, `minPricePaisa`, `maxPricePaisa`, `sort`, `page`, and `limit`. Sort values: `popular`, `newest`, `price_asc`, `price_desc`.
 
@@ -64,11 +70,13 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 - Helmet security headers; Express fingerprinting disabled.
 - JSON payload cap (32 KB), request IDs and structured request logs.
 - PostgreSQL-backed rate limit shared across API replicas; only hashed client IP keys are stored.
-- Parameterized SQL for all catalogue filters.
+- Parameterized SQL for catalogue filters and cart operations.
+- Guest cart bearer tokens are returned once; only SHA-256 token hashes are stored, and cart reads are marked `no-store`.
+- Cart writes lock the cart and product variant in PostgreSQL transactions, use server-side prices and reject quantities above currently available stock.
 - API errors do not expose database messages, SQL, stack traces or secrets.
 - Order, payment and idempotency tables are designed to retain immutable price/address snapshots.
 - Do not store card numbers, card security codes, payment OTPs or raw gateway secrets in this application.
 
 ## Not production-ready yet
 
-This is the first backend implementation slice, not the completed e-commerce backend. Authentication, OTP delivery, admin authorization, cart/checkout transaction services, stock reservation, coupons, order lifecycle, payment gateway callbacks, courier integration, notifications, review moderation, analytics and data-deletion workflows remain staged work. No payment or courier provider is claimed to be connected. Do not accept live orders through this API until those modules, production secrets, backups and end-to-end acceptance tests are complete.
+This is an early backend foundation, not the completed e-commerce backend. Customer/admin authentication, OTP delivery, stock reservation/release, coupon validation, order lifecycle, checkout, payment gateway callbacks, courier integration, notifications, review moderation, analytics and data-deletion workflows remain staged work. Cart stock is checked when adding/updating an item but is not reserved until checkout; checkout must revalidate inventory and price in a database transaction. No payment or courier provider is claimed to be connected. Do not accept live orders through this API until those modules, production secrets, backups and end-to-end acceptance tests are complete.
