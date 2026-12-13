@@ -58,7 +58,8 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
     VALUES ($1, $2, 50, 15900, 4, 1, TRUE)
     RETURNING id
   `, [productId, `QA-${suffix}`]);
-  assert.ok(variant.rows[0]?.id);
+  const variantId = variant.rows[0]?.id;
+  assert.ok(variantId);
 
   await database.query(`
     INSERT INTO product_media (product_id, asset_kind, url, alt_text_en, is_primary)
@@ -106,4 +107,66 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   assert.equal(categoryResponse.status, 200);
   const categories = await categoryResponse.json() as { data: Array<{ slug: string; productCount: number }> };
   assert.ok(categories.data.some((item) => item.slug === categorySlug && item.productCount === 1));
+
+  const createdResponse = await fetch(`${baseUrl}/api/v1/cart`, { method: "POST" });
+  assert.equal(createdResponse.status, 201);
+  const created = await createdResponse.json() as { data: { cartId: string; cartToken: string; expiresInDays: number } };
+  const cartToken = created.data.cartToken;
+  assert.equal(created.data.expiresInDays, 30);
+  assert.match(cartToken, /^[A-Za-z0-9_-]{43}$/);
+
+  const noToken = await fetch(`${baseUrl}/api/v1/cart`);
+  assert.equal(noToken.status, 401);
+
+  const headers = { "X-Cart-Token": cartToken, "Content-Type": "application/json" };
+  const add = await fetch(`${baseUrl}/api/v1/cart/items`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ variantId, quantity: 1 }),
+  });
+  assert.equal(add.status, 200);
+  const added = await add.json() as {
+    data: { items: Array<{ id: string; quantity: number; unitPricePaisa: number }>; subtotalPaisa: number };
+  };
+  const itemId = added.data.items[0]?.id;
+  assert.ok(itemId);
+  assert.equal(added.data.items[0]?.quantity, 1);
+  assert.equal(added.data.items[0]?.unitPricePaisa, 15_900);
+  assert.equal(added.data.subtotalPaisa, 15_900);
+
+  // Simultaneous increments must serialize on the cart/variant rows; stock is 3 units.
+  const concurrent = await Promise.all([
+    fetch(`${baseUrl}/api/v1/cart/items`, { method: "POST", headers, body: JSON.stringify({ variantId, quantity: 2 }) }),
+    fetch(`${baseUrl}/api/v1/cart/items`, { method: "POST", headers, body: JSON.stringify({ variantId, quantity: 2 }) }),
+  ]);
+  assert.deepEqual(concurrent.map((response) => response.status).sort(), [200, 409]);
+
+  const outOfStock = await fetch(`${baseUrl}/api/v1/cart/items`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ variantId, quantity: 1 }),
+  });
+  assert.equal(outOfStock.status, 409);
+
+  const update = await fetch(`${baseUrl}/api/v1/cart/items/${itemId}`, {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({ quantity: 2 }),
+  });
+  assert.equal(update.status, 200);
+  const updated = await update.json() as { data: { items: Array<{ quantity: number }>; subtotalPaisa: number } };
+  assert.equal(updated.data.items[0]?.quantity, 2);
+  assert.equal(updated.data.subtotalPaisa, 31_800);
+
+  const remove = await fetch(`${baseUrl}/api/v1/cart/items/${itemId}`, {
+    method: "DELETE",
+    headers,
+  });
+  assert.equal(remove.status, 200);
+  const removed = await remove.json() as { data: { items: unknown[]; subtotalPaisa: number } };
+  assert.deepEqual(removed.data.items, []);
+  assert.equal(removed.data.subtotalPaisa, 0);
+
+  const clear = await fetch(`${baseUrl}/api/v1/cart`, { method: "DELETE", headers });
+  assert.equal(clear.status, 200);
 });
