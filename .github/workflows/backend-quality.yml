@@ -21,7 +21,7 @@ on:
       - ".gitignore"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: backend-quality-${{ github.event.pull_request.number || github.ref }}
@@ -92,6 +92,17 @@ jobs:
 
       - name: Run PostgreSQL integration tests
         run: npm run test:integration --prefix backend
+
+      - name: Commit the bootstrapped lockfile after successful push validation
+        if: github.event_name == 'push' && success()
+        run: |
+          if ! git diff --quiet -- backend/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add backend/package-lock.json
+            git commit -m "chore(backend): commit reproducible dependency lockfile"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload generated dependency lockfile
         if: always() && hashFiles('backend/package-lock.json') != ''
