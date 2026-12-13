@@ -20,7 +20,7 @@
 | B-02 | PostgreSQL schema, migration runner, product/category catalog read APIs, variants/media/fragrance notes | Implemented in this branch |
 | B-03 | Customer registration/login, email/phone OTP, password reset, refresh-token rotation, address book, guest identity | Not started |
 | B-04 | Admin authentication, owner/manager authorization, MFA, session revocation, audit-log service and secure owner bootstrap | Schema foundation only |
-| B-05 | Server-authoritative cart, variant validation, inventory reservation/release, coupon validation and price recalculation | Schema foundation only |
+| B-05 | Server-authoritative guest cart, variant validation, inventory reservation/release, coupon validation and price recalculation | Guest cart create/read/add/update/remove/clear APIs implemented; reservation, coupon application and checkout repricing remain open |
 | B-06 | Transactional checkout, guest/registered orders, immutable item/address/price snapshots, order idempotency, COD | Schema foundation only |
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
 | B-08 | Courier adapter, consignment creation, tracking callbacks, COD remittance and reverse shipment | Schema foundation only; courier agreement and API credentials required |
@@ -33,10 +33,10 @@
 | SRS requirement | Current evidence | Remaining work / gate |
 |---|---|---|
 | Product catalogue, categories, names, descriptions, notes, sizes, BDT, stock and 3D model | PostgreSQL tables and read-only catalogue APIs | Admin write API, image/GLB storage policy, product data approval and frontend API adapter |
-| Search, sort and filter | Read API supports query, category, fragrance family, price range, popularity/newest/price sorting | Add note-stage search and verify against final product catalogue |
+| Search, sort and filter | Read API supports query across product names, slug, short description, family, note names and tags; category/family/price filters and popularity/newest/price sorting | Verify against final owner-approved product catalogue |
 | Product detail and 360° viewer metadata | API returns media, variants and note pyramid | Actual approved 3D assets and frontend integration |
 | Guest and registered users, OTP, account profiles, saved addresses | Customer, session, OTP and address schema | Secure auth services, OTP provider, rate limits by destination, consent and deletion workflow |
-| Cart and checkout | Cart/order/order-item/idempotency schema | Server-authoritative pricing, cart endpoints, stock locking, shipping/tax rules and full checkout state machine |
+| Cart and checkout | Guest cart endpoints use random opaque token, hash-only persistence, DB-derived BDT prices, 30-day expiry and transactional cart/variant row locks; PostgreSQL integration test covers concurrent stock contention | Inventory is not reserved by cart; checkout must reprice/revalidate and reserve inventory atomically. Registered-user cart merge, shipping/tax rules and order state machine remain open |
 | Coupon and discounts | Coupon/redemption schema | Atomic validation and redemption service with concurrency tests |
 | bKash, Nagad, Rocket, cards and COD | Payment schema and method enum | Gateway choice, merchant account, sandbox/live credentials, callback signing and reconciliation. COD can be implemented separately after delivery terms are approved |
 | Courier, real-time tracking and COD collection | Shipment schema | Pathao/eCourier (or chosen provider) agreement, API keys, callback verification and delivery/COD settlement rules |
@@ -60,4 +60,4 @@ No phase is considered complete from compilation alone. Each phase must provide:
 5. A current CI run for the exact commit SHA.
 6. An updated traceability table and documented unresolved external dependencies.
 
-The current B-01/B-02 implementation does not authorize production orders or live payments.
+The current B-01/B-02/B-05 guest-cart slice does not authorize production orders or live payments. Cart contents are not stock reservations and may become unavailable before checkout.
