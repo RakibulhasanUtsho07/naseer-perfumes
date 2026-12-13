@@ -22,6 +22,7 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
     MEDIA_STORAGE_ACCESS_KEY_ID: "test-access-key",
     MEDIA_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
     MEDIA_PUBLIC_BASE_URL: "https://cdn.example.test",
+    MEDIA_UPLOAD_MAX_BYTES: 1_048_576,
   };
   const logger=createLogger("silent"),database=createDatabasePool(config,logger);
   const suffix=randomUUID().replaceAll("-","").slice(0,10);
@@ -30,11 +31,17 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
   const ownerPassword=["QA","catalog","owner",suffix,"2026"].join("-");
   const managerPassword=["QA","catalog","manager",suffix,"2026"].join("-");
   const objects = new Map<string, { body: Buffer; contentType: string }>();
+  const deletedObjectKeys: string[] = [];
+  let storageWriteFails = false;
   const mediaStorage = {
     putObject: async (input: { key: string; body: Buffer; contentType: string }) => {
+      if (storageWriteFails) throw new Error("QA storage provider write failure.");
       objects.set(input.key, { body: Buffer.from(input.body), contentType: input.contentType });
     },
-    deleteObject: async (key: string) => { objects.delete(key); },
+    deleteObject: async (key: string) => {
+      objects.delete(key);
+      deletedObjectKeys.push(key);
+    },
   };
   const server=createServer(createApp({config,database,logger,mediaStorage}));
   const cleanup={ownerId:undefined as string|undefined,managerId:undefined as string|undefined,categoryId:undefined as string|undefined,
@@ -110,12 +117,33 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
     headers:{...jsonHeaders,...auth},body:JSON.stringify({sku:"QA-SKU-"+suffix,pricePaisa:150000})});
   assert.equal(duplicateSku.status,409);
 
-  const invalidUpload=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload",{method:"PUT",
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/qT8AAAAASUVORK5CYII=","base64");
+  const uploadPath="/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload";
+
+  const unauthenticatedUpload=await fetch(base+uploadPath,{method:"PUT",
+    headers:{"Content-Type":"image/png","X-Image-Alt-En":"QA unauthenticated image"},body:png});
+  assert.equal(unauthenticatedUpload.status,401);
+  assert.equal(objects.size,0);
+
+  const invalidUpload=await fetch(base+uploadPath,{method:"PUT",
     headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded bottle image"},body:Buffer.from("not-a-png")});
   assert.equal(invalidUpload.status,415);
   assert.equal(objects.size,0);
 
-  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/qT8AAAAASUVORK5CYII=","base64");
+  const oversizedBytes=Buffer.alloc(config.MEDIA_UPLOAD_MAX_BYTES+1);
+  Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]).copy(oversizedBytes);
+  const oversizedUpload=await fetch(base+uploadPath,{method:"PUT",
+    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA oversized image"},body:oversizedBytes});
+  assert.equal(oversizedUpload.status,413);
+  assert.equal(objects.size,0);
+
+  storageWriteFails=true;
+  const storageFailure=await fetch(base+uploadPath,{method:"PUT",
+    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA storage failure image"},body:png});
+  storageWriteFails=false;
+  assert.equal(storageFailure.status,500);
+  assert.equal(objects.size,0);
+
   const mediaResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload",{method:"PUT",
     headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded perfume bottle","X-Image-Alt-Bn":encodeURIComponent("কিউএ পারফিউম বোতল")},
     body:png});
@@ -129,6 +157,65 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
   assert.equal(objects.size,1);
   assert.equal([...objects.values()][0]?.contentType,"image/png");
   assert.deepEqual([...objects.values()][0]?.body,png);
+
+  await database.query(`
+    CREATE OR REPLACE FUNCTION qa_reject_uploaded_media_audit() RETURNS trigger
+    LANGUAGE plpgsql AS $
+    BEGIN
+      IF NEW.action = 'product_media_uploaded' THEN
+        RAISE EXCEPTION 'QA media audit failure';
+      END IF;
+      RETURN NEW;
+    END;
+    $;
+  `);
+  await database.query(`
+    CREATE TRIGGER qa_reject_uploaded_media_audit
+    BEFORE INSERT ON admin_audit_logs
+    FOR EACH ROW EXECUTE FUNCTION qa_reject_uploaded_media_audit()
+  `);
+  try {
+    const rollbackUpload=await fetch(base+uploadPath,{method:"PUT",
+      headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA transaction rollback image"},body:png});
+    assert.equal(rollbackUpload.status,500);
+  } finally {
+    await database.query("DROP TRIGGER IF EXISTS qa_reject_uploaded_media_audit ON admin_audit_logs");
+    await database.query("DROP FUNCTION IF EXISTS qa_reject_uploaded_media_audit()");
+  }
+  assert.equal(objects.size,1,"The object uploaded before a failed DB commit must be removed.");
+  assert.equal(deletedObjectKeys.length,1,"The storage object must be deleted after transaction rollback.");
+  const postRollbackMedia=await database.query<{count:string}&QueryResultRow>(
+    "SELECT COUNT(*)::TEXT AS count FROM product_media WHERE product_id=$1 AND asset_kind='image' AND is_active=TRUE",
+    [cleanup.productId]);
+  assert.equal(Number(postRollbackMedia.rows[0]?.count),1,"The failed transaction must not leave a media row.");
+  const currentPrimary=await database.query<{is_primary:boolean}&QueryResultRow>(
+    "SELECT is_primary FROM product_media WHERE id=$1",[cleanup.mediaId]);
+  assert.equal(currentPrimary.rows[0]?.is_primary,true,"The failed transaction must preserve the previous primary image.");
+
+  const unconfiguredConfig = {
+    ...config,
+    MEDIA_STORAGE_ENDPOINT: undefined,
+    MEDIA_STORAGE_BUCKET: undefined,
+    MEDIA_STORAGE_ACCESS_KEY_ID: undefined,
+    MEDIA_STORAGE_SECRET_ACCESS_KEY: undefined,
+    MEDIA_PUBLIC_BASE_URL: undefined,
+  };
+  const unconfiguredServer=createServer(createApp({config:unconfiguredConfig,database,logger}));
+  try {
+    unconfiguredServer.listen(0,"127.0.0.1");
+    await once(unconfiguredServer,"listening");
+    const unconfiguredAddress=unconfiguredServer.address();
+    if(!unconfiguredAddress||typeof unconfiguredAddress==="string") throw new Error("Unconfigured media server did not bind.");
+    const unavailable=await fetch("http://127.0.0.1:"+unconfiguredAddress.port+uploadPath,{method:"PUT",
+      headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA unavailable storage image"},body:png});
+    assert.equal(unavailable.status,503);
+    const unavailablePayload=await unavailable.json() as {error:{code:string}};
+    assert.equal(unavailablePayload.error.code,"MEDIA_STORAGE_NOT_CONFIGURED");
+  } finally {
+    if(unconfiguredServer.listening) await new Promise<void>((resolve,reject)=>{
+      unconfiguredServer.close((error)=>error?reject(error):resolve());unconfiguredServer.closeAllConnections();
+    });
+  }
 
   const detailResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId,{headers:auth});
   assert.equal(detailResponse.status,200);
