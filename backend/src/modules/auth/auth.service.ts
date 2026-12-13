@@ -321,8 +321,8 @@ export async function verifyOtp(
     if (!matched) {
       const nextAttempts = challenge.attempts + 1;
       await client.query(
-        "UPDATE otp_challenges SET attempts = $1, consumed_at = CASE WHEN $1 >= $2 THEN NOW() ELSE consumed_at END WHERE id = $3",
-        [nextAttempts, OTP_MAX_ATTEMPTS, challenge.id],
+        "UPDATE otp_challenges SET attempts = attempts + 1, consumed_at = CASE WHEN attempts + 1 >= $2::INT THEN NOW() ELSE consumed_at END WHERE id = $1::UUID",
+        [challenge.id, OTP_MAX_ATTEMPTS],
       );
       return null;
     }
