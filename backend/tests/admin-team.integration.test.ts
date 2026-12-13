@@ -23,12 +23,10 @@ test("Owner-only Manager invitations activate once and deactivation revokes ever
   const ownerPassword = ["QA", "owner", "integration", suffix, "2026"].join("-");
   const managerPassword = ["QA", "manager", "integration", suffix, "2026"].join("-");
   const server = createServer(createApp({ config, database, logger }));
-  let ownerId: string | undefined;
-  let managerId: string | undefined;
-  let revokedInvitationId: string | undefined;
+  const cleanup = { ownerId: undefined as string | undefined, managerId: undefined as string | undefined };
 
   context.after(async () => {
-    const actorIds = [ownerId, managerId].filter((id): id is string => Boolean(id));
+    const actorIds = [cleanup.ownerId, cleanup.managerId].filter((id): id is string => Boolean(id));
     if (actorIds.length > 0) {
       await database.query(
         "DELETE FROM admin_audit_logs WHERE admin_user_id = ANY($1::UUID[]) " +
@@ -36,11 +34,11 @@ test("Owner-only Manager invitations activate once and deactivation revokes ever
         [actorIds],
       );
     }
-    if (ownerId) {
-      await database.query("DELETE FROM admin_invitations WHERE invited_by_admin_id = $1", [ownerId]);
+    if (cleanup.ownerId) {
+      await database.query("DELETE FROM admin_invitations WHERE invited_by_admin_id = $1", [cleanup.ownerId]);
     }
-    if (managerId) await database.query("DELETE FROM admin_users WHERE id = $1", [managerId]);
-    if (ownerId) await database.query("DELETE FROM admin_users WHERE id = $1", [ownerId]);
+    if (cleanup.managerId) await database.query("DELETE FROM admin_users WHERE id = $1", [managerId]);
+    if (ownerId) await database.query("DELETE FROM admin_users WHERE id = $1", [cleanup.ownerId]);
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
       server.closeAllConnections();
@@ -54,7 +52,8 @@ test("Owner-only Manager invitations activate once and deactivation revokes ever
     email: ownerEmail,
     password: ownerPassword,
   });
-  ownerId = owner.id;
+  const ownerId = owner.id;
+  cleanup.ownerId = ownerId;
 
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -100,7 +99,8 @@ test("Owner-only Manager invitations activate once and deactivation revokes ever
   });
   assert.equal(accepted.status, 201);
   const acceptedPayload = await accepted.json() as { data: { manager: { id: string; role: string } } };
-  managerId = acceptedPayload.data.manager.id;
+  const managerId = acceptedPayload.data.manager.id;
+  cleanup.managerId = managerId;
   assert.equal(acceptedPayload.data.manager.role, "manager");
 
   const replay = await fetch(base + "/api/v1/admin/team/invitations/accept", {
@@ -145,7 +145,7 @@ test("Owner-only Manager invitations activate once and deactivation revokes ever
   });
   assert.equal(revokeInvitation.status, 201);
   const revokedPayload = await revokeInvitation.json() as { data: { invitation: { id: string }; invitationToken: string } };
-  revokedInvitationId = revokedPayload.data.invitation.id;
+  const revokedInvitationId = revokedPayload.data.invitation.id;
 
   const revoked = await fetch(base + "/api/v1/admin/team/invitations/" + revokedInvitationId, {
     method: "DELETE",
