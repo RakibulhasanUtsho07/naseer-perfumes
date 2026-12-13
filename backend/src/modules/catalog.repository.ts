@@ -56,7 +56,22 @@ function filterSql(query: CatalogQuery): { where: string; values: unknown[] } {
   if (query.q) {
     values.push(`%${query.q}%`);
     const parameter = `$${values.length}`;
-    clauses.push(`(p.name_en ILIKE ${parameter} OR p.name_bn ILIKE ${parameter} OR p.slug ILIKE ${parameter})`);
+    clauses.push(`(
+      p.name_en ILIKE ${parameter}
+      OR p.name_bn ILIKE ${parameter}
+      OR p.slug ILIKE ${parameter}
+      OR p.short_description_en ILIKE ${parameter}
+      OR COALESCE(p.fragrance_family, '') ILIKE ${parameter}
+      OR EXISTS (
+        SELECT 1
+        FROM product_notes pn
+        WHERE pn.product_id = p.id
+          AND (pn.name_en ILIKE ${parameter} OR pn.name_bn ILIKE ${parameter})
+      )
+      OR EXISTS (
+        SELECT 1 FROM UNNEST(p.tags) AS tag WHERE tag ILIKE ${parameter}
+      )
+    )`);
   }
 
   return { where: clauses.join(" AND "), values };
