@@ -103,7 +103,7 @@ export default function AdminProductDetailPage() {
     }
   }, [request, productId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(() => load()); }, [load]);
 
   function updateDraft<K extends keyof FormState>(key: K, value: FormState[K]) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -214,9 +214,13 @@ export default function AdminProductDetailPage() {
     setError("");
     setMessage("");
     try {
-      if (status === "archived") await request("/admin/catalog/products/" + productId, { method: "DELETE" });
-      else await request("/admin/catalog/products/" + productId, { method: "PATCH", body: { status } });
-      setMessage(status === "archived" ? "Product archived." : "Product status changed to " + status + ".");
+      if (status === "archived") {
+        await request("/admin/catalog/products/" + productId, { method: "DELETE" });
+        router.push("/admin/products");
+        return;
+      }
+      await request("/admin/catalog/products/" + productId, { method: "PATCH", body: { status } });
+      setMessage("Product status changed to " + status + ".");
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Product status could not be changed.");

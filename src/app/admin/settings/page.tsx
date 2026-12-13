@@ -80,7 +80,7 @@ export default function AdminSettingsPage() {
     }
   }, [request]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void Promise.resolve().then(() => load()); }, [load]);
 
   function updateProfile<K extends keyof StoreSettings>(key: K, value: StoreSettings[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
