@@ -3,14 +3,21 @@ import helmet from "helmet";
 import type { Pool } from "pg";
 
 import type { AppConfig } from "./config/env.js";
-import { createErrorHandler, createCorsMiddleware, createDatabaseRateLimiter, createRequestContext, notFoundHandler } from "./http/middleware.js";
+import {
+  createErrorHandler,
+  createCorsMiddleware,
+  createDatabaseRateLimiter,
+  createRequestContext,
+  notFoundHandler,
+} from "./http/middleware.js";
 import type { Logger } from "./observability/logger.js";
 import { createHealthRouter } from "./modules/health.routes.js";
 import { createCatalogRouter } from "./modules/catalog.routes.js";
+import { createCartRouter } from "./modules/cart/cart.routes.js";
 
 export function createApp(dependencies: {
   config: AppConfig;
-  database: Pick<Pool, "query">;
+  database: Pick<Pool, "query" | "connect">;
   logger: Logger;
 }): Express {
   const { config, database, logger } = dependencies;
@@ -38,11 +45,13 @@ export function createApp(dependencies: {
           readiness: "/health/ready",
           categories: "/api/v1/categories",
           products: "/api/v1/products",
+          cart: "/api/v1/cart",
         },
       },
     });
   });
 
+  app.use("/api/v1/cart", createCartRouter(database));
   app.use("/api/v1", createCatalogRouter(database));
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
