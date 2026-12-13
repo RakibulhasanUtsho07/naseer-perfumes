@@ -47,7 +47,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
     [categorySlug, "QA Fragrance Family"],
   );
   cleanup.categoryId = category.rows[0]?.id;
-  assert.ok(categoryId);
+  assert.ok(cleanup.categoryId);
 
   const product = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO products (
@@ -56,22 +56,22 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
     )
     VALUES ($1, $2, $3, $4, $5, $6, 'published', NOW())
     RETURNING id
-  `, [categoryId, productSlug, "QA Quality Test Eau de Parfum", "Integration test scent", "Test-only product record", "Woody"]);
+  `, [cleanup.categoryId, productSlug, "QA Quality Test Eau de Parfum", "Integration test scent", "Test-only product record", "Woody"]);
   cleanup.productId = product.rows[0]?.id;
-  assert.ok(productId);
+  assert.ok(cleanup.productId);
 
   const variant = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO product_variants (product_id, sku, size_ml, price_paisa, stock_on_hand, stock_reserved, is_default)
     VALUES ($1, $2, 50, 15900, 4, 1, TRUE)
     RETURNING id
-  `, [productId, `QA-${suffix}`]);
+  `, [cleanup.productId, `QA-${suffix}`]);
   const variantId = variant.rows[0]?.id;
   assert.ok(variantId);
 
   await database.query(`
     INSERT INTO product_media (product_id, asset_kind, url, alt_text_en, is_primary)
     VALUES ($1, 'image', $2, 'QA product bottle', TRUE)
-  `, [productId, "https://assets.example.test/qa-fragrance.webp"]);
+  `, [cleanup.productId, "https://assets.example.test/qa-fragrance.webp"]);
   await database.query(`
     INSERT INTO product_notes (product_id, stage, name_en)
     VALUES ($1, 'top', 'Bergamot')
