@@ -50,7 +50,8 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
     if (cleanup.productId) await database.query("DELETE FROM products WHERE id = $1", [cleanup.productId]);
     if (cleanup.categoryId) await database.query("DELETE FROM categories WHERE id = $1", [cleanup.categoryId]);
 
-    if (hadSetting && originalSetting) {
+    if (cleanup.hadSetting && cleanup.originalSetting) {
+      const savedSetting = cleanup.originalSetting;
       await database.query(
         "INSERT INTO site_settings (key, value, is_public) VALUES ('checkout_config', $1::JSONB, $2) " +
         "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, is_public = EXCLUDED.is_public, updated_at = NOW()",
@@ -83,23 +84,23 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
     [categorySlug, "QA Checkout Category"],
   );
   cleanup.categoryId = category.rows[0]?.id;
-  assert.ok(categoryId);
+  assert.ok(cleanup.categoryId);
 
   const product = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO products (
       category_id, slug, name_en, status, published_at
     ) VALUES ($1, $2, 'QA Checkout Fragrance', 'published', NOW())
     RETURNING id
-  `, [categoryId, productSlug]);
+  `, [cleanup.categoryId, productSlug]);
   cleanup.productId = product.rows[0]?.id;
-  assert.ok(productId);
+  assert.ok(cleanup.productId);
 
   const primaryVariant = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO product_variants (
       product_id, sku, size_ml, price_paisa, stock_on_hand, stock_reserved, is_default
     ) VALUES ($1, $2, 50, 10000, 2, 0, TRUE)
     RETURNING id
-  `, [productId, "QA-CHECKOUT-" + suffix]);
+  `, [cleanup.productId, "QA-CHECKOUT-" + suffix]);
   const primaryVariantId = primaryVariant.rows[0]?.id;
   assert.ok(primaryVariantId);
 
@@ -108,7 +109,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
       product_id, sku, size_ml, price_paisa, stock_on_hand, stock_reserved, is_default
     ) VALUES ($1, $2, 10, 5000, 1, 0, FALSE)
     RETURNING id
-  `, [productId, "QA-SCARCE-" + suffix]);
+  `, [cleanup.productId, "QA-SCARCE-" + suffix]);
   const scarceVariantId = scarceVariant.rows[0]?.id;
   assert.ok(scarceVariantId);
 
@@ -121,7 +122,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
     RETURNING id
   `, ["QA10-" + suffix]);
   cleanup.couponId = coupon.rows[0]?.id;
-  assert.ok(couponId);
+  assert.ok(cleanup.couponId);
 
   const addCart = async (variantId: string): Promise<CreatedCart> => {
     const createdResponse = await fetch(`${base}/api/v1/cart`, { method: "POST" });
