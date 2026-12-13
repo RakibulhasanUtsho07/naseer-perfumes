@@ -24,8 +24,8 @@
 | B-06 | Transactional checkout, guest/registered orders, immutable item/address/price snapshots, order idempotency, COD | COD-only transactional checkout implemented with server-derived prices, configurable shipping/tax, coupon validation, immutable snapshots, stock reservation, pending COD payment row, guest order token and same-key replay. PostgreSQL integration covers missing-settings rollback, coupon calculations, idempotency, and concurrent last-stock contention. Owner settings API and role-protected admin order dashboard are implemented. Order transitions are transactionally validated; cancellation releases reserved inventory, delivery consumes it, and COD collection is a separately audited action |
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
 | B-08 | Courier adapter, consignment creation, tracking callbacks, COD remittance and reverse shipment | Schema foundation only; courier agreement and API credentials required |
-| B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Verified-purchase reviews, Owner/Manager moderation and double-opt-in newsletter subscriber APIs implemented; actual email delivery adapter, campaign sending and content/settings APIs remain external/open |
-| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment, coupon, customer, review moderation and newsletter subscriber APIs implemented; content APIs, campaign delivery, analytics and export remain open |
+| B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Verified-purchase reviews, Owner/Manager moderation, double-opt-in newsletter and public content-page/banner APIs implemented; actual email delivery adapter, campaign sending and content policy approval remain open |
+| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment, coupon, customer, review moderation, newsletter, content, Owner-controlled store profile and read-only analytics APIs implemented; campaign delivery, CSV export and advanced reporting remain open |
 | B-11 | Security hardening, backup/restore drills, observability, load testing, OWASP testing and production deployment runbook | Not started |
 
 ## SRS traceability and current gaps
@@ -131,3 +131,18 @@ The current B-01/B-02/B-03/B-04/B-05/B-06 foundation still does not authorize pr
 - `POST /api/v1/newsletter/confirm` activates a pending address only with a valid, unexpired confirmation token. `POST /api/v1/newsletter/unsubscribe` consumes its unsubscribe token and revokes consent.
 - Owner/Manager can list/search/filter subscribers with bounded pagination at `GET /api/v1/admin/newsletter/subscribers`, and record an admin unsubscribe with `POST /api/v1/admin/newsletter/subscribers/:subscriberId/unsubscribe`.
 - No email provider or campaign sender is claimed. The API requires an injected `NewsletterDelivery` adapter and fails closed with 503 when one is not configured; campaign authoring/sending remains open.
+
+
+## Content pages and homepage banners
+
+- Owner/Manager can create, search, list and update content pages under `/api/v1/admin/content/pages`. Pages are bilingual and store an allow-listed JSON content-block model (heading, paragraph, HTTPS image, HTTPS link); arbitrary HTML is not accepted.
+- Draft pages are private to authorized admins. Public `GET /api/v1/content/pages/:slug` returns published pages only. Publishing requires non-empty content blocks and bilingual titles.
+- Owner/Manager can create, list, update, schedule and deactivate homepage banners under `/api/v1/admin/content/banners`. Public `GET /api/v1/content/banners` returns only active banners inside their configured start/end window.
+- Migration 008 creates `content_pages` and `homepage_banners` with constrained slugs, JSON arrays, publication timestamps and schedule checks. Existing site settings are reused; no values are invented for the store.
+
+## Store profile and admin analytics
+
+- Owner-only `GET/PUT /api/v1/admin/settings/store` manages the bilingual store profile and support/social/logo fields. Updates are transactional and audited; the public `GET /api/v1/store/settings` reads only the explicitly public `store_profile` key. Checkout settings remain private and separately Owner-controlled.
+- Owner/Manager read-only `GET /api/v1/admin/analytics/overview?from=YYYY-MM-DD&to=YYYY-MM-DD` returns bounded (maximum 366 days) order, delivered/cancelled/open counts, newly registered customers, order value, paid/collected payment totals, daily orders and collected payments, and top products by delivered units.
+- Collected revenue is sourced only from payment rows in `paid` state with a `paid_at` timestamp. Delivered COD orders are not treated as collected until the COD payment is marked paid. Returned/cancelled order values are excluded from the order-value metric.
+- CSV exports, campaign sends, payment-provider reconciliation, and financial accounting reports remain separate work; this endpoint is an operational dashboard summary, not a statutory ledger.
