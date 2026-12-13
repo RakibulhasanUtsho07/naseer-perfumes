@@ -44,7 +44,7 @@ test("rejects insecure database TLS in production", () => {
       DATABASE_SSL_MODE: "disable",
       CORS_ORIGINS: "https://store.example.com",
     }),
-    /verify-full/,
+    /verified database TLS/,
   );
 });
 
