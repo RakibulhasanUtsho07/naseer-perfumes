@@ -260,7 +260,7 @@ export default function AdminProductDetailPage() {
         {variants.map((variant) => {
           const value = variantDrafts[variant.id];
           return <div key={variant.id} className="admin-form-panel" style={{ marginBottom: 12 }}>
-            <div className="admin-panel-heading"><div><strong>{variant.sku}</strong><p>{variant.size_ml ? variant.size_ml + " ml" : "Size not specified"} · On hand {variant.stock_on_hand} · Reserved {variant.stock_reserved}</p></div><AdminStatus value={variant.isActive ? "active" : "blocked"} /></div>
+            <div className="admin-panel-heading"><div><strong>{variant.sku}</strong><p>{variant.size_ml ? variant.size_ml + " ml" : "Size not specified"} · On hand {variant.stock_on_hand} · Reserved {variant.stock_reserved}</p></div><AdminStatus value={variant.is_active ? "active" : "blocked"} /></div>
             {value && <div className="admin-data-form">
               <label className="admin-field-label">Selling price (BDT)<input type="number" min="0.01" step="0.01" value={value.price} onChange={(e) => updateVariant(variant.id, "price", e.target.value)} /></label>
               <label className="admin-field-label">Compare-at price (BDT)<input type="number" min="0.01" step="0.01" value={value.compareAtPrice} onChange={(e) => updateVariant(variant.id, "compareAtPrice", e.target.value)} /></label>
