@@ -57,6 +57,9 @@ jobs:
       - name: Run responsive browser and asset QA
         run: node scripts/visual-qa.mjs
 
+      - name: Run authenticated Owner and Manager admin E2E
+        run: node scripts/admin-auth-qa.mjs
+
       - name: Upload viewport screenshots and QA report
         if: always()
         uses: actions/upload-artifact@v7
