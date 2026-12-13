@@ -1,242 +1,91 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-
+import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
-  Boxes,
-  ClipboardList,
-  LayoutDashboard,
-  Menu,
-  Package,
-  ShoppingBag,
-  Users,
-  Warehouse,
-  X,
+  ArrowUpRight, BarChart3, Boxes, ClipboardList, FileText, LayoutDashboard,
+  LogOut, Menu, Package, Percent, ShieldCheck, ShoppingBag, Star, Users,
+  Warehouse, X,
 } from "lucide-react";
+import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
 
 const navigation = [
-  {
-    label: "Dashboard",
-    href: "/admin",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Products",
-    href: "/admin/products",
-    icon: Package,
-  },
-  {
-    label: "Orders",
-    href: "/admin/orders",
-    icon: ClipboardList,
-  },
-  {
-    label: "Inventory",
-    href: "/admin/inventory",
-    icon: Warehouse,
-  },
-  {
-    label: "Customers",
-    href: "/admin/customers",
-    icon: Users,
-  },
+  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Products", href: "/admin/products", icon: Package },
+  { label: "Orders", href: "/admin/orders", icon: ClipboardList },
+  { label: "Inventory", href: "/admin/inventory", icon: Warehouse },
+  { label: "Customers", href: "/admin/customers", icon: Users },
+  { label: "Coupons", href: "/admin/coupons", icon: Percent },
+  { label: "Reviews", href: "/admin/reviews", icon: Star },
+  { label: "Content", href: "/admin/content", icon: FileText },
+  { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
 ];
 
-const titles: Record<string, string> = {
-  "/admin": "Dashboard",
-  "/admin/products": "Products",
-  "/admin/products/new": "Add Product",
-  "/admin/orders": "Orders",
-  "/admin/inventory": "Inventory",
-  "/admin/customers": "Customers",
-};
+const titles: Record<string, string> = Object.fromEntries(navigation.map((item) => [item.href, item.label]));
+titles["/admin/products/new"] = "Add Product";
+titles["/admin/login"] = "Admin Sign In";
 
-export default function AdminShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { admin, status, apiConfigured, signOut } = useAdminAuth();
+  const isLogin = pathname === "/admin/login";
+  const pageTitle = titles[pathname] ?? (pathname.startsWith("/admin/products/") ? "Product Details" : "Admin Workspace");
 
-  const pageTitle =
-    titles[pathname] ??
-    (pathname.startsWith("/admin/products/")
-      ? "Product Details"
-      : "Admin Workspace");
+  useEffect(() => {
+    if (!isLogin && status === "unauthenticated") router.replace("/admin/login");
+    if (isLogin && status === "authenticated") router.replace("/admin");
+  }, [isLogin, status, router]);
 
-  function closeMenu() {
-    setMenuOpen(false);
+  async function logout() {
+    await signOut();
+    router.replace("/admin/login");
   }
 
-  return (
-    <div className="admin-shell">
+  if (isLogin) return <>{children}</>;
+  if (status === "loading" || status === "unauthenticated") {
+    return <div className="admin-auth-loading"><span className="admin-spin" /><p>Verifying secure admin session…</p></div>;
+  }
 
-      {/* Mobile overlay */}
-      {menuOpen && (
-        <button
-          type="button"
-          className="admin-sidebar-overlay"
-          aria-label="Close admin navigation"
-          onClick={closeMenu}
-        />
-      )}
+  function closeMenu() { setMenuOpen(false); }
 
-      {/* Sidebar */}
-      <aside
-        className={`admin-sidebar ${
-          menuOpen ? "admin-sidebar--open" : ""
-        }`}
-      >
-        <div className="admin-brand">
-          <Link href="/admin" onClick={closeMenu}>
-            <span className="admin-brand-symbol">N.</span>
-
-            <span className="admin-brand-name">
-              NASEER
-              <small>PERFUMES ADMIN</small>
-            </span>
-          </Link>
-
-          <button
-            type="button"
-            className="admin-mobile-close"
-            onClick={closeMenu}
-            aria-label="Close sidebar"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="admin-nav-label">
-          WORKSPACE
-        </div>
-
-        <nav className="admin-nav">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-
-            const active =
-              pathname === item.href ||
-              (item.href !== "/admin" &&
-                pathname.startsWith(`${item.href}/`));
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={closeMenu}
-                className={`admin-nav-link ${
-                  active ? "admin-nav-link--active" : ""
-                }`}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon size={18} />
-
-                <span>{item.label}</span>
-
-                {active && (
-                  <span className="admin-nav-indicator" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="admin-sidebar-bottom">
-
-          <div className="admin-sidebar-label">
-            STORE
-          </div>
-
-          <Link
-            href="/"
-            className="admin-store-link"
-            onClick={closeMenu}
-          >
-            <ShoppingBag size={17} />
-            <span>View Storefront</span>
-            <ArrowUpRight size={14} />
-          </Link>
-
-          <div className="admin-profile">
-            <div className="admin-profile-avatar">
-              NP
-            </div>
-
-            <div>
-              <strong>Admin Preview</strong>
-              <small>Setup workspace</small>
-            </div>
-
-            <Boxes size={16} />
-          </div>
-
-        </div>
-      </aside>
-
-      {/* Main Workspace */}
-      <div className="admin-main">
-
-        <header className="admin-topbar">
-
-          <div className="admin-topbar-left">
-
-            <button
-              type="button"
-              className="admin-mobile-toggle"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open admin navigation"
-            >
-              <Menu size={22} />
-            </button>
-
-            <div>
-              <div className="admin-breadcrumb">
-                NASEER PERFUMES / ADMIN
-              </div>
-
-              <h1>{pageTitle}</h1>
-            </div>
-
-          </div>
-
-          <div className="admin-topbar-actions">
-            <span className="admin-preview-badge">
-              PREVIEW MODE
-            </span>
-
-            <Link
-              href="/"
-              className="admin-view-store"
-            >
-              View Store
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-
-        </header>
-
-        <main className="admin-content">
-          {children}
-        </main>
-
-        <footer className="admin-footer">
-          <span>
-            © 2026 NASEER PERFUMES
-          </span>
-
-          <span>
-            ADMIN WORKSPACE · FRONTEND PREVIEW
-          </span>
-        </footer>
-
+  return <div className="admin-shell">
+    {menuOpen && <button type="button" className="admin-sidebar-overlay" aria-label="Close admin navigation" onClick={closeMenu} />}
+    <aside className={"admin-sidebar " + (menuOpen ? "admin-sidebar--open" : "")}>
+      <div className="admin-brand">
+        <Link href="/admin" onClick={closeMenu}><span className="admin-brand-symbol">N.</span><span className="admin-brand-name">NASEER<small>PERFUMES ADMIN</small></span></Link>
+        <button type="button" className="admin-mobile-close" onClick={closeMenu} aria-label="Close sidebar"><X size={20} /></button>
       </div>
+      <div className="admin-nav-label">WORKSPACE</div>
+      <nav className="admin-nav">{navigation.map((item) => {
+        const Icon = item.icon;
+        const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+        return <Link key={item.href} href={item.href} onClick={closeMenu} className={"admin-nav-link " + (active ? "admin-nav-link--active" : "")} aria-current={active ? "page" : undefined}>
+          <Icon size={18} /><span>{item.label}</span>{active && <span className="admin-nav-indicator" />}
+        </Link>;
+      })}</nav>
+      <div className="admin-sidebar-bottom">
+        <div className="admin-sidebar-label">STORE</div>
+        <Link href="/" className="admin-store-link" onClick={closeMenu}><ShoppingBag size={17} /><span>View Storefront</span><ArrowUpRight size={14} /></Link>
+        <div className="admin-profile"><div className="admin-profile-avatar">{admin?.role === "owner" ? "OW" : "MG"}</div><div><strong>{admin?.username ?? "Admin"}</strong><small>{admin?.role ?? "staff"}</small></div><ShieldCheck size={16} /></div>
+      </div>
+    </aside>
+    <div className="admin-main">
+      <header className="admin-topbar">
+        <div className="admin-topbar-left">
+          <button type="button" className="admin-mobile-toggle" onClick={() => setMenuOpen(true)} aria-label="Open admin navigation"><Menu size={22} /></button>
+          <div><div className="admin-breadcrumb">NASEER PERFUMES / ADMIN</div><h1>{pageTitle}</h1></div>
+        </div>
+        <div className="admin-topbar-actions">
+          <span className="admin-preview-badge admin-live-badge"><span />{apiConfigured ? "LIVE API" : "API NOT SET"}</span>
+          <button type="button" className="admin-logout-button" onClick={logout}><LogOut size={15} /> Sign out</button>
+          <Link href="/" className="admin-view-store">View Store <ArrowUpRight size={15} /></Link>
+        </div>
+      </header>
+      <main className="admin-content">{children}</main>
+      <footer className="admin-footer"><span>© 2026 NASEER PERFUMES</span><span>SECURE ADMIN WORKSPACE · {admin?.role?.toUpperCase()}</span></footer>
     </div>
-  );
+  </div>;
 }
