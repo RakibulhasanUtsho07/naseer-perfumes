@@ -1,7 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useState,type FormEvent} from "react";
-import {Plus,RefreshCw,FileText,ImagePlus,Globe} from "lucide-react";
+import {Plus,RefreshCw,FileText,ImagePlus} from "lucide-react";
 import {useAdminAuth} from "@/components/admin/AdminAuthProvider";
 import {AdminNotice,AdminLoading,AdminPagination,AdminPageIntro,AdminStatus,AdminTableEmpty,formatDate} from "@/components/admin/AdminDataUI";
 
@@ -17,7 +17,7 @@ export default function AdminContentPage(){
   if(tab==="pages"){const q=new URLSearchParams({page:String(page),limit:"20"});if(filter)q.set("status",filter);const d=await request<PageList>("/admin/content/pages?"+q.toString());setPages(d.pages);setTotal(d.pagination.total);}
   else{const q=new URLSearchParams({page:String(page),limit:"20"});if(filter)q.set("isActive",filter);const d=await request<BannerList>("/admin/content/banners?"+q.toString());setBanners(d.banners);setTotal(d.pagination.total);}
  }catch(e){setError(e instanceof Error?e.message:"Content records could not be loaded.");}finally{setBusy(false);}},[request,tab,page,filter]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  function titleChange(v:string){setTitleEn(v);setSlug(v.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""));}
  async function createPage(e:FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setError("");setMessage("");try{await request("/admin/content/pages",{method:"POST",body:{slug,titleEn,titleBn,contentBlocks:[{type:"heading",level:2,text:titleEn},{type:"paragraph",text:paragraph}],status:publish?"published":"draft"}});setMessage("Content page created.");setShowForm(false);setTitleEn("");setTitleBn("");setParagraph("");await load();}catch(e){setError(e instanceof Error?e.message:"Content page creation failed.");}finally{setSaving(false);}}
  async function createBanner(e:FormEvent<HTMLFormElement>){e.preventDefault();setSaving(true);setError("");setMessage("");try{await request("/admin/content/banners",{method:"POST",body:{titleEn:bannerEn,titleBn:bannerBn,imageUrl,imageAltEn:imageAlt,targetUrl:targetUrl||null,position:Number(position),isActive:false}});setMessage("Banner created as inactive. Activate it after review.");setShowForm(false);setBannerEn("");setBannerBn("");setImageUrl("");setImageAlt("");setTargetUrl("");await load();}catch(e){setError(e instanceof Error?e.message:"Banner creation failed.");}finally{setSaving(false);}}

@@ -21,7 +21,7 @@ export default function AdminDashboard(){
    request<CountList>("/admin/customers?page=1&limit=1"),
   ]);setOverview(a);setOrders(o.orders);setProducts(p.pagination.total);setCustomers(c.pagination.total);
  }catch(e){setError(e instanceof Error?e.message:"Dashboard data could not be loaded.");}finally{setBusy(false);}},[request]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  const values={revenue:overview?formatMoney(overview.summary.collectedRevenuePaisa):"—",orders:overview?.summary.orderCount.toLocaleString()??"—",products:products.toLocaleString(),customers:customers.toLocaleString()};
  return <div className="admin-page"><AdminPageIntro eyebrow="STORE OVERVIEW" title="Welcome to your workspace." description="A live view of your Naseer Perfumes store operations." action={<button className="admin-action-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh data</button>}/>
  {error&&<AdminNotice tone="error">{error}</AdminNotice>}
