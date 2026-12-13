@@ -25,11 +25,13 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
   const cartIds: string[] = [];
   const orderIds: string[] = [];
   const idemKeys: string[] = [];
-  let categoryId: string | undefined;
-  let productId: string | undefined;
-  let couponId: string | undefined;
-  let originalSetting: { value: unknown; is_public: boolean } | undefined;
-  let hadSetting = false;
+  const cleanup = {
+    categoryId: undefined as string | undefined,
+    productId: undefined as string | undefined,
+    couponId: undefined as string | undefined,
+    originalSetting: undefined as { value: unknown; is_public: boolean } | undefined,
+    hadSetting: false,
+  };
 
   const server = createServer(createApp({ config, database, logger }));
 
@@ -43,16 +45,16 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
       await database.query("DELETE FROM inventory_movements WHERE reference_id = ANY($1::UUID[])", [orderIds]);
       await database.query("DELETE FROM orders WHERE id = ANY($1::UUID[])", [orderIds]);
     }
-    if (couponId) await database.query("DELETE FROM coupons WHERE id = $1", [couponId]);
+    if (cleanup.couponId) await database.query("DELETE FROM coupons WHERE id = $1", [cleanup.couponId]);
     for (const cartId of cartIds) await database.query("DELETE FROM carts WHERE id = $1", [cartId]);
-    if (productId) await database.query("DELETE FROM products WHERE id = $1", [productId]);
-    if (categoryId) await database.query("DELETE FROM categories WHERE id = $1", [categoryId]);
+    if (cleanup.productId) await database.query("DELETE FROM products WHERE id = $1", [cleanup.productId]);
+    if (cleanup.categoryId) await database.query("DELETE FROM categories WHERE id = $1", [cleanup.categoryId]);
 
     if (hadSetting && originalSetting) {
       await database.query(
         "INSERT INTO site_settings (key, value, is_public) VALUES ('checkout_config', $1::JSONB, $2) " +
         "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, is_public = EXCLUDED.is_public, updated_at = NOW()",
-        [JSON.stringify(originalSetting.value), originalSetting.is_public],
+        [JSON.stringify(savedSetting.value), savedSetting.is_public],
       );
     } else {
       await database.query("DELETE FROM site_settings WHERE key = 'checkout_config'");
@@ -71,8 +73,8 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
   const previous = await database.query<{ value: unknown; is_public: boolean } & QueryResultRow>(
     "SELECT value, is_public FROM site_settings WHERE key = 'checkout_config'",
   );
-  hadSetting = previous.rows.length > 0;
-  originalSetting = previous.rows[0];
+  cleanup.hadSetting = previous.rows.length > 0;
+  cleanup.originalSetting = previous.rows[0];
 
   await database.query("DELETE FROM site_settings WHERE key = 'checkout_config'");
 
@@ -80,7 +82,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
     "INSERT INTO categories (slug, name_en) VALUES ($1, $2) RETURNING id",
     [categorySlug, "QA Checkout Category"],
   );
-  categoryId = category.rows[0]?.id;
+  cleanup.categoryId = category.rows[0]?.id;
   assert.ok(categoryId);
 
   const product = await database.query<{ id: string } & QueryResultRow>(`
@@ -89,7 +91,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
     ) VALUES ($1, $2, 'QA Checkout Fragrance', 'published', NOW())
     RETURNING id
   `, [categoryId, productSlug]);
-  productId = product.rows[0]?.id;
+  cleanup.productId = product.rows[0]?.id;
   assert.ok(productId);
 
   const primaryVariant = await database.query<{ id: string } & QueryResultRow>(`
@@ -118,7 +120,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
       NOW() + INTERVAL '1 day', 5, 1)
     RETURNING id
   `, ["QA10-" + suffix]);
-  couponId = coupon.rows[0]?.id;
+  cleanup.couponId = coupon.rows[0]?.id;
   assert.ok(couponId);
 
   const addCart = async (variantId: string): Promise<CreatedCart> => {
@@ -298,7 +300,7 @@ test("checkout gates on settings, snapshots prices, reserves stock and is idempo
 
   const couponAfter = await database.query<{ total_uses: number } & QueryResultRow>(
     "SELECT total_uses FROM coupons WHERE id = $1",
-    [couponId],
+    [cleanup.couponId],
   );
   assert.equal(couponAfter.rows[0]?.total_uses, 1);
 
