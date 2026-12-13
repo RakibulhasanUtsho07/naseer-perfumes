@@ -25,11 +25,11 @@ test("customer verification, session rotation, logout and password reset persist
     send: async (message) => { delivered.push(message); },
   };
 
-  let customerId: string | undefined;
+  const cleanup = { customerId: undefined as string | undefined };
   const server = createServer(createApp({ config, database, logger, otpDelivery }));
 
   context.after(async () => {
-    if (customerId) await database.query("DELETE FROM customers WHERE id = $1", [customerId]);
+    if (cleanup.customerId) await database.query("DELETE FROM customers WHERE id = $1", [cleanup.customerId]);
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
       server.closeAllConnections();
@@ -57,7 +57,7 @@ test("customer verification, session rotation, logout and password reset persist
   });
   assert.equal(registration.status, 201);
   const registrationPayload = await registration.json() as { data: { customer: { id: string; status: string } } };
-  customerId = registrationPayload.data.customer.id;
+  cleanup.customerId = registrationPayload.data.customer.id;
   assert.equal(registrationPayload.data.customer.status, "pending_verification");
 
   const preVerificationLogin = await fetch(`${base}/api/v1/auth/login`, {
