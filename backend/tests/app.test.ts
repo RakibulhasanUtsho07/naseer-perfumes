@@ -73,7 +73,7 @@ async function withServer(
   const database = new FakeDatabase();
   const app = createApp({
     config: testConfig(rateLimitMax),
-    database: database as unknown as Pick<Pool, "query">,
+    database: database as unknown as Pick<Pool, "query" | "connect">,
     logger: createLogger("silent"),
   });
   const { server, baseUrl } = await startTestServer(app);
