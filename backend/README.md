@@ -62,6 +62,8 @@ Immediately after the command succeeds, remove the bootstrap username/email/pass
 - `PATCH /api/v1/cart/items/:itemId` — update quantity after stock validation.
 - `DELETE /api/v1/cart/items/:itemId` — remove one cart item.
 - `DELETE /api/v1/cart` — clear the guest cart.
+- `POST /api/v1/orders/checkout` — validate and submit checkout with a required `Idempotency-Key`, guest cart token, current DB prices, settings and inventory locks.
+- `GET /api/v1/orders/:orderNumber` — read the immutable order summary using `X-Order-Token`.
 - `POST /api/v1/auth/register` — create an unverified customer account.
 - `POST /api/v1/auth/otp/request` — request email/phone verification or password-reset code.
 - `POST /api/v1/auth/otp/verify` — verify a six-digit code; password reset also accepts `newPassword`.
@@ -92,7 +94,7 @@ The app currently has an injectable OTP delivery port but no configured email or
 
 ## Guest cart guarantees
 
-Cart tokens are returned only once at creation and stored as hashes. Cart operations lock the cart row and variant row in PostgreSQL transactions, ignore client-supplied price, calculate totals from database price and reject quantities above the current available stock. Cart quantity is not a stock reservation; checkout must revalidate price and reserve inventory atomically.
+Cart tokens are returned only once at creation and stored as hashes. Cart operations lock the cart row and variant row in PostgreSQL transactions, ignore client-supplied price, calculate totals from database price and reject quantities above the current available stock. Cart quantity is not a stock reservation. Checkout revalidates price/availability in PostgreSQL, creates immutable order-item and address snapshots, reserves stock, records a pending COD payment and consumes the cart in one transaction. Checkout is deliberately disabled until an Owner-controlled `checkout_config` setting exists with `shippingFeePaisa`, `taxRateBps` and `codEnabled`. Unsupported gateway methods return `503 PAYMENT_PROVIDER_NOT_CONFIGURED`.
 
 ## Database migrations
 
@@ -114,4 +116,4 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 
 ## Not production-ready yet
 
-The backend has the API, product catalogue read, guest cart, customer auth and initial admin auth/Owner bootstrap foundations. Admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, customer address APIs, inventory reservation/release, coupons, transactional checkout/order lifecycle, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
+The backend has the API, catalogue read, guest cart, customer auth, initial admin auth/Owner bootstrap and a COD-only checkout/order foundation. Owner-controlled checkout settings management, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, customer address APIs, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.

@@ -17,6 +17,7 @@ import { createCartRouter } from "./modules/cart/cart.routes.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import type { OtpDelivery } from "./modules/auth/auth.service.js";
 import { createAdminAuthRouter } from "./modules/admin/admin.routes.js";
+import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
 
 export function createApp(dependencies: {
   config: AppConfig;
@@ -52,6 +53,7 @@ export function createApp(dependencies: {
           cart: "/api/v1/cart",
           auth: "/api/v1/auth",
           adminAuth: "/api/v1/admin/auth",
+          orders: "/api/v1/orders",
         },
       },
     });
@@ -60,6 +62,7 @@ export function createApp(dependencies: {
   app.use("/api/v1/auth", createAuthRouter(database, config, otpDelivery));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
   app.use("/api/v1/cart", createCartRouter(database));
+  app.use("/api/v1/orders", createCheckoutRouter(database, config));
   app.use("/api/v1", createCatalogRouter(database));
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
