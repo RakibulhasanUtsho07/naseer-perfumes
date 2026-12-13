@@ -132,7 +132,7 @@ function metadataHash(secret: string, value: string | undefined, purpose: string
 
 export async function registerCustomer(
   database: Database,
-  input: { fullName: string; email?: string; phone?: string; password: string },
+  input: { fullName: string; email?: string | undefined; phone?: string | undefined; password: string },
 ) {
   const fullName = input.fullName.trim();
   if (fullName.length < 2 || fullName.length > 120) {
@@ -275,7 +275,7 @@ export async function requestOtp(
 export async function verifyOtp(
   database: Database,
   config: AppConfig,
-  input: { destination: string; purpose: OtpPurpose; code: string; newPassword?: string },
+  input: { destination: string; purpose: OtpPurpose; code: string; newPassword?: string | undefined },
 ): Promise<{ verified: true; customerId: string }> {
   const contact = normalizeContact(input.destination);
   if (input.purpose === "verify_email" && contact.channel !== "email") {
@@ -406,7 +406,7 @@ export async function loginCustomer(
   database: Database,
   config: AppConfig,
   input: { identifier: string; password: string },
-  metadata: { ipAddress?: string; userAgent?: string },
+  metadata: { ipAddress?: string | undefined; userAgent?: string | undefined },
 ) {
   const contact = normalizeContact(input.identifier);
   const selector = contactSelector(contact);
@@ -464,7 +464,7 @@ export async function refreshCustomerSession(
   database: Database,
   config: AppConfig,
   refreshToken: string | undefined,
-  metadata: { ipAddress?: string; userAgent?: string },
+  metadata: { ipAddress?: string | undefined; userAgent?: string | undefined },
 ) {
   if (!refreshToken || !/^[A-Za-z0-9_-]{64}$/.test(refreshToken)) {
     throw new ApiError(401, "INVALID_REFRESH_TOKEN", "Please sign in again.");
