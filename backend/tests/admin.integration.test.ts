@@ -9,6 +9,7 @@ import { loadConfig } from "../src/config/env.js";
 import { createDatabasePool } from "../src/db/pool.js";
 import { runMigrations } from "../src/db/migrate.js";
 import { createLogger } from "../src/observability/logger.js";
+import { hashPassword } from "../src/modules/auth/auth.security.js";
 import { bootstrapInitialOwner } from "../src/modules/admin/bootstrap.js";
 import { requireAdminRole } from "../src/modules/admin/admin.service.js";
 
@@ -20,13 +21,41 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
   const username = "qa-owner-" + suffix;
   const email = "qa-owner-" + suffix + "@example.test";
   const password = ["QA", "owner", "test", suffix, "2026"].join("-");
-  const cleanup = { adminId: undefined as string | undefined };
+  const cleanup = {
+    adminId: undefined as string | undefined,
+    managerId: undefined as string | undefined,
+    checkoutSetting: undefined as { value: unknown; is_public: boolean } | undefined,
+    hadCheckoutSetting: false,
+  };
   const server = createServer(createApp({ config, database, logger }));
 
+  const previousCheckoutSetting = await database.query<{
+    value: unknown;
+    is_public: boolean;
+  } & QueryResultRow>(
+    "SELECT value, is_public FROM site_settings WHERE key = 'checkout_config'",
+  );
+  cleanup.hadCheckoutSetting = previousCheckoutSetting.rows.length > 0;
+  cleanup.checkoutSetting = previousCheckoutSetting.rows[0];
+
   context.after(async () => {
+    if (cleanup.managerId) {
+      await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [cleanup.managerId]);
+      await database.query("DELETE FROM admin_users WHERE id = $1", [cleanup.managerId]);
+    }
     if (cleanup.adminId) {
       await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [cleanup.adminId]);
       await database.query("DELETE FROM admin_users WHERE id = $1", [cleanup.adminId]);
+    }
+    if (cleanup.hadCheckoutSetting && cleanup.checkoutSetting) {
+      await database.query(
+        "INSERT INTO site_settings (key, value, is_public) VALUES ('checkout_config', $1::JSONB, $2) " +
+        "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, is_public = EXCLUDED.is_public, " +
+        "updated_by_admin_id = NULL, updated_at = NOW()",
+        [JSON.stringify(cleanup.checkoutSetting.value), cleanup.checkoutSetting.is_public],
+      );
+    } else {
+      await database.query("DELETE FROM site_settings WHERE key = 'checkout_config'");
     }
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
@@ -71,6 +100,71 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
   assert.equal(login.status, 200);
   const loginPayload = await login.json() as { data: { accessToken: string; admin: { role: string } } };
   assert.equal(loginPayload.data.admin.role, "owner");
+
+  const settingsBody = {
+    shippingFeePaisa: 1200,
+    taxRateBps: 500,
+    codEnabled: true,
+  };
+  const settingsUpdate = await fetch(base + "/api/v1/admin/settings/checkout", {
+    method: "PUT",
+    headers: {
+      ...jsonHeaders,
+      Authorization: "Bearer " + loginPayload.data.accessToken,
+    },
+    body: JSON.stringify(settingsBody),
+  });
+  assert.equal(settingsUpdate.status, 200);
+  const settingsUpdated = await settingsUpdate.json() as {
+    data: { configured: boolean; settings: typeof settingsBody };
+  };
+  assert.equal(settingsUpdated.data.configured, true);
+  assert.deepEqual(settingsUpdated.data.settings, settingsBody);
+
+  const settingsRead = await fetch(base + "/api/v1/admin/settings/checkout", {
+    headers: { Authorization: "Bearer " + loginPayload.data.accessToken },
+  });
+  assert.equal(settingsRead.status, 200);
+  const settingsReadPayload = await settingsRead.json() as {
+    data: { settings: typeof settingsBody };
+  };
+  assert.deepEqual(settingsReadPayload.data.settings, settingsBody);
+
+  const managerPassword = ["QA", "manager", "temporary", suffix, "2026"].join("-");
+  const managerHash = await hashPassword(managerPassword);
+  const manager = await database.query<{ id: string } & QueryResultRow>(
+    "INSERT INTO admin_users (username, email, password_hash, role) " +
+    "VALUES ($1, $2, $3, 'manager') RETURNING id",
+    ["qa-manager-" + suffix, "qa-manager-" + suffix + "@example.test", managerHash],
+  );
+  cleanup.managerId = manager.rows[0]?.id;
+  assert.ok(cleanup.managerId);
+
+  const managerLogin = await fetch(base + "/api/v1/admin/auth/login", {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({
+      identifier: "qa-manager-" + suffix,
+      password: managerPassword,
+    }),
+  });
+  assert.equal(managerLogin.status, 200);
+  const managerPayload = await managerLogin.json() as { data: { accessToken: string } };
+
+  const managerSettingsRead = await fetch(base + "/api/v1/admin/settings/checkout", {
+    headers: { Authorization: "Bearer " + managerPayload.data.accessToken },
+  });
+  assert.equal(managerSettingsRead.status, 403);
+
+  const managerSettingsWrite = await fetch(base + "/api/v1/admin/settings/checkout", {
+    method: "PUT",
+    headers: {
+      ...jsonHeaders,
+      Authorization: "Bearer " + managerPayload.data.accessToken,
+    },
+    body: JSON.stringify({ shippingFeePaisa: 0, taxRateBps: 0, codEnabled: false }),
+  });
+  assert.equal(managerSettingsWrite.status, 403);
 
   const cookie = login.headers.get("set-cookie");
   assert.ok(cookie);
