@@ -20,9 +20,11 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   const productSlug = `qa-fragrance-${suffix}`;
   let categoryId: string | undefined;
   let productId: string | undefined;
+  let cartId: string | undefined;
   const server = createServer(createApp({ config, database, logger }));
 
   context.after(async () => {
+    if (cartId) await database.query("DELETE FROM carts WHERE id = $1", [cartId]);
     if (productId) await database.query("DELETE FROM products WHERE id = $1", [productId]);
     if (categoryId) await database.query("DELETE FROM categories WHERE id = $1", [categoryId]);
     await new Promise<void>((resolve, reject) => {
@@ -111,6 +113,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   const createdResponse = await fetch(`${baseUrl}/api/v1/cart`, { method: "POST" });
   assert.equal(createdResponse.status, 201);
   const created = await createdResponse.json() as { data: { cartId: string; cartToken: string; expiresInDays: number } };
+  cartId = created.data.cartId;
   const cartToken = created.data.cartToken;
   assert.equal(created.data.expiresInDays, 30);
   assert.match(cartToken, /^[A-Za-z0-9_-]{43}$/);

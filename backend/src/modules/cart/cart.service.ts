@@ -18,6 +18,7 @@ type CartItemRow = QueryResultRow & {
   price_paisa: string;
   quantity: number;
   stock_available: number;
+  product_available: boolean;
   image_url: string | null;
   image_alt_en: string | null;
 };
@@ -86,6 +87,7 @@ async function readCart(database: Pick<Pool, "query">, cartId: string) {
       pv.price_paisa::TEXT AS price_paisa,
       ci.quantity,
       (pv.stock_on_hand - pv.stock_reserved)::INT AS stock_available,
+      (pv.is_active AND p.status = 'published' AND p.deleted_at IS NULL) AS product_available,
       m.url AS image_url,
       m.alt_text_en AS image_alt_en
     FROM cart_items ci
@@ -117,7 +119,7 @@ async function readCart(database: Pick<Pool, "query">, cartId: string) {
       quantity: row.quantity,
       lineTotalPaisa: money(line),
       stockAvailable: row.stock_available,
-      isAvailable: row.stock_available >= row.quantity,
+      isAvailable: row.product_available && row.stock_available >= row.quantity,
       image: row.image_url ? { url: row.image_url, altEn: row.image_alt_en } : null,
     };
   });
