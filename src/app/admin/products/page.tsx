@@ -28,7 +28,7 @@ export default function AdminProductsPage() {
   }catch(e){setError(e instanceof Error?e.message:"Could not load products.");}
   finally{setBusy(false);}
  },[request,page,search,status]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  async function createCategory(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setMessage("");setError("");
   try{

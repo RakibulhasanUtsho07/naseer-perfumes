@@ -20,7 +20,7 @@ export default function AdminOrdersPage(){
    const data=await request<OrderList>("/admin/orders?"+p.toString());setOrders(data.orders);setPages(data.pagination.pages||1);setTotal(data.pagination.total);
   }catch(e){setError(e instanceof Error?e.message:"Unable to load orders.");}finally{setBusy(false);}
  },[request,page,filter,search]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  function openAction(order:Order){setActive(order);setNextStatus(transitions[order.status]?.[0]??"");setNote("");setCourier("");setConsignment("");setTracking("");}
  async function updateStatus(){
   if(!active||!nextStatus)return;setSaving(true);setError("");setMessage("");

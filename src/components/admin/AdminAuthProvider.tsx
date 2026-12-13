@@ -78,7 +78,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     finally { refreshInFlight.current = null; }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void Promise.resolve().then(() => refresh()); }, [refresh]);
 
   const signIn = useCallback(async (identifier: string, password: string) => {
     if (!API_BASE) throw new Error("Admin API URL is not configured. Set NEXT_PUBLIC_API_BASE_URL first.");
