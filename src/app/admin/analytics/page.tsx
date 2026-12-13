@@ -8,10 +8,11 @@ import {AdminNotice,AdminLoading,AdminPageIntro,formatMoney} from "@/components/
 type Analytics={range:{from:string;to:string;days:number};summary:{orderCount:number;deliveredOrders:number;cancelledOrders:number;openOrders:number;newCustomers:number;orderValuePaisa:number;collectedRevenuePaisa:number;paidPaymentCount:number;averageOrderValuePaisa:number};ordersByDay:Array<{date:string;orders:number;collectedRevenuePaisa:number}>;topProducts:Array<{productId:string|null;productNameEn:string;unitsDelivered:number;deliveredOrders:number}>};
 const day=(d:Date)=>d.toISOString().slice(0,10);
 export default function AdminAnalyticsPage(){
- const {request}=useAdminAuth();const end=day(new Date()),start=day(new Date(Date.now()-29*86400000));
- const [from,setFrom]=useState(start),[to,setTo]=useState(end),[data,setData]=useState<Analytics|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState("");
- const load=useCallback(async()=>{setBusy(true);setError("");try{const q=new URLSearchParams({from,to});setData(await request<Analytics>("/admin/analytics/overview?"+q.toString()));}catch(e){setError(e instanceof Error?e.message:"Analytics could not be loaded.");}finally{setBusy(false);}},[request,from,to]);
- useEffect(()=>{void load();},[load]);
+ const {request}=useAdminAuth();
+ const [from,setFrom]=useState(""),[to,setTo]=useState(""),[data,setData]=useState<Analytics|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState("");
+ useEffect(()=>{void Promise.resolve().then(()=>{const now=Date.now();setTo(day(new Date(now)));setFrom(day(new Date(now-29*86400000)));});},[]);
+ const load=useCallback(async()=>{if(!from||!to)return;setBusy(true);setError("");try{const q=new URLSearchParams({from,to});setData(await request<Analytics>("/admin/analytics/overview?"+q.toString()));}catch(e){setError(e instanceof Error?e.message:"Analytics could not be loaded.");}finally{setBusy(false);}},[request,from,to]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  const maxOrders=useMemo(()=>Math.max(1,...(data?.ordersByDay.map(v=>v.orders)??[])),[data]);
  return <div className="admin-page"><AdminPageIntro eyebrow="BUSINESS INTELLIGENCE" title="Analytics" description="Operational dashboard derived from order, customer, delivery and paid-payment records."/>
  {error&&<AdminNotice tone="error">{error}</AdminNotice>}
