@@ -17,6 +17,7 @@ test("customer verification, session rotation, logout and password reset persist
   const database = createDatabasePool(config, logger);
   const suffix = randomUUID().slice(0, 8);
   const email = `qa+${suffix}@example.test`;
+  const phone = "+8801712345678";
   const testPassphrase = ["QA", "customer", "test", suffix, "2026"].join("-");
   const replacementPassphrase = ["QA", "replacement", "test", suffix, "2026"].join("-");
   const delivered: OtpDeliveryMessage[] = [];
@@ -50,6 +51,7 @@ test("customer verification, session rotation, logout and password reset persist
     body: JSON.stringify({
       fullName: "QA Auth Customer",
       email,
+      phone,
       password: testPassphrase,
     }),
   });
@@ -88,6 +90,29 @@ test("customer verification, session rotation, logout and password reset persist
     body: JSON.stringify({ destination: email, purpose: "verify_email", code: verificationCode }),
   });
   assert.equal(verified.status, 200);
+
+  // Verifying email must not implicitly verify the second, separate phone identifier.
+  const unverifiedPhoneLogin = await fetch(`${base}/api/v1/auth/login`, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ identifier: phone, password: testPassphrase }),
+  });
+  assert.equal(unverifiedPhoneLogin.status, 401);
+
+  const requestPhoneOtp = await fetch(`${base}/api/v1/auth/otp/request`, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ destination: phone, purpose: "verify_phone" }),
+  });
+  assert.equal(requestPhoneOtp.status, 202);
+  const phoneCode = delivered.at(-1)?.code;
+  assert.ok(phoneCode);
+  const verifyPhone = await fetch(`${base}/api/v1/auth/otp/verify`, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ destination: phone, purpose: "verify_phone", code: phoneCode }),
+  });
+  assert.equal(verifyPhone.status, 200);
 
   const login = await fetch(`${base}/api/v1/auth/login`, {
     method: "POST",
@@ -176,4 +201,11 @@ test("customer verification, session rotation, logout and password reset persist
     body: JSON.stringify({ identifier: email, password: replacementPassphrase }),
   });
   assert.equal(newPassphrase.status, 200);
+
+  const phoneLogin = await fetch(`${base}/api/v1/auth/login`, {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify({ identifier: phone, password: replacementPassphrase }),
+  });
+  assert.equal(phoneLogin.status, 200);
 });

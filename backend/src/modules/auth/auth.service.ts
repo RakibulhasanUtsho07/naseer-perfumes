@@ -427,8 +427,13 @@ export async function loginCustomer(
   `, [selector.value]);
   const customer = result.rows[0];
   const passwordMatches = await verifyPassword(input.password, customer?.password_hash ?? null);
+  const selectedContactVerified = Boolean(customer) && (
+    contact.channel === "email"
+      ? customer.email_verified_at !== null
+      : customer.phone_verified_at !== null
+  );
 
-  if (!customer || !passwordMatches || customer.status !== "active") {
+  if (!customer || !passwordMatches || customer.status !== "active" || !selectedContactVerified) {
     const failures = await recordFailedLogin(database, key);
     if (failures >= LOGIN_MAX_FAILURES) {
       throw new ApiError(429, "LOGIN_RATE_LIMITED", "Too many unsuccessful sign-in attempts. Try again later.");
