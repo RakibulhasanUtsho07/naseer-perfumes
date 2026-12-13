@@ -131,6 +131,26 @@ try {
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
+    // All admin routes start unauthenticated in the generic viewport pass.
+    // Return a quick 401 from the test-only refresh endpoint so /admin
+    // deterministically redirects to the secure login screen.
+    await page.route("**/api/v1/admin/**", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/admin/auth/refresh")) {
+        await route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({ error: { code: "INVALID_ADMIN_REFRESH_TOKEN", message: "No QA session." } }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ data: {} }),
+      });
+    });
+
     // Seed the localStorage cart using the existing product detail interaction.
     await page.goto(new URL("/products/fragrance-concept-01", baseUrl).toString(), { waitUntil: "networkidle" });
     const addButton = page.locator(".product-cart-action button");
