@@ -19,19 +19,19 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   const suffix = randomUUID().slice(0, 8);
   const categorySlug = `qa-category-${suffix}`;
   const productSlug = `qa-fragrance-${suffix}`;
-  let categoryId: string | undefined;
-  let productId: string | undefined;
-  let cartId: string | undefined;
-  let customerId: string | undefined;
+  const cleanup = {
+    categoryId: undefined as string | undefined,
+    productId: undefined as string | undefined,
+    cartId: undefined as string | undefined,
+  };
   const otpMessages: OtpDeliveryMessage[] = [];
   const otpDelivery: OtpDelivery = { send: async (message) => { otpMessages.push(message); } };
   const server = createServer(createApp({ config, database, logger, otpDelivery }));
 
   context.after(async () => {
-    if (cartId) await database.query("DELETE FROM carts WHERE id = $1", [cartId]);
-    if (customerId) await database.query("DELETE FROM customers WHERE id = $1", [customerId]);
-    if (productId) await database.query("DELETE FROM products WHERE id = $1", [productId]);
-    if (categoryId) await database.query("DELETE FROM categories WHERE id = $1", [categoryId]);
+    if (cleanup.cartId) await database.query("DELETE FROM carts WHERE id = $1", [cleanup.cartId]);
+    if (cleanup.productId) await database.query("DELETE FROM products WHERE id = $1", [cleanup.productId]);
+    if (cleanup.categoryId) await database.query("DELETE FROM categories WHERE id = $1", [cleanup.categoryId]);
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
       server.closeAllConnections();
@@ -46,7 +46,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
     "INSERT INTO categories (slug, name_en) VALUES ($1, $2) RETURNING id",
     [categorySlug, "QA Fragrance Family"],
   );
-  categoryId = category.rows[0]?.id;
+  cleanup.categoryId = category.rows[0]?.id;
   assert.ok(categoryId);
 
   const product = await database.query<{ id: string } & QueryResultRow>(`
@@ -57,7 +57,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
     VALUES ($1, $2, $3, $4, $5, $6, 'published', NOW())
     RETURNING id
   `, [categoryId, productSlug, "QA Quality Test Eau de Parfum", "Integration test scent", "Test-only product record", "Woody"]);
-  productId = product.rows[0]?.id;
+  cleanup.productId = product.rows[0]?.id;
   assert.ok(productId);
 
   const variant = await database.query<{ id: string } & QueryResultRow>(`
@@ -75,7 +75,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   await database.query(`
     INSERT INTO product_notes (product_id, stage, name_en)
     VALUES ($1, 'top', 'Bergamot')
-  `, [productId]);
+  `, [cleanup.productId]);
 
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -118,7 +118,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   const createdResponse = await fetch(`${baseUrl}/api/v1/cart`, { method: "POST" });
   assert.equal(createdResponse.status, 201);
   const created = await createdResponse.json() as { data: { cartId: string; cartToken: string; expiresInDays: number } };
-  cartId = created.data.cartId;
+  cleanup.cartId = created.data.cartId;
   const cartToken = created.data.cartToken;
   assert.equal(created.data.expiresInDays, 30);
   assert.match(cartToken, /^[A-Za-z0-9_-]{43}$/);
