@@ -21,6 +21,7 @@ import { createAdminTeamRouter } from "./modules/admin/team.routes.js";
 import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
 import { createAdminSettingsRouter } from "./modules/admin/settings.routes.js";
 import { createCustomerAddressRouter } from "./modules/account/address.routes.js";
+import { createCustomerOrderRouter } from "./modules/account/orders.routes.js";
 
 export function createApp(dependencies: {
   config: AppConfig;
@@ -67,6 +68,7 @@ export function createApp(dependencies: {
 
   app.use("/api/v1/auth", createAuthRouter(database, config, otpDelivery));
   app.use("/api/v1/account", createCustomerAddressRouter(database, config));
+  app.use("/api/v1/account/orders", createCustomerOrderRouter(database, config));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
   app.use("/api/v1/admin/settings", createAdminSettingsRouter(database, config));
   app.use("/api/v1/admin/team", createAdminTeamRouter(database, config));
