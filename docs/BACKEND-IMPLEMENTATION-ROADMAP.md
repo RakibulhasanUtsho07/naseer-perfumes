@@ -88,3 +88,11 @@ The current B-01/B-02/B-03/B-04/B-05/B-06 foundation still does not authorize pr
 - Cancellation releases the order's reserved units. Delivery consumes both `stock_reserved` and `stock_on_hand`. Both inventory movement and status/audit events commit in the same PostgreSQL transaction.
 - COD collection is a separate Manager/Owner action, available only after delivery. It updates the payment/order status and clears outstanding COD amount; no online gateway is simulated.
 - Return status requires a note and does not automatically re-add stock or issue a refund. Physical inspection and refund processing remain manual gates.
+
+
+## Admin catalog and inventory APIs
+
+- Owner/Manager can manage categories, draft products, variants and HTTPS media metadata under `/api/v1/admin/catalog`.
+- Publishing is blocked until a product has an active category, English and Bangla names, short/full descriptions, an active variant, and an active primary image with alt text.
+- Product variant create/update payloads cannot directly change stock. All stock movements use `/api/v1/admin/inventory/adjustments`, with row locking, reason, note, immutable movement history and audit log. A negative adjustment cannot drop on-hand below reserved stock.
+- Media endpoints register an already-hosted HTTPS asset; file uploads/object-storage credentials are not fabricated.
