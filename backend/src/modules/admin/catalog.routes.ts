@@ -216,6 +216,38 @@ export function createAdminCatalogRouter(db: DB, config: AppConfig): Router {
     }
   });
 
+
+  router.get("/products/:productId", async (req, res) => {
+    await requireAdminRole(db, config, req.header("authorization"), [...roles]);
+    const id = uuid(req.params.productId, "product ID");
+    const selected = await db.query(
+      "SELECT id,category_id,slug,name_en,name_bn,short_description_en,short_description_bn," +
+      "description_en,description_bn,fragrance_family,concentration,gender,manufacturer,model_3d_url," +
+      "tags,status::TEXT AS status,published_at,updated_at FROM products " +
+      "WHERE id=$1 AND deleted_at IS NULL LIMIT 1",
+      [id],
+    );
+    const product = selected.rows[0];
+    if (!product) throw new ApiError(404, "PRODUCT_NOT_FOUND", "The product was not found.");
+    const [variants, media] = await Promise.all([
+      db.query(
+        "SELECT id,sku,size_ml::TEXT AS size_ml,price_paisa::TEXT AS price_paisa," +
+        "compare_at_price_paisa::TEXT AS compare_at_price_paisa,stock_on_hand,stock_reserved," +
+        "is_default,is_active,position FROM product_variants WHERE product_id=$1 " +
+        "ORDER BY position,id",
+        [id],
+      ),
+      db.query(
+        "SELECT id,asset_kind::TEXT AS asset_kind,url,alt_text_en,alt_text_bn,mime_type," +
+        "is_primary,is_active,position FROM product_media WHERE product_id=$1 " +
+        "ORDER BY is_primary DESC,position,id",
+        [id],
+      ),
+    ]);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ data: { product, variants: variants.rows, media: media.rows } });
+  });
+
   router.get("/products", async (req, res) => {
     await requireAdminRole(db, config, req.header("authorization"), [...roles]);
     const filters = z.object({

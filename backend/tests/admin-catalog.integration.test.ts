@@ -101,6 +101,19 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
   const mediaPayload=await mediaResponse.json() as {data:{media:{id:string}}};
   cleanup.mediaId=mediaPayload.data.media.id;
 
+  const detailResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId,{headers:auth});
+  assert.equal(detailResponse.status,200);
+  const detailPayload=await detailResponse.json() as {data:{
+    product:{id:string;slug:string;name_en:string};
+    variants:Array<{id:string;sku:string;price_paisa:string}>;
+    media:Array<{id:string;url:string;is_primary:boolean}>;
+  }};
+  assert.equal(detailPayload.data.product.id,cleanup.productId);
+  assert.equal(detailPayload.data.product.slug,"qa-product-"+suffix);
+  assert.equal(detailPayload.data.variants.some((item)=>item.id===cleanup.variantId&&item.sku==="QA-SKU-"+suffix),true);
+  assert.equal(detailPayload.data.media.some((item)=>item.id===cleanup.mediaId&&item.is_primary),true);
+
+
   const publish=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId,{method:"PATCH",
     headers:{...jsonHeaders,...auth},body:JSON.stringify({status:"published"})});
   assert.equal(publish.status,200);

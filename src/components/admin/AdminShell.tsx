@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight, BarChart3, ClipboardList, FileText, LayoutDashboard,
-  LogOut, Menu, Package, Percent, ShieldCheck, ShoppingBag, Star, Users,
+  LogOut, Menu, Package, Percent, Settings, ShieldCheck, ShoppingBag, Star, Users,
   Warehouse, X,
 } from "lucide-react";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
@@ -20,11 +20,14 @@ const navigation = [
   { label: "Reviews", href: "/admin/reviews", icon: Star },
   { label: "Content", href: "/admin/content", icon: FileText },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { label: "Team", href: "/admin/team", icon: ShieldCheck },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 const titles: Record<string, string> = Object.fromEntries(navigation.map((item) => [item.href, item.label]));
 titles["/admin/products/new"] = "Add Product";
 titles["/admin/login"] = "Admin Sign In";
+titles["/admin/invite"] = "Accept Manager Invitation";
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -32,19 +35,23 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [menuOpen, setMenuOpen] = useState(false);
   const { admin, status, apiConfigured, signOut } = useAdminAuth();
   const isLogin = pathname === "/admin/login";
+  const isPublicAuthPage = isLogin || pathname === "/admin/invite";
+  const visibleNavigation = navigation.filter((item) =>
+    (item.href !== "/admin/team" && item.href !== "/admin/settings") || admin?.role === "owner"
+  );
   const pageTitle = titles[pathname] ?? (pathname.startsWith("/admin/products/") ? "Product Details" : "Admin Workspace");
 
   useEffect(() => {
-    if (!isLogin && status === "unauthenticated") router.replace("/admin/login");
+    if (!isPublicAuthPage && status === "unauthenticated") router.replace("/admin/login");
     if (isLogin && status === "authenticated") router.replace("/admin");
-  }, [isLogin, status, router]);
+  }, [isLogin, isPublicAuthPage, status, router]);
 
   async function logout() {
     await signOut();
     router.replace("/admin/login");
   }
 
-  if (isLogin) return <>{children}</>;
+  if (isPublicAuthPage) return <>{children}</>;
   if (status === "loading" || status === "unauthenticated") {
     return <div className="admin-auth-loading"><span className="admin-spin" /><p>Verifying secure admin session…</p></div>;
   }
@@ -59,7 +66,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <button type="button" className="admin-mobile-close" onClick={closeMenu} aria-label="Close sidebar"><X size={20} /></button>
       </div>
       <div className="admin-nav-label">WORKSPACE</div>
-      <nav className="admin-nav">{navigation.map((item) => {
+      <nav className="admin-nav">{visibleNavigation.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
         return <Link key={item.href} href={item.href} onClick={closeMenu} className={"admin-nav-link " + (active ? "admin-nav-link--active" : "")} aria-current={active ? "page" : undefined}>

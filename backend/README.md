@@ -81,6 +81,11 @@ Immediately after the command succeeds, remove the bootstrap username/email/pass
 - `POST /api/v1/admin/auth/logout` — revoke the current admin session.
 - `GET /api/v1/admin/settings/checkout` — Owner-only read of shipping/tax/COD settings.
 - `PUT /api/v1/admin/settings/checkout` — Owner-only update of checkout settings with an audit event.
+- `GET /api/v1/admin/settings/store` / `PUT /api/v1/admin/settings/store` — Owner-only bilingual store profile and public contact/social settings.
+- `GET /api/v1/admin/team` — Owner-only team roster; `POST /api/v1/admin/team/invitations` creates a one-time Manager invitation token; `DELETE` invitation/manager routes revoke invitations or deactivate a Manager and revoke sessions.
+- `POST /api/v1/admin/team/invitations/accept` — public one-time invitation acceptance with a 16–128 character password.
+- `GET /api/v1/admin/catalog/products/:productId` — authenticated product detail, variant and media workspace data.
+- Admin catalog routes provide product/category creation and editing, publish/archive controls, variant pricing/availability, and media URL registration; inventory adjustments are separately audited.
 
 All monetary values are integer paisa (BDT × 100). Convert paisa to display Taka in the frontend adapter; do not use floating-point arithmetic for backend money calculations.
 
@@ -122,4 +127,6 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 
 ## Not production-ready yet
 
-The backend has the API, catalogue read, guest cart, customer auth, initial admin auth/Owner bootstrap and a COD-only checkout/order foundation. Owner-controlled checkout settings management, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, production OTP provider configuration, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
+The repository now includes authenticated admin catalogue, inventory, order, customer, coupon, review, content, newsletter, analytics, team and settings APIs, with corresponding admin workspaces. Manager invitations are delivered manually: the one-time token is displayed once and must be shared through an approved secure channel. Product media currently accepts an externally hosted HTTPS URL; there is no direct binary upload or object-storage provider configured.
+
+Still open: production email/SMS OTP delivery, MFA, approved object storage and direct upload, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, payment gateway onboarding/callback verification/reconciliation/refunds, courier integration and COD remittance, notification delivery, newsletter confirmation delivery, account deletion/retention, backup/restore drills, OWASP/penetration testing, load testing and production runbooks. No payment, OTP, courier, direct image-upload or delivery provider is claimed to be connected. Do not accept live orders or payments until provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
