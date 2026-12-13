@@ -18,8 +18,8 @@
 |---|---|---|
 | B-01 | API foundation, environment validation, CORS, security headers, request IDs, JSON limit, shared DB rate limiting, health/readiness | Implemented |
 | B-02 | PostgreSQL schema, migration runner, product/category catalog read APIs, variants/media/fragrance notes | Implemented |
-| B-03 | Customer registration/login, email/phone OTP, password reset, refresh-token rotation, address book, guest identity | Customer register, scrypt password verification, email/phone OTP lifecycle, reset, 15-minute access tokens, rotating 30-day refresh sessions, logout/revocation and login/OTP limits implemented. Address-book APIs and real OTP delivery provider remain open |
-| B-04 | Admin authentication, owner/manager authorization, MFA, session revocation, audit-log service and secure owner bootstrap | Schema foundation only |
+| B-03 | Customer registration/login, email/phone OTP, password reset, refresh-token rotation, address book, guest identity | Customer register, scrypt password verification, email/phone OTP lifecycle, reset, channel-specific login verification, 15-minute access tokens, rotating 30-day refresh sessions, logout/revocation and login/OTP limits implemented. Address-book APIs and real OTP delivery provider remain open |
+| B-04 | Admin authentication, owner/manager authorization, MFA, session revocation, audit-log service and secure owner bootstrap | Owner login, 12-hour revocable/rotating session, separate admin JWT audience, DB-backed Owner/Manager role guard, login/logout/owner-bootstrap audit events and one-time advisory-locked CLI Owner bootstrap implemented. Manager provisioning/deactivation and MFA remain open |
 | B-05 | Server-authoritative cart, variant validation, inventory reservation/release, coupon validation and price recalculation | Guest cart create/read/add/update/remove/clear APIs implemented; inventory reservation, coupon application and checkout repricing remain open |
 | B-06 | Transactional checkout, guest/registered orders, immutable item/address/price snapshots, order idempotency, COD | Schema foundation only |
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
@@ -35,16 +35,16 @@
 | Product catalogue, categories, names, descriptions, notes, sizes, BDT, stock and 3D model | PostgreSQL tables and read-only catalogue APIs | Admin write API, image/GLB storage policy, product data approval and frontend API adapter |
 | Search, sort and filter | Search spans product names, slug, short description, family, note names and tags; category/family/price filters and popularity/newest/price sorting | Verify against final owner-approved product catalogue |
 | Product detail and 360° viewer metadata | API returns media, variants and note pyramid | Actual approved 3D assets and frontend integration |
-| Guest and registered users, OTP, account profiles, saved addresses | Customer registration, scrypt password checks, destination-hashed OTP challenges, email/phone verification, reset, rotating sessions, logout and login/OTP rate buckets | Real email/SMS sender, customer address CRUD, account deletion/retention and frontend cookie/access-token integration |
+| Guest and registered users, OTP, account profiles, saved addresses | Customer registration, scrypt password checks, destination-hashed OTP challenges, email/phone channel verification, reset, rotating sessions, logout and login/OTP rate buckets | Real email/SMS sender, customer address CRUD, account deletion/retention and frontend cookie/access-token integration |
 | Cart and checkout | Guest cart endpoints use random opaque token, hash-only persistence, DB-derived BDT prices, 30-day expiry and transactional cart/variant row locks; PostgreSQL integration test covers concurrent stock contention | Cart is not inventory reservation; checkout must reprice/revalidate and reserve inventory atomically. Registered-user cart merge, shipping/tax rules and order state machine remain open |
 | Coupon and discounts | Coupon/redemption schema | Atomic validation and redemption service with concurrency tests |
 | bKash, Nagad, Rocket, cards and COD | Payment schema and method enum | Gateway choice, merchant account, sandbox/live credentials, callback signing and reconciliation. COD can be implemented separately after delivery terms are approved |
 | Courier, real-time tracking and COD collection | Shipment schema | Chosen courier agreement, API keys, callback verification and delivery/COD settlement rules |
-| Admin owner/manager roles, products, inventory, orders, customers, reports and settings | Admin role/session/audit schema foundation | Authentication, role guards, services, dashboards and audit coverage |
+| Admin owner/manager roles, products, inventory, orders, customers, reports and settings | Initial Owner bootstrap, admin login, separate JWT audience, DB-verified session/role guard and audit events | Manager invite/deactivation, MFA, admin catalogue/inventory/order/customer/coupon/content APIs, dashboard, reports and audit coverage for all mutations |
 | Reviews and moderation | Review schema with pending/approved/rejected states | Verified-purchase policy, APIs, moderation and abuse controls |
 | Newsletter | Subscriber schema | Confirmation/unsubscribe flow and email provider |
 | Analytics and exports | Product sales counter and audit/order data foundations | Analytics event contract, reporting queries and export permissions |
-| Privacy/security and reliability | TLS-required production config, scrypt passwords, signed access tokens, rotating hashed refresh tokens, OTP/login limits, parameterized SQL, redacted logs and migration locking | Threat model, penetration test, backup/restore, retention, deletion and load testing |
+| Privacy/security and reliability | TLS-required production config, scrypt passwords, audience-scoped signed tokens, rotating hashed refresh tokens, DB-backed role/session checks, OTP/login limits, parameterized SQL, redacted logs and migration locking | Threat model, penetration test, backup/restore, retention, deletion and load testing |
 
 ## External inputs still required from the SRS owner
 
@@ -60,4 +60,4 @@ No phase is considered complete from compilation alone. Each phase must provide:
 5. A current CI run for the exact commit SHA.
 6. An updated traceability table and documented unresolved external dependencies.
 
-The current B-01/B-02/B-03/B-05 foundation does not authorize production orders or live payments.
+The current B-01/B-02/B-03/B-04/B-05 foundation does not authorize production orders or live payments.

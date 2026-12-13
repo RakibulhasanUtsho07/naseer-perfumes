@@ -35,10 +35,11 @@ const SCRYPT_MAX_MEMORY = 64 * 1024 * 1024;
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const ISSUER = "naseer-perfumes-api";
 const AUDIENCE = "naseer-perfumes-web";
+const ADMIN_AUDIENCE = "naseer-perfumes-admin";
 
 const tokenPayloadSchema = z.object({
   iss: z.literal(ISSUER),
-  aud: z.literal(AUDIENCE),
+  aud: z.enum([AUDIENCE, ADMIN_AUDIENCE]),
   sub: z.string().uuid(),
   sid: z.string().uuid(),
   iat: z.number().int().positive(),
@@ -102,11 +103,12 @@ export function createAccessToken(
   identity: AccessIdentity,
   secret: string,
   nowSeconds = Math.floor(Date.now() / 1000),
+  audience: typeof AUDIENCE | typeof ADMIN_AUDIENCE = AUDIENCE,
 ): string {
   const header = base64UrlJson({ alg: "HS256", typ: "JWT" });
   const payload = base64UrlJson({
     iss: ISSUER,
-    aud: AUDIENCE,
+    aud: audience,
     sub: identity.customerId,
     sid: identity.sessionId,
     iat: nowSeconds,
@@ -121,6 +123,7 @@ export function verifyAccessToken(
   token: string,
   secret: string,
   nowSeconds = Math.floor(Date.now() / 1000),
+  audience: typeof AUDIENCE | typeof ADMIN_AUDIENCE = AUDIENCE,
 ): AccessIdentity {
   const parts = token.split(".");
   if (parts.length !== 3) {
@@ -165,7 +168,7 @@ export function verifyAccessToken(
   }
 
   const parsed = tokenPayloadSchema.safeParse(payload);
-  if (!parsed.success || parsed.data.exp <= nowSeconds || parsed.data.iat > nowSeconds + 60) {
+  if (!parsed.success || parsed.data.aud !== audience || parsed.data.exp <= nowSeconds || parsed.data.iat > nowSeconds + 60) {
     throw new ApiError(401, "ACCESS_TOKEN_EXPIRED_OR_INVALID", "Please sign in again.");
   }
 
@@ -173,6 +176,30 @@ export function verifyAccessToken(
     customerId: parsed.data.sub,
     sessionId: parsed.data.sid,
   };
+}
+
+export type AdminAccessIdentity = { adminId: string; sessionId: string };
+
+export function createAdminAccessToken(
+  identity: AdminAccessIdentity,
+  secret: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): string {
+  return createAccessToken(
+    { customerId: identity.adminId, sessionId: identity.sessionId },
+    secret,
+    nowSeconds,
+    ADMIN_AUDIENCE,
+  );
+}
+
+export function verifyAdminAccessToken(
+  token: string,
+  secret: string,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): AdminAccessIdentity {
+  const identity = verifyAccessToken(token, secret, nowSeconds, ADMIN_AUDIENCE);
+  return { adminId: identity.customerId, sessionId: identity.sessionId };
 }
 
 export function generateRefreshToken(): string {

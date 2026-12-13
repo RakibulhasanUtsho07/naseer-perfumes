@@ -16,6 +16,10 @@ const schema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100_000).default(120),
   LOG_LEVEL: z.enum(["silent", "error", "warn", "info"]).default("info"),
+  ADMIN_BOOTSTRAP_ENABLED: z.enum(["true", "false"]).default("false"),
+  ADMIN_BOOTSTRAP_USERNAME: z.string().trim().min(3).max(80).optional(),
+  ADMIN_BOOTSTRAP_EMAIL: z.string().trim().email().max(254).optional(),
+  ADMIN_BOOTSTRAP_PASSWORD: z.string().min(16).max(128).optional(),
 }).superRefine((value, context) => {
   if (new Set(value.CORS_ORIGINS).size !== value.CORS_ORIGINS.length) {
     context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: "duplicate origins are not allowed" });
@@ -41,6 +45,21 @@ const schema = z.object({
   }
   if (value.NODE_ENV === "production" && (value.AUTH_ACCESS_TOKEN_SECRET.startsWith("change-me") || value.OTP_HASH_SECRET.startsWith("change-me"))) {
     context.addIssue({ code: "custom", path: ["AUTH_ACCESS_TOKEN_SECRET"], message: "production secrets must be replaced with independently generated values" });
+  }
+  if (value.ADMIN_BOOTSTRAP_ENABLED === "true") {
+    if (!value.ADMIN_BOOTSTRAP_USERNAME || !value.ADMIN_BOOTSTRAP_EMAIL || !value.ADMIN_BOOTSTRAP_PASSWORD) {
+      context.addIssue({
+        code: "custom",
+        path: ["ADMIN_BOOTSTRAP_ENABLED"],
+        message: "one-time owner bootstrap requires username, email and a 16+ character password",
+      });
+    }
+  } else if (value.ADMIN_BOOTSTRAP_USERNAME || value.ADMIN_BOOTSTRAP_EMAIL || value.ADMIN_BOOTSTRAP_PASSWORD) {
+    context.addIssue({
+      code: "custom",
+      path: ["ADMIN_BOOTSTRAP_ENABLED"],
+      message: "remove bootstrap credentials or explicitly enable the one-time bootstrap command",
+    });
   }
   if (value.NODE_ENV === "production" && value.DATABASE_SSL_MODE !== "verify-full") {
     context.addIssue({ code: "custom", path: ["DATABASE_SSL_MODE"], message: "production requires verified database TLS" });

@@ -53,6 +53,7 @@ jobs:
       DATABASE_SSL_MODE: disable
       AUTH_ACCESS_TOKEN_SECRET: ci-only-access-secret-keep-out-of-production-000000000000
       OTP_HASH_SECRET: ci-only-otp-secret-keep-out-of-production-000000000000
+      ADMIN_BOOTSTRAP_ENABLED: "false"
       CORS_ORIGINS: http://localhost:3000
       TRUST_PROXY_HOPS: 0
       RATE_LIMIT_WINDOW_MS: 60000

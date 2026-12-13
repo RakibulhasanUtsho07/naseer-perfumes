@@ -3,12 +3,14 @@ import test from "node:test";
 
 import {
   createAccessToken,
+  createAdminAccessToken,
   generateOtp,
   generateRefreshToken,
   hashOpaqueToken,
   hashPassword,
   keyedHash,
   verifyAccessToken,
+  verifyAdminAccessToken,
   verifyPassword,
 } from "../src/modules/auth/auth.security.js";
 
@@ -57,4 +59,21 @@ test("OTP generation uses exactly six decimal digits and keyed hashes are purpos
     keyedHash(secret, "otp-destination", "qa@example.test"),
     keyedHash(secret, "otp-destination", "other@example.test"),
   );
+});
+
+test("admin access tokens use a separate audience and cannot authenticate customer sessions", () => {
+  const identity = {
+    adminId: "f6f8f2f5-99ec-47f5-9dbe-2ee70a770f9e",
+    sessionId: "44f74f12-963d-4710-8bb2-21c125f328ce",
+  };
+  const token = createAdminAccessToken(identity, secret, 1_800_000_000);
+  assert.deepEqual(verifyAdminAccessToken(token, secret, 1_800_000_001), identity);
+  assert.throws(() => verifyAccessToken(token, secret, 1_800_000_001), /sign in again/i);
+
+  const customerToken = createAccessToken(
+    { customerId: identity.adminId, sessionId: identity.sessionId },
+    secret,
+    1_800_000_000,
+  );
+  assert.throws(() => verifyAdminAccessToken(customerToken, secret, 1_800_000_001), /sign in again/i);
 });

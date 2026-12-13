@@ -6,6 +6,9 @@ import { createDatabasePool } from "./db/pool.js";
 import { createLogger } from "./observability/logger.js";
 
 const config = loadConfig();
+if (config.ADMIN_BOOTSTRAP_ENABLED === "true") {
+  throw new Error("ADMIN_BOOTSTRAP_ENABLED is only valid for the one-time admin:bootstrap command, never the API server.");
+}
 const logger = createLogger(config.LOG_LEVEL);
 const database = createDatabasePool(config, logger);
 const server = createServer(createApp({ config, database, logger }));

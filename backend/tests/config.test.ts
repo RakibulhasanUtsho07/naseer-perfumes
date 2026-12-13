@@ -17,6 +17,7 @@ test("loads safe defaults for local/test configuration", () => {
   assert.equal(config.TRUST_PROXY_HOPS, 0);
   assert.equal(config.RATE_LIMIT_WINDOW_MS, 60_000);
   assert.equal(config.RATE_LIMIT_MAX, 120);
+  assert.equal(config.ADMIN_BOOTSTRAP_ENABLED, "false");
   assert.deepEqual(config.CORS_ORIGINS, ["http://localhost:3000"]);
 });
 
@@ -69,5 +70,30 @@ test("rejects duplicate origins and invalid ports", () => {
   assert.throws(
     () => parseConfig({ ...validDevelopmentConfig, PORT: "70000" }),
     /Invalid backend configuration/,
+  );
+});
+
+test("one-time owner bootstrap requires all credentials and a strong password", () => {
+  assert.throws(
+    () => parseConfig({ ...validDevelopmentConfig, ADMIN_BOOTSTRAP_ENABLED: "true" }),
+    /one-time owner bootstrap requires username, email and a 16\+ character password/,
+  );
+
+  const config = parseConfig({
+    ...validDevelopmentConfig,
+    ADMIN_BOOTSTRAP_ENABLED: "true",
+    ADMIN_BOOTSTRAP_USERNAME: "owner",
+    ADMIN_BOOTSTRAP_EMAIL: "owner@example.test",
+    ADMIN_BOOTSTRAP_PASSWORD: "one-time-bootstrap-password-2026",
+  });
+  assert.equal(config.ADMIN_BOOTSTRAP_ENABLED, "true");
+
+  assert.throws(
+    () => parseConfig({
+      ...validDevelopmentConfig,
+      ADMIN_BOOTSTRAP_ENABLED: "false",
+      ADMIN_BOOTSTRAP_USERNAME: "owner",
+    }),
+    /remove bootstrap credentials/,
   );
 });

@@ -26,6 +26,28 @@ Before starting the database, replace the sample Postgres password in both `POST
 
 The API listens on `http://localhost:4000`.
 
+## Initial Owner bootstrap (one time)
+
+The API intentionally has no public endpoint for creating the first admin. After the database migrations are applied, stop the API and set these values in `backend\.env` temporarily:
+
+```env
+ADMIN_BOOTSTRAP_ENABLED=true
+ADMIN_BOOTSTRAP_USERNAME=owner
+ADMIN_BOOTSTRAP_EMAIL=owner@example.com
+ADMIN_BOOTSTRAP_PASSWORD=a-unique-random-password-at-least-16-characters
+```
+
+From `backend\`:
+
+```cmd
+npm run build
+npm run admin:bootstrap
+```
+
+The bootstrap command obtains a PostgreSQL advisory transaction lock and creates an Owner only when the `admin_users` table contains zero rows. It writes an audit event. A second bootstrap attempt is permanently rejected once an admin row exists. The API server refuses to start while `ADMIN_BOOTSTRAP_ENABLED=true`.
+
+Immediately after the command succeeds, remove the bootstrap username/email/password from `backend\.env`, set `ADMIN_BOOTSTRAP_ENABLED=false`, and then start the API. Never put the bootstrap password in source control, CI variables, a PR, or a deployment that runs the API process.
+
 ## Current endpoints
 
 - `GET /health/live` — process liveness; independent from PostgreSQL.
@@ -43,22 +65,28 @@ The API listens on `http://localhost:4000`.
 - `POST /api/v1/auth/register` — create an unverified customer account.
 - `POST /api/v1/auth/otp/request` — request email/phone verification or password-reset code.
 - `POST /api/v1/auth/otp/verify` — verify a six-digit code; password reset also accepts `newPassword`.
-- `POST /api/v1/auth/login` — sign in using verified email or Bangladeshi mobile number and password.
-- `POST /api/v1/auth/refresh` — rotate the HttpOnly refresh cookie; requires `X-Refresh-Request: 1`.
+- `POST /api/v1/auth/login` — sign in using a verified email or verified Bangladeshi mobile number and password.
+- `POST /api/v1/auth/refresh` — rotate the customer HttpOnly refresh cookie; requires `X-Refresh-Request: 1`.
 - `GET /api/v1/auth/me` — resolve current customer from a bearer access token.
-- `POST /api/v1/auth/logout` — revoke the current session.
+- `POST /api/v1/auth/logout` — revoke the current customer session.
+- `POST /api/v1/admin/auth/login` — admin sign-in by username or email.
+- `POST /api/v1/admin/auth/refresh` — rotate the separate admin HttpOnly cookie; requires `X-Admin-Refresh-Request: 1`.
+- `GET /api/v1/admin/auth/me` — resolve the active Owner/Manager and database session.
+- `POST /api/v1/admin/auth/logout` — revoke the current admin session.
 
 All monetary values are integer paisa (BDT × 100). Convert paisa to display Taka in the frontend adapter; do not use floating-point arithmetic for backend money calculations.
 
-## Authentication and OTP delivery
+## Authentication, roles and OTP delivery
 
-- Passwords use Node.js scrypt with a random salt and a versioned parameter string.
-- Access tokens are HMAC-SHA256 signed and expire after 15 minutes.
-- Refresh tokens are random opaque values; only hashes are stored in PostgreSQL. Refresh rotates the stored hash and old refresh tokens cannot be replayed.
-- Refresh tokens are delivered in an HttpOnly cookie. Production uses Secure + SameSite=None, exact-origin credentialed CORS and a required custom refresh header.
+- Customer/admin passwords use Node.js scrypt with a random salt and versioned parameters.
+- Customer and admin access JWTs use different audiences and expire after 15 minutes; an admin token cannot authenticate on customer routes or the reverse.
+- Refresh tokens are random opaque values; only hashes are stored in PostgreSQL. Rotation invalidates the previous token. Customer sessions last 30 days; admin sessions last 12 hours.
+- Refresh tokens are delivered in HttpOnly cookies. Production uses Secure + SameSite=None, exact-origin credentialed CORS and a required custom refresh header.
+- Admin authorization resolves the current session and role from PostgreSQL for each request; deactivated users and revoked/expired sessions are rejected.
 - OTP codes and destinations are HMAC-hashed before storage. OTPs expire after 10 minutes, allow at most five verification attempts and have a per-destination request limit.
-- Password login failures are limited per IP + destination. Password reset revokes all existing customer sessions.
-- API logs never include request bodies, authorization headers, OTPs, cookies or tokens.
+- Password login failures are limited per IP + identifier. Password reset revokes all existing customer sessions.
+- Admin login/logout and initial Owner creation are written to the audit log.
+- API logs never include request bodies, authorization headers, OTPs, cookies, tokens or passwords.
 
 The app currently has an injectable OTP delivery port but no configured email or SMS provider. Until a real provider is selected and credentials are deployed, OTP request endpoints correctly return `503 OTP_DELIVERY_NOT_CONFIGURED`; the backend does not pretend to send messages. Use the fake in-memory delivery adapter only in automated tests.
 
@@ -86,4 +114,4 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 
 ## Not production-ready yet
 
-Customer authentication and guest cart foundations are implemented, but this is not the completed e-commerce backend. Real OTP delivery, admin authentication/authorization, admin CRUD, inventory reservation/release, coupons, transactional checkout/order lifecycle, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, analytics, account deletion/retention and production backup/restore drills remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
+The backend has the API, product catalogue read, guest cart, customer auth and initial admin auth/Owner bootstrap foundations. Admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, customer address APIs, inventory reservation/release, coupons, transactional checkout/order lifecycle, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
