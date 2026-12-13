@@ -208,7 +208,7 @@ export default function AdminProductDetailPage() {
         contentType: imageFile.type,
         headers: {
           "X-Image-Alt-En": uploadAltEn.trim(),
-          "X-Image-Alt-Bn": uploadAltBn.trim(),
+          "X-Image-Alt-Bn": encodeURIComponent(uploadAltBn.trim()),
         },
       });
       setMedia((current) => [

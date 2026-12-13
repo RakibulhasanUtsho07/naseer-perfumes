@@ -114,7 +114,7 @@ function mockApi(role) {
         const bytes = request.postDataBuffer() || Buffer.alloc(0);
         const uploaded = {
           id: "uploaded-e2e-media", asset_kind: "image", url: "https://cdn.example.test/products/" + productId + "/e2e.png",
-          alt_text_en: headers["x-image-alt-en"], alt_text_bn: headers["x-image-alt-bn"] || null,
+          alt_text_en: headers["x-image-alt-en"], alt_text_bn: headers["x-image-alt-bn"] ? decodeURIComponent(headers["x-image-alt-bn"]) : null,
           mime_type: headers["content-type"], is_primary: true, is_active: true, position: 0,
         };
         state.uploaded = [uploaded];
@@ -188,7 +188,7 @@ try {
   await installMocks(ownerPage, ownerMock);
   await signIn(ownerPage, "e2e-owner");
 
-  const ownerCookies = await ownerContext.cookies(baseUrl);
+  const ownerCookies = await ownerContext.cookies(baseUrl + "/api/v1/admin/auth/refresh");
   const refreshCookie = ownerCookies.find((item) => item.name === "naseer_admin_refresh");
   assert.ok(refreshCookie, "Owner login did not set the admin refresh cookie.");
   assert.equal(refreshCookie.httpOnly, true, "Admin refresh cookie must be HttpOnly.");
@@ -228,13 +228,14 @@ try {
   assert.equal(ownerMock.state.uploadAuthorized, true);
   assert.equal(ownerMock.state.uploaded[0].mime_type, "image/png");
   assert.equal(ownerMock.state.uploaded[0].alt_text_en, "QA perfume bottle image");
+  assert.equal(ownerMock.state.uploaded[0].alt_text_bn, "কিউএ পারফিউম বোতল");
 
   const restoredPage = await ownerContext.newPage();
   await installMocks(restoredPage, ownerMock);
   await restoredPage.goto(baseUrl + "/admin", { waitUntil: "networkidle" });
   await restoredPage.locator(".admin-profile").waitFor();
   assert.ok(ownerMock.state.refreshCount >= 2, "A new page did not restore the Owner session through the refresh endpoint.");
-  const rotatedCookies = await ownerContext.cookies(baseUrl);
+  const rotatedCookies = await ownerContext.cookies(baseUrl + "/api/v1/admin/auth/refresh");
   assert.ok(rotatedCookies.find((item) => item.name === "naseer_admin_refresh")?.value.startsWith("rotated-owner-"));
   await restoredPage.getByRole("button", { name: /Sign out/i }).click();
   await restoredPage.waitForURL((url) => url.pathname === "/admin/login", { timeout: 8000 });

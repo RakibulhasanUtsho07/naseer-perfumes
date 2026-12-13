@@ -117,12 +117,13 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
 
   const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/qT8AAAAASUVORK5CYII=","base64");
   const mediaResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload",{method:"PUT",
-    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded perfume bottle","X-Image-Alt-Bn":"কিউএ পারফিউম বোতল"},
+    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded perfume bottle","X-Image-Alt-Bn":encodeURIComponent("কিউএ পারফিউম বোতল")},
     body:png});
   assert.equal(mediaResponse.status,201);
-  const mediaPayload=await mediaResponse.json() as {data:{media:{id:string;url:string;mime_type:string;is_primary:boolean}}};
+  const mediaPayload=await mediaResponse.json() as {data:{media:{id:string;url:string;mime_type:string;alt_text_bn:string|null;is_primary:boolean}}};
   cleanup.mediaId=mediaPayload.data.media.id;
   assert.equal(mediaPayload.data.media.mime_type,"image/png");
+  assert.equal(mediaPayload.data.media.alt_text_bn,"কিউএ পারফিউম বোতল");
   assert.equal(mediaPayload.data.media.is_primary,true);
   assert.match(mediaPayload.data.media.url,/^https:\/\/cdn\.example\.test\/products\//);
   assert.equal(objects.size,1);

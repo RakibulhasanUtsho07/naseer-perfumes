@@ -516,10 +516,19 @@ export function createAdminCatalogRouter(
       const contentType = (req.header("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
       const extension = detectImageExtension(contentType, bytes);
       if (!extension) throw new ApiError(415, "MEDIA_TYPE_NOT_SUPPORTED", "The uploaded bytes must match JPEG, PNG, WebP or AVIF image content.");
+      const encodedBanglaAlt = req.header("x-image-alt-bn");
+      let banglaAlt: string | null = null;
+      if (encodedBanglaAlt) {
+        try {
+          banglaAlt = decodeURIComponent(encodedBanglaAlt);
+        } catch {
+          throw badRequest("The X-Image-Alt-Bn header must be percent-encoded UTF-8 text.");
+        }
+      }
       const alt = z.object({
         english: z.string().trim().min(4).max(300),
         bangla: z.string().trim().max(300).nullable().optional(),
-      }).strict().safeParse({ english: req.header("x-image-alt-en"), bangla: req.header("x-image-alt-bn") ?? null });
+      }).strict().safeParse({ english: req.header("x-image-alt-en"), bangla: banglaAlt });
       if (!alt.success) throw badRequest("Provide image alt text in the X-Image-Alt-En header (4–300 characters).", {
         fields: alt.error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })),
       });
