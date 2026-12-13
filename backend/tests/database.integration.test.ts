@@ -9,6 +9,7 @@ import { loadConfig } from "../src/config/env.js";
 import { runMigrations } from "../src/db/migrate.js";
 import { createDatabasePool } from "../src/db/pool.js";
 import { createLogger } from "../src/observability/logger.js";
+import type { QueryResultRow } from "pg";
 
 test("PostgreSQL migrations are repeatable and the public catalogue reads real rows", async (context) => {
   const config = loadConfig();
@@ -34,14 +35,14 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   const applied = await runMigrations(database);
   assert.deepEqual(applied, [], "the workflow must have applied migrations before integration tests");
 
-  const category = await database.query<{ id: string }>(
+  const category = await database.query<{ id: string } & QueryResultRow>(
     "INSERT INTO categories (slug, name_en) VALUES ($1, $2) RETURNING id",
     [categorySlug, "QA Fragrance Family"],
   );
   categoryId = category.rows[0]?.id;
   assert.ok(categoryId);
 
-  const product = await database.query<{ id: string }>(`
+  const product = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO products (
       category_id, slug, name_en, short_description_en, description_en,
       fragrance_family, status, published_at
@@ -52,7 +53,7 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   productId = product.rows[0]?.id;
   assert.ok(productId);
 
-  const variant = await database.query<{ id: string }>(`
+  const variant = await database.query<{ id: string } & QueryResultRow>(`
     INSERT INTO product_variants (product_id, sku, size_ml, price_paisa, stock_on_hand, stock_reserved, is_default)
     VALUES ($1, $2, 50, 15900, 4, 1, TRUE)
     RETURNING id
