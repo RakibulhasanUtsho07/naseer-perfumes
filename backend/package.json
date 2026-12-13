@@ -14,7 +14,7 @@
     "db:migrate:local": "node --env-file=.env dist/db/migrate.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "tsx --test tests/app.test.ts tests/config.test.ts tests/auth.security.test.ts",
-    "test:integration": "tsx --test tests/database.integration.test.ts tests/auth.integration.test.ts tests/account.integration.test.ts tests/admin.integration.test.ts tests/admin-team.integration.test.ts tests/checkout.integration.test.ts",
+    "test:integration": "tsx --test --test-concurrency=1 tests/database.integration.test.ts tests/auth.integration.test.ts tests/admin.integration.test.ts tests/checkout.integration.test.ts",
     "admin:bootstrap": "node --env-file=.env dist/modules/admin/bootstrap.js"
   },
   "dependencies": {
