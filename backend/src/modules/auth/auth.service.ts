@@ -47,6 +47,8 @@ type SessionRow = QueryResultRow & {
   full_name: string;
   email: string | null;
   phone_e164: string | null;
+  email_verified_at: Date | null;
+  phone_verified_at: Date | null;
 };
 
 type Contact =
@@ -474,7 +476,8 @@ export async function refreshCustomerSession(
   const session = await inTransaction(database, async (client) => {
     const result = await client.query<SessionRow>(`
       SELECT
-        cs.id AS session_id, c.id AS customer_id, c.full_name, c.email, c.phone_e164
+        cs.id AS session_id, c.id AS customer_id, c.full_name, c.email, c.phone_e164,
+        c.email_verified_at, c.phone_verified_at
       FROM customer_sessions cs
       JOIN customers c ON c.id = cs.customer_id
       WHERE cs.refresh_token_hash = $1
@@ -511,8 +514,8 @@ export async function refreshCustomerSession(
         phone_e164: row.phone_e164,
         password_hash: null,
         status: "active" as const,
-        email_verified_at: null,
-        phone_verified_at: null,
+        email_verified_at: row.email_verified_at,
+        phone_verified_at: row.phone_verified_at,
       } satisfies CustomerRow,
     };
   });

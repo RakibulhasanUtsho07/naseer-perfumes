@@ -211,6 +211,19 @@ test("PostgreSQL-backed rate limit rejects requests above the configured thresho
   }, 1);
 });
 
+test("OTP requests fail closed when no delivery provider is configured", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/v1/auth/otp/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destination: "qa@example.test", purpose: "verify_email" }),
+    });
+    assert.equal(response.status, 503);
+    const payload = await response.json() as { error: { code: string } };
+    assert.equal(payload.error.code, "OTP_DELIVERY_NOT_CONFIGURED");
+  });
+});
+
 test("security headers are present and Express fingerprinting is disabled", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/health/live`);

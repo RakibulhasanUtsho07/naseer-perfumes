@@ -74,10 +74,11 @@ test("customer verification, session rotation, logout and password reset persist
   const verificationCode = delivered.at(-1)?.code;
   assert.ok(verificationCode);
 
+  const invalidOtpCode = verificationCode === "000000" ? "000001" : "000000";
   const wrongOtp = await fetch(`${base}/api/v1/auth/otp/verify`, {
     method: "POST",
     headers: jsonHeaders,
-    body: JSON.stringify({ destination: email, purpose: "verify_email", code: "000000" }),
+    body: JSON.stringify({ destination: email, purpose: "verify_email", code: invalidOtpCode }),
   });
   assert.equal(wrongOtp.status, 400);
 

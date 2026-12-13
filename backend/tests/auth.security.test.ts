@@ -33,7 +33,7 @@ test("access tokens bind customer and session, and reject tampering or expiry", 
   };
   const token = createAccessToken(identity, secret, 1_800_000_000);
   assert.deepEqual(verifyAccessToken(token, secret, 1_800_000_001), identity);
-  assert.throws(() => verifyAccessToken(token, secret, 1_800_000_901), /expired or invalid/i);
+  assert.throws(() => verifyAccessToken(token, secret, 1_800_000_901), /sign in again/i);
   assert.throws(() => verifyAccessToken(`${token.slice(0, -1)}x`, secret, 1_800_000_001), /valid access token/i);
 });
 
