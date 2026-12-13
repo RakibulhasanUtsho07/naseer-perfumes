@@ -29,8 +29,8 @@ test("Owner and Manager coupon management validates campaigns and audits every m
 
   context.after(async () => {
     if (cleanup.couponId) {
-      await database.query("DELETE FROM admin_audit_logs WHERE resource_id = $1", [cleanup.cleanup.couponId]);
-      await database.query("DELETE FROM coupons WHERE id = $1", [cleanup.cleanup.couponId]);
+      await database.query("DELETE FROM admin_audit_logs WHERE resource_id = $1", [cleanup.couponId]);
+      await database.query("DELETE FROM coupons WHERE id = $1", [cleanup.couponId]);
     }
     if (cleanup.ownerId) {
       await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [cleanup.ownerId]);
@@ -102,7 +102,7 @@ test("Owner and Manager coupon management validates campaigns and audits every m
   });
   assert.equal(create.status, 201);
   const createPayload = await create.json() as { data: { coupon: { id: string; code: string; totalUses: number; isActive: boolean } } };
-  cleanup.cleanup.couponId = createPayload.data.coupon.id;
+  cleanup.couponId = createPayload.data.coupon.id;
   assert.equal(createPayload.data.coupon.code, code);
   assert.equal(createPayload.data.coupon.totalUses, 0);
   assert.equal(createPayload.data.coupon.isActive, true);
@@ -129,14 +129,14 @@ test("Owner and Manager coupon management validates campaigns and audits every m
   assert.equal(listPayload.data.coupons[0]?.maximumUses, 10);
   assert.equal(listPayload.data.coupons[0]?.totalUses, 0);
 
-  const invalidWindow = await fetch(base + "/api/v1/admin/coupons/" + cleanup.cleanup.couponId, {
+  const invalidWindow = await fetch(base + "/api/v1/admin/coupons/" + cleanup.couponId, {
     method: "PATCH",
     headers: { ...jsonHeaders, ...auth },
     body: JSON.stringify({ startsAt: new Date(Date.now() + 172_800_000).toISOString() }),
   });
   assert.equal(invalidWindow.status, 400);
 
-  const update = await fetch(base + "/api/v1/admin/coupons/" + cleanup.cleanup.couponId, {
+  const update = await fetch(base + "/api/v1/admin/coupons/" + cleanup.couponId, {
     method: "PATCH",
     headers: { ...jsonHeaders, ...auth },
     body: JSON.stringify({ discountValue: 25, perCustomerLimit: 3 }),
@@ -146,7 +146,7 @@ test("Owner and Manager coupon management validates campaigns and audits every m
   assert.equal(updatePayload.data.coupon.discountValue, "25");
   assert.equal(updatePayload.data.coupon.perCustomerLimit, 3);
 
-  const disable = await fetch(base + "/api/v1/admin/coupons/" + cleanup.cleanup.couponId, {
+  const disable = await fetch(base + "/api/v1/admin/coupons/" + cleanup.couponId, {
     method: "PATCH",
     headers: { ...jsonHeaders, ...auth },
     body: JSON.stringify({ isActive: false }),
