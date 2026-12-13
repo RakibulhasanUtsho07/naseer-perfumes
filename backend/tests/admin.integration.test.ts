@@ -236,6 +236,7 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
   assert.deepEqual(audit.rows.map((row) => row.action), [
     "owner_bootstrapped",
     "admin_login",
+    "checkout_settings_updated",
     "admin_logout",
   ]);
 });
