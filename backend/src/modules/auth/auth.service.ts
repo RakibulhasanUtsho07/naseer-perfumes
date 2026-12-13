@@ -444,24 +444,43 @@ export async function loginCustomer(
   await database.query("DELETE FROM auth_login_attempt_buckets WHERE bucket_key = $1", [key]);
 
   const refreshToken = generateRefreshToken();
-  const sessionResult = await database.query<{ id: string } & QueryResultRow>(`
-    INSERT INTO customer_sessions (
-      customer_id, refresh_token_hash, expires_at, user_agent_hash, ip_hash
-    )
-    VALUES ($1, $2, NOW() + ($3::INT * INTERVAL '1 day'), $4, $5)
-    RETURNING id
-  `, [
-    customer.id,
-    hashOpaqueToken(refreshToken),
-    SESSION_TTL_DAYS,
-    metadataHash(config.OTP_HASH_SECRET, metadata.userAgent, "user-agent"),
-    metadataHash(config.OTP_HASH_SECRET, metadata.ipAddress, "ip-address"),
-  ]);
-  const sessionId = sessionResult.rows[0]?.id;
-  if (!sessionId) throw new Error("Database did not return the customer session.");
+  // Serialize session creation with admin account blocking. If the block wins
+  // the customer-row lock, this login re-check sees the blocked status; if login
+  // wins, the subsequent block transaction revokes the newly created session.
+  const session = await inTransaction(database, async (client) => {
+    const currentResult = await client.query<CustomerRow>(`
+      SELECT id, full_name, email, phone_e164, password_hash, status, email_verified_at, phone_verified_at
+      FROM customers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE
+    `, [customer.id]);
+    const current = currentResult.rows[0];
+    const contactVerified = current
+      ? contact.channel === "email"
+        ? current.email_verified_at !== null
+        : current.phone_verified_at !== null
+      : false;
+    if (!current || current.status !== "active" || !contactVerified) {
+      throw new ApiError(401, "INVALID_CREDENTIALS", "The email/phone or password is incorrect.");
+    }
+    const created = await client.query<{ id: string } & QueryResultRow>(`
+      INSERT INTO customer_sessions (
+        customer_id, refresh_token_hash, expires_at, user_agent_hash, ip_hash
+      )
+      VALUES ($1, $2, NOW() + ($3::INT * INTERVAL '1 day'), $4, $5)
+      RETURNING id
+    `, [
+      current.id,
+      hashOpaqueToken(refreshToken),
+      SESSION_TTL_DAYS,
+      metadataHash(config.OTP_HASH_SECRET, metadata.userAgent, "user-agent"),
+      metadataHash(config.OTP_HASH_SECRET, metadata.ipAddress, "ip-address"),
+    ]);
+    const sessionId = created.rows[0]?.id;
+    if (!sessionId) throw new Error("Database did not return the customer session.");
+    return { customer: current, sessionId };
+  });
 
   return {
-    ...authResult(customer, sessionId, config),
+    ...authResult(session.customer, session.sessionId, config),
     refreshToken,
     refreshExpiresIn: SESSION_TTL_DAYS * 24 * 60 * 60,
   };

@@ -25,7 +25,7 @@
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
 | B-08 | Courier adapter, consignment creation, tracking callbacks, COD remittance and reverse shipment | Schema foundation only; courier agreement and API credentials required |
 | B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Schema foundation only |
-| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment and coupon management APIs implemented; customer/content APIs, analytics and export remain open |
+| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment, coupon and customer management APIs implemented; content APIs, analytics and export remain open |
 | B-11 | Security hardening, backup/restore drills, observability, load testing, OWASP testing and production deployment runbook | Not started |
 
 ## SRS traceability and current gaps
@@ -105,3 +105,13 @@ The current B-01/B-02/B-03/B-04/B-05/B-06 foundation still does not authorize pr
 - `PATCH /api/v1/admin/coupons/:couponId` updates campaign terms or deactivates a coupon. Hard deletion and direct changes to `total_uses` are not exposed.
 - Code uniqueness, percentage bounds, date ordering and usage-cap consistency are validated. Every create/update is written with an admin audit event in the same transaction.
 - Checkout remains authoritative: it locks the coupon row, enforces date/minimum/usage limits and increments usage plus the redemption record within the order transaction. No frontend coupon dashboard or email campaign delivery is included in this API slice.
+
+
+## Admin customer management
+
+- Owner and Manager can search/filter customers with bounded pagination through `GET /api/v1/admin/customers`; `GET /api/v1/admin/customers/:customerId` returns safe profile and aggregate order metrics only.
+- Password hashes, refresh-token hashes, OTP challenges and access credentials are never selected for admin responses.
+- `PATCH /api/v1/admin/customers/:customerId/status` can block or reactivate a customer. Blocking and revoking every active session commit with the audit event in one transaction.
+- A pending/unverified customer cannot be activated by an admin; at least one email or phone verification timestamp is required.
+- Customer login session creation locks and re-checks the customer row in the same transaction. This serializes login against admin blocking so a concurrent login cannot leave a fresh session alive after a block.
+- Customer deletion, address inspection, direct password changes, and customer-facing UI are not included in this API slice.
