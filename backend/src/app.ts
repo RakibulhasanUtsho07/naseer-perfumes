@@ -19,6 +19,7 @@ import type { OtpDelivery } from "./modules/auth/auth.service.js";
 import { createAdminAuthRouter } from "./modules/admin/admin.routes.js";
 import { createAdminTeamRouter } from "./modules/admin/team.routes.js";
 import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
+import { createAdminSettingsRouter } from "./modules/admin/settings.routes.js";
 import { createCustomerAddressRouter } from "./modules/account/address.routes.js";
 
 export function createApp(dependencies: {
@@ -66,6 +67,7 @@ export function createApp(dependencies: {
   app.use("/api/v1/auth", createAuthRouter(database, config, otpDelivery));
   app.use("/api/v1/account", createCustomerAddressRouter(database, config));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
+  app.use("/api/v1/admin/settings", createAdminSettingsRouter(database, config));
   app.use("/api/v1/admin/team", createAdminTeamRouter(database, config));
   app.use("/api/v1/cart", createCartRouter(database));
   app.use("/api/v1/orders", createCheckoutRouter(database, config));
