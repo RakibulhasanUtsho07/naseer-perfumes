@@ -20,6 +20,7 @@ import { createAdminAuthRouter } from "./modules/admin/admin.routes.js";
 import { createAdminTeamRouter } from "./modules/admin/team.routes.js";
 import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
 import { createAdminSettingsRouter } from "./modules/admin/settings.routes.js";
+import { createAdminOrdersRouter } from "./modules/admin/orders.routes.js";
 import { createCustomerAddressRouter } from "./modules/account/address.routes.js";
 import { createCustomerOrderRouter } from "./modules/account/orders.routes.js";
 
@@ -60,6 +61,7 @@ export function createApp(dependencies: {
           adminAuth: "/api/v1/admin/auth",
           adminTeam: "/api/v1/admin/team",
           adminSettings: "/api/v1/admin/settings",
+          adminOrders: "/api/v1/admin/orders",
           orders: "/api/v1/orders",
         },
       },
@@ -71,6 +73,7 @@ export function createApp(dependencies: {
   app.use("/api/v1/account/orders", createCustomerOrderRouter(database, config));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
   app.use("/api/v1/admin/settings", createAdminSettingsRouter(database, config));
+  app.use("/api/v1/admin/orders", createAdminOrdersRouter(database, config));
   app.use("/api/v1/admin/team", createAdminTeamRouter(database, config));
   app.use("/api/v1/cart", createCartRouter(database));
   app.use("/api/v1/orders", createCheckoutRouter(database, config));
