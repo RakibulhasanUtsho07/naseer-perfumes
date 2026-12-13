@@ -20,13 +20,13 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
   const username = "qa-owner-" + suffix;
   const email = "qa-owner-" + suffix + "@example.test";
   const password = ["QA", "owner", "test", suffix, "2026"].join("-");
-  let adminId: string | undefined;
+  const cleanup = { adminId: undefined as string | undefined };
   const server = createServer(createApp({ config, database, logger }));
 
   context.after(async () => {
-    if (adminId) {
-      await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [adminId]);
-      await database.query("DELETE FROM admin_users WHERE id = $1", [adminId]);
+    if (cleanup.adminId) {
+      await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [cleanup.adminId]);
+      await database.query("DELETE FROM admin_users WHERE id = $1", [cleanup.adminId]);
     }
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
@@ -37,7 +37,7 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
 
   assert.deepEqual(await runMigrations(database), []);
   const owner = await bootstrapInitialOwner(database, { username, email, password });
-  adminId = owner.id;
+  cleanup.adminId = owner.id;
   assert.equal(owner.role, "owner");
 
   await assert.rejects(
@@ -136,7 +136,7 @@ test("one-time owner bootstrap and admin sessions enforce role, audience and rev
 
   const audit = await database.query<{ action: string } & import("pg").QueryResultRow>(
     "SELECT action FROM admin_audit_logs WHERE admin_user_id = $1 ORDER BY created_at",
-    [adminId],
+    [cleanup.adminId],
   );
   assert.deepEqual(audit.rows.map((row) => row.action), [
     "owner_bootstrapped",
