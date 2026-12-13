@@ -99,7 +99,7 @@ function mockApi(role) {
       }
       if (pathName === "/admin/auth/logout" && method === "POST") {
         state.validSession = false;
-        return route.fulfill({ status: 204, headers: { "Set-Cookie": "naseer_admin_refresh=; Path=/api/v1/admin/auth/refresh; HttpOnly; SameSite=Lax; Max-Age=0" }, body: "" });
+        return route.fulfill({ status: 204, headers: { "Set-Cookie": "naseer_admin_refresh=; Path=/api/v1/admin/auth/refresh; HttpOnly; SameSite=Lax; Max-Age=0" } });
       }
       if (pathName === "/admin/analytics/overview") return json(200, {
         range: { from: "2026-12-01", to: "2026-12-13", days: 13 },
@@ -193,8 +193,6 @@ try {
   assert.ok(refreshCookie, "Owner login did not set the admin refresh cookie.");
   assert.equal(refreshCookie.httpOnly, true, "Admin refresh cookie must be HttpOnly.");
   assert.equal(refreshCookie.path, "/api/v1/admin/auth/refresh");
-  assert.ok(ownerPage.locator('.admin-nav-link[href="/admin/team"]'));
-  assert.ok(ownerPage.locator('.admin-nav-link[href="/admin/settings"]'));
   assert.equal(await ownerPage.locator('.admin-nav-link[href="/admin/team"]').count(), 1);
   assert.equal(await ownerPage.locator('.admin-nav-link[href="/admin/settings"]').count(), 1);
 
