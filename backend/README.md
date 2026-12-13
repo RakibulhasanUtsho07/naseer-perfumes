@@ -79,6 +79,8 @@ Immediately after the command succeeds, remove the bootstrap username/email/pass
 - `POST /api/v1/admin/auth/refresh` — rotate the separate admin HttpOnly cookie; requires `X-Admin-Refresh-Request: 1`.
 - `GET /api/v1/admin/auth/me` — resolve the active Owner/Manager and database session.
 - `POST /api/v1/admin/auth/logout` — revoke the current admin session.
+- `GET /api/v1/admin/settings/checkout` — Owner-only read of shipping/tax/COD settings.
+- `PUT /api/v1/admin/settings/checkout` — Owner-only update of checkout settings with an audit event.
 
 All monetary values are integer paisa (BDT × 100). Convert paisa to display Taka in the frontend adapter; do not use floating-point arithmetic for backend money calculations.
 
