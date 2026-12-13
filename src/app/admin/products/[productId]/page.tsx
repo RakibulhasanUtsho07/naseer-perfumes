@@ -61,6 +61,9 @@ export default function AdminProductDetailPage() {
   const [newComparePrice, setNewComparePrice] = useState("");
   const [newDefault, setNewDefault] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploadAltEn, setUploadAltEn] = useState("");
+  const [uploadAltBn, setUploadAltBn] = useState("");
   const [imageAltEn, setImageAltEn] = useState("");
   const [imageAltBn, setImageAltBn] = useState("");
   const [loading, setLoading] = useState(true);
@@ -189,6 +192,40 @@ export default function AdminProductDetailPage() {
     }
   }
 
+  async function uploadPrimaryImage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!imageFile) {
+      setError("Choose an image file before uploading.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await request<{ media: Media }>("/admin/catalog/products/" + productId + "/media/upload", {
+        method: "PUT",
+        body: imageFile,
+        contentType: imageFile.type,
+        headers: {
+          "X-Image-Alt-En": uploadAltEn.trim(),
+          "X-Image-Alt-Bn": uploadAltBn.trim(),
+        },
+      });
+      setMedia((current) => [
+        ...current.map((item) => item.asset_kind === "image" ? { ...item, is_primary: false } : item),
+        result.media,
+      ]);
+      setImageFile(null);
+      setUploadAltEn("");
+      setUploadAltBn("");
+      setMessage("Image uploaded and registered as the primary product image.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Image upload failed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function addPrimaryImage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -284,13 +321,23 @@ export default function AdminProductDetailPage() {
       </section>
 
       <section className="admin-form-panel">
-        <div className="admin-form-heading"><h3>Product media</h3><p>The current API registers external HTTPS URLs only. Direct file upload is not configured until an approved object-storage provider and credentials are supplied.</p></div>
+        <div className="admin-form-heading"><h3>Product media</h3><p>Upload a JPEG, PNG, WebP or AVIF image directly. The backend validates the file and sends it to the configured private S3-compatible storage service.</p></div>
         <div className="admin-detail-grid">
           {media.filter((item) => item.is_active).map((item) => <div key={item.id} className="admin-detail-item">
             {item.asset_kind === "image" ? <img src={item.url} alt={item.alt_text_en || ""} style={{ width: "100%", height: 150, objectFit: "contain", background: "#f8f6f0" }} /> : <PackageCheck size={24} />}
             <span>{item.asset_kind}{item.is_primary ? " · primary" : ""}</span><strong>{item.alt_text_en || item.url}</strong>
           </div>)}
         </div>
+        <form className="admin-data-form" onSubmit={uploadPrimaryImage}>
+          <label className="admin-field-label admin-field-full">Upload product image
+            <input key={imageFile ? imageFile.name + imageFile.size : "empty-file"} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <label className="admin-field-label">Upload alt text (English)<input required minLength={4} maxLength={300} value={uploadAltEn} onChange={(e) => setUploadAltEn(e.target.value)} /></label>
+          <label className="admin-field-label">Upload alt text (Bangla)<input maxLength={300} value={uploadAltBn} onChange={(e) => setUploadAltBn(e.target.value)} /></label>
+          <div className="admin-data-form-actions"><button className="admin-primary-button" type="submit" disabled={saving || !imageFile}><ImagePlus size={15} />{saving ? "Uploading…" : "Upload and set primary image"}</button></div>
+        </form>
+        <div className="admin-form-heading"><h3>Or register an existing HTTPS image</h3><p>Use this for images already hosted on a trusted public CDN.</p></div>
         <form className="admin-data-form" onSubmit={addPrimaryImage}>
           <label className="admin-field-label admin-field-full">New primary image HTTPS URL<input type="url" required pattern="https://.*" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://cdn.example.com/perfume.webp" /></label>
           <label className="admin-field-label">Alt text (English)<input required minLength={4} maxLength={300} value={imageAltEn} onChange={(e) => setImageAltEn(e.target.value)} /></label>

@@ -527,30 +527,32 @@ export function createAdminCatalogRouter(
       const objectKey = "products/" + productId + "/" + randomUUID() + "." + extension;
       const publicBase = config.MEDIA_PUBLIC_BASE_URL.endsWith("/") ? config.MEDIA_PUBLIC_BASE_URL : config.MEDIA_PUBLIC_BASE_URL + "/";
       const publicUrl = new URL(objectKey.split("/").map(encodeURIComponent).join("/"), publicBase).toString();
-
-      await transaction(db, async (client) => {
-        const product = await client.query(
-          "SELECT id FROM products WHERE id=$1 AND deleted_at IS NULL AND status<>'archived' FOR UPDATE", [productId]);
-        if (!product.rows[0]) throw new ApiError(404, "PRODUCT_NOT_FOUND", "The product was not found.");
-        await mediaStorage.putObject({ key: objectKey, body: bytes, contentType });
-        try {
+      let objectUploaded = false;
+      try {
+        const media = await transaction(db, async (client) => {
+          const product = await client.query(
+            "SELECT id FROM products WHERE id=$1 AND deleted_at IS NULL AND status<>'archived' FOR UPDATE", [productId]);
+          if (!product.rows[0]) throw new ApiError(404, "PRODUCT_NOT_FOUND", "The product was not found.");
+          await mediaStorage.putObject({ key: objectKey, body: bytes, contentType });
+          objectUploaded = true;
           await client.query("UPDATE product_media SET is_primary=FALSE WHERE product_id=$1 AND asset_kind='image' AND is_active=TRUE", [productId]);
           const inserted = await client.query(
             "INSERT INTO product_media (product_id,asset_kind,url,alt_text_en,alt_text_bn,mime_type,is_primary,position) " +
             "VALUES ($1,'image',$2,$3,$4,$5,TRUE,0) " +
             "RETURNING id,asset_kind::TEXT AS asset_kind,url,alt_text_en,alt_text_bn,mime_type,is_primary,is_active,position",
             [productId, publicUrl, alt.data.english, alt.data.bangla ?? null, contentType]);
-          const media = inserted.rows[0];
-          if (!media) throw new Error("Uploaded product media was not registered.");
-          await audit(client, actor.admin.id, "product_media_uploaded", "product_media", media.id, {
+          const mediaRow = inserted.rows[0];
+          if (!mediaRow) throw new Error("Uploaded product media was not registered.");
+          await audit(client, actor.admin.id, "product_media_uploaded", "product_media", mediaRow.id, {
             productId, objectKey, contentType, sizeBytes: bytes.length,
           });
-          res.status(201).json({ data: { media } });
-        } catch (error) {
-          await mediaStorage.deleteObject(objectKey).catch(() => undefined);
-          throw error;
-        }
-      });
+          return mediaRow;
+        });
+        res.status(201).json({ data: { media } });
+      } catch (error) {
+        if (objectUploaded) await mediaStorage.deleteObject(objectKey).catch(() => undefined);
+        throw error;
+      }
     },
   );
 

@@ -12,7 +12,7 @@ export type AdminIdentity = {
   role: "owner" | "manager";
 };
 
-type ApiOptions = Omit<RequestInit, "body"> & { body?: unknown };
+type ApiOptions = Omit<RequestInit, "body"> & { body?: unknown; contentType?: string };
 type AuthContextValue = {
   admin: AdminIdentity | null;
   status: "loading" | "authenticated" | "unauthenticated";
@@ -119,16 +119,32 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const request = useCallback(async <T,>(path: string, options: ApiOptions = {}): Promise<T> => {
     if (!API_BASE) throw new Error("Admin API URL is not configured. Set NEXT_PUBLIC_API_BASE_URL first.");
     const execute = async () => {
-      const headers = new Headers(options.headers);
+      const { body: requestBody, contentType, ...requestOptions } = options;
+      const headers = new Headers(requestOptions.headers);
       headers.set("Accept", "application/json");
-      if (options.body !== undefined) headers.set("Content-Type", "application/json");
+      let body: BodyInit | undefined;
+      if (requestBody !== undefined) {
+        if (typeof Blob !== "undefined" && requestBody instanceof Blob) {
+          body = requestBody;
+          headers.set("Content-Type", contentType || requestBody.type || "application/octet-stream");
+        } else if (typeof FormData !== "undefined" && requestBody instanceof FormData) {
+          body = requestBody;
+          if (contentType) headers.set("Content-Type", contentType);
+        } else if (typeof requestBody === "string") {
+          body = requestBody;
+          if (contentType) headers.set("Content-Type", contentType);
+        } else {
+          body = JSON.stringify(requestBody);
+          headers.set("Content-Type", contentType || "application/json");
+        }
+      }
       if (accessToken.current) headers.set("Authorization", "Bearer " + accessToken.current);
       const response = await fetch(API_BASE + "/api/v1" + path, {
-        ...options,
+        ...requestOptions,
         headers,
         credentials: "include",
         cache: "no-store",
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body,
       });
       const payload = response.status === 204 ? null : await response.json().catch(() => null) as ApiEnvelope<T> | null;
       return { response, payload };
