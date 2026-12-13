@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(4_000),
+  DATABASE_URL: z.string().url().refine(
+    (value) => value.startsWith("postgres://") || value.startsWith("postgresql://"),
+    "must be a PostgreSQL connection URL",
+  ),
+  DATABASE_SSL_MODE: z.enum(["disable", "verify-full"]).default("disable"),
+  CORS_ORIGINS: z.string().default("http://localhost:3000")
+    .transform((value) => value.split(",").map((origin) => origin.trim()).filter(Boolean)),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
+  RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(100_000).default(120),
+  LOG_LEVEL: z.enum(["silent", "error", "warn", "info"]).default("info"),
+}).superRefine((value, context) => {
+  if (new Set(value.CORS_ORIGINS).size !== value.CORS_ORIGINS.length) {
+    context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: "duplicate origins are not allowed" });
+  }
+  if (value.CORS_ORIGINS.length === 0) {
+    context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: "at least one exact origin is required" });
+  }
+  for (const origin of value.CORS_ORIGINS) {
+    try {
+      const parsed = new URL(origin);
+      if (parsed.origin !== origin || !["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) {
+        throw new Error("invalid origin");
+      }
+      if (value.NODE_ENV === "production" && (parsed.protocol !== "https:" || ["localhost", "127.0.0.1"].includes(parsed.hostname))) {
+        throw new Error("production origins must be public HTTPS origins");
+      }
+    } catch {
+      context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: `invalid origin: ${origin}` });
+    }
+  }
+  if (value.NODE_ENV === "production" && value.DATABASE_SSL_MODE !== "verify-full") {
+    context.addIssue({ code: "custom", path: ["DATABASE_SSL_MODE"], message: "production requires verified database TLS" });
+  }
+});
+
+export type AppConfig = z.infer<typeof schema>;
+
+export function parseConfig(environment: Record<string, string | undefined>): AppConfig {
+  const result = schema.safeParse(environment);
+  if (!result.success) {
+    const summary = result.error.issues
+      .map((issue) => `${issue.path.join(".") || "environment"}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`Invalid backend configuration: ${summary}`);
+  }
+  return result.data;
+}
+
+export function loadConfig(): AppConfig {
+  return parseConfig(process.env);
+}

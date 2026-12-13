@@ -1,0 +1,50 @@
+import express, { type Express } from "express";
+import helmet from "helmet";
+import type { Pool } from "pg";
+
+import type { AppConfig } from "./config/env.js";
+import { createErrorHandler, createCorsMiddleware, createDatabaseRateLimiter, createRequestContext, notFoundHandler } from "./http/middleware.js";
+import type { Logger } from "./observability/logger.js";
+import { createHealthRouter } from "./modules/health.routes.js";
+import { createCatalogRouter } from "./modules/catalog.routes.js";
+
+export function createApp(dependencies: {
+  config: AppConfig;
+  database: Pick<Pool, "query">;
+  logger: Logger;
+}): Express {
+  const { config, database, logger } = dependencies;
+  const app = express();
+
+  app.disable("x-powered-by");
+  app.set("trust proxy", config.TRUST_PROXY_HOPS);
+  app.use(createRequestContext(logger));
+  app.use(helmet());
+  app.use(createCorsMiddleware(config));
+
+  // Liveness deliberately does not depend on PostgreSQL.
+  app.use("/health", createHealthRouter(database));
+
+  app.use("/api/v1", createDatabaseRateLimiter(database, config));
+  app.use(express.json({ limit: "32kb", strict: true }));
+
+  app.get("/api/v1", (_request, response) => {
+    response.json({
+      data: {
+        service: "naseer-perfumes-api",
+        version: "1",
+        endpoints: {
+          health: "/health/live",
+          readiness: "/health/ready",
+          categories: "/api/v1/categories",
+          products: "/api/v1/products",
+        },
+      },
+    });
+  });
+
+  app.use("/api/v1", createCatalogRouter(database));
+  app.use(notFoundHandler);
+  app.use(createErrorHandler(logger));
+  return app;
+}
