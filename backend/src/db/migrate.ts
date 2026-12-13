@@ -78,7 +78,7 @@ async function main(): Promise<void> {
 
   try {
     const migrations = await runMigrations(pool);
-    logger.info({ migrationCount: migrations.length, migrations }, "database_migrations_complete");
+    logger.info({ migrationCount: migrations.length, migrations: migrations.join(",") }, "database_migrations_complete");
   } catch (error) {
     logger.error({ errorName: error instanceof Error ? error.name : "UnknownError" }, "database_migration_failed");
     process.exitCode = 1;
