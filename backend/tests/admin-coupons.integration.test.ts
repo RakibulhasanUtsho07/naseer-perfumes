@@ -36,6 +36,9 @@ test("Owner and Manager coupon management validates campaigns and audits every m
       await database.query("DELETE FROM admin_audit_logs WHERE admin_user_id = $1", [cleanup.ownerId]);
       await database.query("DELETE FROM admin_users WHERE id = $1", [cleanup.ownerId]);
     }
+    // Integration files reuse the loopback IP; clear this test-only shared bucket
+    // so one suite cannot rate-limit unrelated suites in the same ephemeral database.
+    await database.query("DELETE FROM api_rate_limit_buckets");
     if (server.listening) {
       await new Promise<void>((resolve, reject) => {
         server.close((error) => error ? reject(error) : resolve());
