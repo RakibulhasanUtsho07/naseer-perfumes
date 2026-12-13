@@ -71,6 +71,10 @@ Immediately after the command succeeds, remove the bootstrap username/email/pass
 - `POST /api/v1/auth/refresh` — rotate the customer HttpOnly refresh cookie; requires `X-Refresh-Request: 1`.
 - `GET /api/v1/auth/me` — resolve current customer from a bearer access token.
 - `POST /api/v1/auth/logout` — revoke the current customer session.
+- `GET /api/v1/account/addresses` — list addresses owned by the authenticated customer.
+- `POST /api/v1/account/addresses` — add a Bangladesh delivery address; the first address becomes the default automatically.
+- `PATCH /api/v1/account/addresses/:addressId` — update an owned address or atomically change the default.
+- `DELETE /api/v1/account/addresses/:addressId` — delete an owned address and promote another address if the default was removed.
 - `POST /api/v1/admin/auth/login` — admin sign-in by username or email.
 - `POST /api/v1/admin/auth/refresh` — rotate the separate admin HttpOnly cookie; requires `X-Admin-Refresh-Request: 1`.
 - `GET /api/v1/admin/auth/me` — resolve the active Owner/Manager and database session.
@@ -116,4 +120,4 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 
 ## Not production-ready yet
 
-The backend has the API, catalogue read, guest cart, customer auth, initial admin auth/Owner bootstrap and a COD-only checkout/order foundation. Owner-controlled checkout settings management, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, customer address APIs, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
+The backend has the API, catalogue read, guest cart, customer auth, initial admin auth/Owner bootstrap and a COD-only checkout/order foundation. Owner-controlled checkout settings management, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, admin product/inventory/order/customer/coupon CRUD, Manager invitation/deactivation, MFA, production OTP provider configuration, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, newsletter confirmation, analytics, account deletion/retention, backup/restore drills and OWASP testing remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
