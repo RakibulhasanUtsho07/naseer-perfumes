@@ -96,7 +96,7 @@ jobs:
       - name: Commit the bootstrapped lockfile after successful push validation
         if: github.event_name == 'push' && success()
         run: |
-          if ! git diff --quiet -- backend/package-lock.json; then
+          if [ -f backend/package-lock.json ] && [ -n "$(git status --porcelain -- backend/package-lock.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add backend/package-lock.json
