@@ -73,6 +73,47 @@ test("rejects duplicate origins and invalid ports", () => {
   );
 });
 
+test("requires the complete S3-compatible media storage configuration", () => {
+  assert.throws(() => parseConfig({
+    ...validDevelopmentConfig,
+    MEDIA_STORAGE_ENDPOINT: "https://account.r2.cloudflarestorage.com",
+    MEDIA_STORAGE_BUCKET: "naseer-media",
+  }), /configure the S3 endpoint, bucket, access key, secret key and public base URL together/);
+
+  const config = parseConfig({
+    ...validDevelopmentConfig,
+    MEDIA_STORAGE_ENDPOINT: "https://account.r2.cloudflarestorage.com",
+    MEDIA_STORAGE_REGION: "auto",
+    MEDIA_STORAGE_BUCKET: "naseer-media",
+    MEDIA_STORAGE_ACCESS_KEY_ID: "test-access-key",
+    MEDIA_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+    MEDIA_PUBLIC_BASE_URL: "https://cdn.example.test",
+    MEDIA_UPLOAD_MAX_BYTES: "4194304",
+  });
+  assert.equal(config.MEDIA_UPLOAD_MAX_BYTES, 4 * 1024 * 1024);
+  assert.equal(config.MEDIA_STORAGE_REGION, "auto");
+});
+
+test("rejects insecure production media endpoints and public URLs", () => {
+  const production = {
+    NODE_ENV: "production",
+    DATABASE_URL: "postgresql://user:pass@db.example.com:5432/store",
+    DATABASE_SSL_MODE: "verify-full",
+    AUTH_ACCESS_TOKEN_SECRET: "production-access-secret-that-is-different-and-long-enough",
+    OTP_HASH_SECRET: "production-otp-secret-also-different-and-long-enough-123",
+    CORS_ORIGINS: "https://store.example.com",
+    MEDIA_STORAGE_ENDPOINT: "http://storage.internal",
+    MEDIA_STORAGE_BUCKET: "naseer-media",
+    MEDIA_STORAGE_ACCESS_KEY_ID: "test-access-key",
+    MEDIA_STORAGE_SECRET_ACCESS_KEY: "test-secret-key",
+    MEDIA_PUBLIC_BASE_URL: "http://cdn.example.test",
+  };
+  assert.throws(() => parseConfig(production), /production media storage endpoints must use HTTPS/);
+  assert.throws(() => parseConfig({
+    ...production, MEDIA_STORAGE_ENDPOINT: "https://storage.example.test",
+  }), /production public media URLs must use HTTPS/);
+});
+
 test("one-time owner bootstrap requires all credentials and a strong password", () => {
   assert.throws(
     () => parseConfig({ ...validDevelopmentConfig, ADMIN_BOOTSTRAP_ENABLED: "true" }),

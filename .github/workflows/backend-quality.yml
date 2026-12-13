@@ -69,11 +69,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Generate lockfile on initial bootstrap
-        run: |
-          if [ ! -f backend/package-lock.json ]; then
-            npm install --prefix backend --package-lock-only --ignore-scripts --no-audit --no-fund
-          fi
+      - name: Refresh lockfile for pinned backend dependencies
+        run: npm install --prefix backend --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install exact locked dependencies
         run: npm ci --prefix backend

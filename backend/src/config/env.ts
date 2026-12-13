@@ -20,6 +20,13 @@ const schema = z.object({
   ADMIN_BOOTSTRAP_USERNAME: z.string().trim().min(3).max(80).optional(),
   ADMIN_BOOTSTRAP_EMAIL: z.string().trim().email().max(254).optional(),
   ADMIN_BOOTSTRAP_PASSWORD: z.string().min(16).max(128).optional(),
+  MEDIA_STORAGE_ENDPOINT: z.string().url().optional(),
+  MEDIA_STORAGE_REGION: z.string().trim().min(1).max(80).default("auto"),
+  MEDIA_STORAGE_BUCKET: z.string().trim().min(3).max(63).optional(),
+  MEDIA_STORAGE_ACCESS_KEY_ID: z.string().trim().min(1).max(256).optional(),
+  MEDIA_STORAGE_SECRET_ACCESS_KEY: z.string().min(1).max(256).optional(),
+  MEDIA_PUBLIC_BASE_URL: z.string().url().optional(),
+  MEDIA_UPLOAD_MAX_BYTES: z.coerce.number().int().min(1_048_576).max(20 * 1024 * 1024).default(8 * 1024 * 1024),
 }).superRefine((value, context) => {
   if (new Set(value.CORS_ORIGINS).size !== value.CORS_ORIGINS.length) {
     context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: "duplicate origins are not allowed" });
@@ -60,6 +67,27 @@ const schema = z.object({
       path: ["ADMIN_BOOTSTRAP_ENABLED"],
       message: "remove bootstrap credentials or explicitly enable the one-time bootstrap command",
     });
+  }
+  const mediaStorageFields = [
+    value.MEDIA_STORAGE_ENDPOINT, value.MEDIA_STORAGE_BUCKET, value.MEDIA_STORAGE_ACCESS_KEY_ID,
+    value.MEDIA_STORAGE_SECRET_ACCESS_KEY, value.MEDIA_PUBLIC_BASE_URL,
+  ];
+  const configuredMediaStorageFields = mediaStorageFields.filter(Boolean).length;
+  if (configuredMediaStorageFields !== 0 && configuredMediaStorageFields !== mediaStorageFields.length) {
+    context.addIssue({ code: "custom", path: ["MEDIA_STORAGE_ENDPOINT"],
+      message: "configure the S3 endpoint, bucket, access key, secret key and public base URL together" });
+  }
+  if (value.MEDIA_STORAGE_ENDPOINT && value.NODE_ENV === "production" && !value.MEDIA_STORAGE_ENDPOINT.startsWith("https://")) {
+    context.addIssue({ code: "custom", path: ["MEDIA_STORAGE_ENDPOINT"], message: "production media storage endpoints must use HTTPS" });
+  }
+  if (value.MEDIA_PUBLIC_BASE_URL && value.NODE_ENV === "production" && !value.MEDIA_PUBLIC_BASE_URL.startsWith("https://")) {
+    context.addIssue({ code: "custom", path: ["MEDIA_PUBLIC_BASE_URL"], message: "production public media URLs must use HTTPS" });
+  }
+  if (value.MEDIA_PUBLIC_BASE_URL) {
+    const publicUrl = new URL(value.MEDIA_PUBLIC_BASE_URL);
+    if (publicUrl.search || publicUrl.hash) {
+      context.addIssue({ code: "custom", path: ["MEDIA_PUBLIC_BASE_URL"], message: "public media base URL cannot include a query string or fragment" });
+    }
   }
   if (value.NODE_ENV === "production" && value.DATABASE_SSL_MODE !== "verify-full") {
     context.addIssue({ code: "custom", path: ["DATABASE_SSL_MODE"], message: "production requires verified database TLS" });

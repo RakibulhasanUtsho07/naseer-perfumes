@@ -1,10 +1,12 @@
-import { Router } from "express";
+import { raw, Router } from "express";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
 
 import type { AppConfig } from "../../config/env.js";
 import { ApiError, badRequest } from "../../http/errors.js";
 import { requireAdminRole } from "./admin.service.js";
+import { createS3MediaStorage, detectImageExtension, type MediaStorage } from "./media-storage.js";
 
 type DB = Pick<Pool, "query" | "connect">;
 type Tx = Pick<PoolClient, "query" | "release">;
@@ -134,7 +136,11 @@ async function requirePublishable(client: Tx, productId: string, product: {
   }
 }
 
-export function createAdminCatalogRouter(db: DB, config: AppConfig): Router {
+export function createAdminCatalogRouter(
+  db: DB,
+  config: AppConfig,
+  mediaStorage: MediaStorage | null = createS3MediaStorage(config),
+): Router {
   const router = Router();
 
   router.get("/categories", async (req, res) => {
@@ -494,6 +500,59 @@ export function createAdminCatalogRouter(db: DB, config: AppConfig): Router {
     });
     res.json({data:{media}});
   });
+
+  router.put(
+    "/products/:productId/media/upload",
+    raw({ type: "image/*", limit: config.MEDIA_UPLOAD_MAX_BYTES }),
+    async (req, res) => {
+      const actor = await requireAdminRole(db, config, req.header("authorization"), [...roles]);
+      if (!mediaStorage || !config.MEDIA_STORAGE_BUCKET || !config.MEDIA_PUBLIC_BASE_URL) {
+        throw new ApiError(503, "MEDIA_STORAGE_NOT_CONFIGURED", "Image uploads are unavailable until the Owner configures S3-compatible media storage.");
+      }
+      const productId = uuid(req.params.productId, "product ID");
+      const bytes = req.body;
+      if (!Buffer.isBuffer(bytes) || bytes.length === 0) throw badRequest("Upload a non-empty JPEG, PNG, WebP or AVIF image.");
+      if (bytes.length > config.MEDIA_UPLOAD_MAX_BYTES) throw new ApiError(413, "MEDIA_FILE_TOO_LARGE", "The image exceeds the configured upload limit.");
+      const contentType = (req.header("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+      const extension = detectImageExtension(contentType, bytes);
+      if (!extension) throw new ApiError(415, "MEDIA_TYPE_NOT_SUPPORTED", "The uploaded bytes must match JPEG, PNG, WebP or AVIF image content.");
+      const alt = z.object({
+        english: z.string().trim().min(4).max(300),
+        bangla: z.string().trim().max(300).nullable().optional(),
+      }).strict().safeParse({ english: req.header("x-image-alt-en"), bangla: req.header("x-image-alt-bn") ?? null });
+      if (!alt.success) throw badRequest("Provide image alt text in the X-Image-Alt-En header (4–300 characters).", {
+        fields: alt.error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })),
+      });
+
+      const objectKey = "products/" + productId + "/" + randomUUID() + "." + extension;
+      const publicBase = config.MEDIA_PUBLIC_BASE_URL.endsWith("/") ? config.MEDIA_PUBLIC_BASE_URL : config.MEDIA_PUBLIC_BASE_URL + "/";
+      const publicUrl = new URL(objectKey.split("/").map(encodeURIComponent).join("/"), publicBase).toString();
+
+      await transaction(db, async (client) => {
+        const product = await client.query(
+          "SELECT id FROM products WHERE id=$1 AND deleted_at IS NULL AND status<>'archived' FOR UPDATE", [productId]);
+        if (!product.rows[0]) throw new ApiError(404, "PRODUCT_NOT_FOUND", "The product was not found.");
+        await mediaStorage.putObject({ key: objectKey, body: bytes, contentType });
+        try {
+          await client.query("UPDATE product_media SET is_primary=FALSE WHERE product_id=$1 AND asset_kind='image' AND is_active=TRUE", [productId]);
+          const inserted = await client.query(
+            "INSERT INTO product_media (product_id,asset_kind,url,alt_text_en,alt_text_bn,mime_type,is_primary,position) " +
+            "VALUES ($1,'image',$2,$3,$4,$5,TRUE,0) " +
+            "RETURNING id,asset_kind::TEXT AS asset_kind,url,alt_text_en,alt_text_bn,mime_type,is_primary,is_active,position",
+            [productId, publicUrl, alt.data.english, alt.data.bangla ?? null, contentType]);
+          const media = inserted.rows[0];
+          if (!media) throw new Error("Uploaded product media was not registered.");
+          await audit(client, actor.admin.id, "product_media_uploaded", "product_media", media.id, {
+            productId, objectKey, contentType, sizeBytes: bytes.length,
+          });
+          res.status(201).json({ data: { media } });
+        } catch (error) {
+          await mediaStorage.deleteObject(objectKey).catch(() => undefined);
+          throw error;
+        }
+      });
+    },
+  );
 
   return router;
 }

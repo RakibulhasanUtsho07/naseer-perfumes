@@ -18,6 +18,7 @@
     "admin:bootstrap": "node --env-file=.env dist/modules/admin/bootstrap.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1189.0",
     "express": "5.3.0",
     "helmet": "9.0.0",
     "pg": "8.23.1",

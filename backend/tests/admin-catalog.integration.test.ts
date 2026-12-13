@@ -20,7 +20,14 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
   const managerUsername="qa-catalog-manager-"+suffix,managerEmail=managerUsername+"@example.test";
   const ownerPassword=["QA","catalog","owner",suffix,"2026"].join("-");
   const managerPassword=["QA","catalog","manager",suffix,"2026"].join("-");
-  const server=createServer(createApp({config,database,logger}));
+  const objects = new Map<string, { body: Buffer; contentType: string }>();
+  const mediaStorage = {
+    putObject: async (input: { key: string; body: Buffer; contentType: string }) => {
+      objects.set(input.key, { body: Buffer.from(input.body), contentType: input.contentType });
+    },
+    deleteObject: async (key: string) => { objects.delete(key); },
+  };
+  const server=createServer(createApp({config,database,logger,mediaStorage}));
   const cleanup={ownerId:undefined as string|undefined,managerId:undefined as string|undefined,categoryId:undefined as string|undefined,
     productId:undefined as string|undefined,variantId:undefined as string|undefined,mediaId:undefined as string|undefined};
 
@@ -94,12 +101,24 @@ test("Owner/Manager catalog publishing and inventory controls preserve catalogue
     headers:{...jsonHeaders,...auth},body:JSON.stringify({sku:"QA-SKU-"+suffix,pricePaisa:150000})});
   assert.equal(duplicateSku.status,409);
 
-  const mediaResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media",{method:"POST",
-    headers:{...jsonHeaders,...auth},body:JSON.stringify({assetKind:"image",url:"https://cdn.example.test/qa/"+suffix+".jpg",
-      altTextEn:"QA perfume bottle front",altTextBn:"কিউএ পারফিউম বোতলের সামনের অংশ",mimeType:"image/jpeg",isPrimary:true})});
+  const invalidUpload=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload",{method:"PUT",
+    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded bottle image"},body:Buffer.from("not-a-png")});
+  assert.equal(invalidUpload.status,415);
+  assert.equal(objects.size,0);
+
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/qT8AAAAASUVORK5CYII=","base64");
+  const mediaResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId+"/media/upload",{method:"PUT",
+    headers:{...auth,"Content-Type":"image/png","X-Image-Alt-En":"QA uploaded perfume bottle","X-Image-Alt-Bn":"কিউএ পারফিউম বোতল"},
+    body:png});
   assert.equal(mediaResponse.status,201);
-  const mediaPayload=await mediaResponse.json() as {data:{media:{id:string}}};
+  const mediaPayload=await mediaResponse.json() as {data:{media:{id:string;url:string;mime_type:string;is_primary:boolean}}};
   cleanup.mediaId=mediaPayload.data.media.id;
+  assert.equal(mediaPayload.data.media.mime_type,"image/png");
+  assert.equal(mediaPayload.data.media.is_primary,true);
+  assert.match(mediaPayload.data.media.url,/^https:\/\/cdn\.example\.test\/products\//);
+  assert.equal(objects.size,1);
+  assert.equal([...objects.values()][0]?.contentType,"image/png");
+  assert.deepEqual([...objects.values()][0]?.body,png);
 
   const detailResponse=await fetch(base+"/api/v1/admin/catalog/products/"+cleanup.productId,{headers:auth});
   assert.equal(detailResponse.status,200);

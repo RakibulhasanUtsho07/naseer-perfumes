@@ -85,6 +85,7 @@ Immediately after the command succeeds, remove the bootstrap username/email/pass
 - `GET /api/v1/admin/team` — Owner-only team roster; `POST /api/v1/admin/team/invitations` creates a one-time Manager invitation token; `DELETE` invitation/manager routes revoke invitations or deactivate a Manager and revoke sessions.
 - `POST /api/v1/admin/team/invitations/accept` — public one-time invitation acceptance with a 16–128 character password.
 - `GET /api/v1/admin/catalog/products/:productId` — authenticated product detail, variant and media workspace data.
+- `PUT /api/v1/admin/catalog/products/:productId/media/upload` — Owner/Manager-only raw image upload. The backend checks actual bytes, MIME signature and alt text, writes the object to S3-compatible storage, and registers it as the primary product image in PostgreSQL.
 - Admin catalog routes provide product/category creation and editing, publish/archive controls, variant pricing/availability, and media URL registration; inventory adjustments are separately audited.
 
 All monetary values are integer paisa (BDT × 100). Convert paisa to display Taka in the frontend adapter; do not use floating-point arithmetic for backend money calculations.
