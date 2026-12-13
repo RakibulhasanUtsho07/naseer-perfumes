@@ -111,7 +111,7 @@ export async function getCustomerOrder(
   const order = result.rows[0];
   if (!order) return null;
 
-  const [items, payments, shipments] = await Promise.all([
+  const [items, payments, shipments, statusHistory] = await Promise.all([
     database.query<{
       sku_snapshot: string;
       product_name_en_snapshot: string;
@@ -151,6 +151,17 @@ export async function getCustomerOrder(
       "FROM shipments WHERE order_id = $1 ORDER BY created_at DESC, id DESC",
       [order.id],
     ),
+    database.query<{
+      from_status: string | null;
+      to_status: string;
+      actor_type: string;
+      note: string | null;
+      created_at: Date;
+    } & QueryResultRow>(
+      "SELECT from_status::TEXT AS from_status, to_status::TEXT AS to_status, actor_type, note, created_at " +
+      "FROM order_status_history WHERE order_id = $1 ORDER BY created_at ASC, id ASC",
+      [order.id],
+    ),
   ]);
 
   return {
@@ -176,6 +187,12 @@ export async function getCustomerOrder(
       currency: payment.currency,
       paidAt: payment.paid_at,
       createdAt: payment.created_at,
+    })),
+    statusHistory: statusHistory.rows.map((event) => ({
+      fromStatus: event.from_status,
+      toStatus: event.to_status,
+      actorType: event.actor_type,
+      changedAt: event.created_at,
     })),
     shipments: shipments.rows.map((shipment) => ({
       courier: shipment.courier_provider,

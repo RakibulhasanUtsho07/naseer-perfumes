@@ -354,6 +354,12 @@ export async function createGuestCheckoutOrder(
         );
         const orderId = orderResult.rows[0]?.id;
         if (!orderId) throw new Error("Database did not return the created order.");
+        await client.query(
+          "INSERT INTO order_status_history " +
+          "(order_id, from_status, to_status, actor_type, note) " +
+          "VALUES ($1, NULL, 'pending', 'system', 'Order created at checkout')",
+          [orderId],
+        );
         const orderToken = createOrderAccessToken(config.OTP_HASH_SECRET, tokenHash, orderId);
         await client.query(
           "UPDATE orders SET guest_access_token_hash = $1 WHERE id = $2",
