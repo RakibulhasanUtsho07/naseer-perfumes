@@ -51,7 +51,8 @@ export function createCorsMiddleware(config: AppConfig): RequestHandler {
     response.vary("Origin");
     response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-    response.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization,X-Request-Id,Idempotency-Key,X-Cart-Token");
+    response.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization,X-Request-Id,Idempotency-Key,X-Cart-Token,X-Refresh-Request");
+    response.setHeader("Access-Control-Allow-Credentials", "true");
     response.setHeader("Access-Control-Max-Age", "600");
 
     if (request.method === "OPTIONS") {

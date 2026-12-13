@@ -14,13 +14,16 @@ import type { Logger } from "./observability/logger.js";
 import { createHealthRouter } from "./modules/health.routes.js";
 import { createCatalogRouter } from "./modules/catalog.routes.js";
 import { createCartRouter } from "./modules/cart/cart.routes.js";
+import { createAuthRouter } from "./modules/auth/auth.routes.js";
+import type { OtpDelivery } from "./modules/auth/auth.service.js";
 
 export function createApp(dependencies: {
   config: AppConfig;
   database: Pick<Pool, "query" | "connect">;
   logger: Logger;
+  otpDelivery?: OtpDelivery;
 }): Express {
-  const { config, database, logger } = dependencies;
+  const { config, database, logger, otpDelivery } = dependencies;
   const app = express();
 
   app.disable("x-powered-by");
@@ -46,11 +49,13 @@ export function createApp(dependencies: {
           categories: "/api/v1/categories",
           products: "/api/v1/products",
           cart: "/api/v1/cart",
+          auth: "/api/v1/auth",
         },
       },
     });
   });
 
+  app.use("/api/v1/auth", createAuthRouter(database, config, otpDelivery));
   app.use("/api/v1/cart", createCartRouter(database));
   app.use("/api/v1", createCatalogRouter(database));
   app.use(notFoundHandler);

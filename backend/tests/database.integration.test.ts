@@ -10,6 +10,7 @@ import { runMigrations } from "../src/db/migrate.js";
 import { createDatabasePool } from "../src/db/pool.js";
 import { createLogger } from "../src/observability/logger.js";
 import type { QueryResultRow } from "pg";
+import type { OtpDelivery, OtpDeliveryMessage } from "../src/modules/auth/auth.service.js";
 
 test("PostgreSQL migrations are repeatable and the public catalogue reads real rows", async (context) => {
   const config = loadConfig();
@@ -21,10 +22,14 @@ test("PostgreSQL migrations are repeatable and the public catalogue reads real r
   let categoryId: string | undefined;
   let productId: string | undefined;
   let cartId: string | undefined;
-  const server = createServer(createApp({ config, database, logger }));
+  let customerId: string | undefined;
+  const otpMessages: OtpDeliveryMessage[] = [];
+  const otpDelivery: OtpDelivery = { send: async (message) => { otpMessages.push(message); } };
+  const server = createServer(createApp({ config, database, logger, otpDelivery }));
 
   context.after(async () => {
     if (cartId) await database.query("DELETE FROM carts WHERE id = $1", [cartId]);
+    if (customerId) await database.query("DELETE FROM customers WHERE id = $1", [customerId]);
     if (productId) await database.query("DELETE FROM products WHERE id = $1", [productId]);
     if (categoryId) await database.query("DELETE FROM categories WHERE id = $1", [categoryId]);
     await new Promise<void>((resolve, reject) => {

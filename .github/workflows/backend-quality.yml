@@ -51,6 +51,8 @@ jobs:
       PORT: 4000
       DATABASE_URL: postgresql://naseer_app:test-only-local-password@127.0.0.1:5432/naseer_perfumes_test
       DATABASE_SSL_MODE: disable
+      AUTH_ACCESS_TOKEN_SECRET: ci-only-access-secret-keep-out-of-production-000000000000
+      OTP_HASH_SECRET: ci-only-otp-secret-keep-out-of-production-000000000000
       CORS_ORIGINS: http://localhost:3000
       TRUST_PROXY_HOPS: 0
       RATE_LIMIT_WINDOW_MS: 60000

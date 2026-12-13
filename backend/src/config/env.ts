@@ -8,6 +8,8 @@ const schema = z.object({
     "must be a PostgreSQL connection URL",
   ),
   DATABASE_SSL_MODE: z.enum(["disable", "verify-full"]).default("disable"),
+  AUTH_ACCESS_TOKEN_SECRET: z.string().min(32),
+  OTP_HASH_SECRET: z.string().min(32),
   CORS_ORIGINS: z.string().default("http://localhost:3000")
     .transform((value) => value.split(",").map((origin) => origin.trim()).filter(Boolean)),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
@@ -33,6 +35,12 @@ const schema = z.object({
     } catch {
       context.addIssue({ code: "custom", path: ["CORS_ORIGINS"], message: `invalid origin: ${origin}` });
     }
+  }
+  if (value.AUTH_ACCESS_TOKEN_SECRET === value.OTP_HASH_SECRET) {
+    context.addIssue({ code: "custom", path: ["OTP_HASH_SECRET"], message: "must be different from AUTH_ACCESS_TOKEN_SECRET" });
+  }
+  if (value.NODE_ENV === "production" && (value.AUTH_ACCESS_TOKEN_SECRET.startsWith("change-me") || value.OTP_HASH_SECRET.startsWith("change-me"))) {
+    context.addIssue({ code: "custom", path: ["AUTH_ACCESS_TOKEN_SECRET"], message: "production secrets must be replaced with independently generated values" });
   }
   if (value.NODE_ENV === "production" && value.DATABASE_SSL_MODE !== "verify-full") {
     context.addIssue({ code: "custom", path: ["DATABASE_SSL_MODE"], message: "production requires verified database TLS" });

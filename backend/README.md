@@ -22,28 +22,49 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Edit `backend\.env` and replace the sample password in both `POSTGRES_PASSWORD` and `DATABASE_URL` with the same long random local password before starting the database. Keep this file private.
+Before starting the database, replace the sample Postgres password in both `POSTGRES_PASSWORD` and `DATABASE_URL`. Generate two different random secrets of at least 32 characters for `AUTH_ACCESS_TOKEN_SECRET` and `OTP_HASH_SECRET`. Keep `backend\.env` private.
 
 The API listens on `http://localhost:4000`.
 
-## Endpoints in this foundation slice
+## Current endpoints
 
-- `GET /health/live` — process liveness; does not require PostgreSQL.
+- `GET /health/live` — process liveness; independent from PostgreSQL.
 - `GET /health/ready` — readiness check against PostgreSQL.
 - `GET /api/v1` — API discovery.
 - `GET /api/v1/categories` — active categories and published-product counts.
-- `GET /api/v1/products` — published products with pagination, category/family filters, price filters and sorting.
+- `GET /api/v1/products` — published catalogue with query, category, family, price, sort and pagination filters. Search includes fragrance note names and tags.
 - `GET /api/v1/products/:slug` — product detail, active variants, media and fragrance notes.
 - `POST /api/v1/cart` — create a 30-day guest cart and receive its one-time opaque token.
 - `GET /api/v1/cart` — read the cart using `X-Cart-Token`.
-- `POST /api/v1/cart/items` — add a product variant using the database price and live available stock.
+- `POST /api/v1/cart/items` — add a product variant using database price and current available stock.
 - `PATCH /api/v1/cart/items/:itemId` — update quantity after stock validation.
-- `DELETE /api/v1/cart/items/:itemId` — remove one item.
+- `DELETE /api/v1/cart/items/:itemId` — remove one cart item.
 - `DELETE /api/v1/cart` — clear the guest cart.
+- `POST /api/v1/auth/register` — create an unverified customer account.
+- `POST /api/v1/auth/otp/request` — request email/phone verification or password-reset code.
+- `POST /api/v1/auth/otp/verify` — verify a six-digit code; password reset also accepts `newPassword`.
+- `POST /api/v1/auth/login` — sign in using verified email or Bangladeshi mobile number and password.
+- `POST /api/v1/auth/refresh` — rotate the HttpOnly refresh cookie; requires `X-Refresh-Request: 1`.
+- `GET /api/v1/auth/me` — resolve current customer from a bearer access token.
+- `POST /api/v1/auth/logout` — revoke the current session.
 
-Catalogue filters: `q`, `category`, `family`, `minPricePaisa`, `maxPricePaisa`, `sort`, `page`, and `limit`. Sort values: `popular`, `newest`, `price_asc`, `price_desc`.
+All monetary values are integer paisa (BDT × 100). Convert paisa to display Taka in the frontend adapter; do not use floating-point arithmetic for backend money calculations.
 
-All prices are represented as integer paisa to avoid floating-point money errors. The API currency is fixed to BDT in this schema. Convert paisa to display Taka in the frontend adapter; do not multiply or divide money values with floating-point arithmetic in the backend.
+## Authentication and OTP delivery
+
+- Passwords use Node.js scrypt with a random salt and a versioned parameter string.
+- Access tokens are HMAC-SHA256 signed and expire after 15 minutes.
+- Refresh tokens are random opaque values; only hashes are stored in PostgreSQL. Refresh rotates the stored hash and old refresh tokens cannot be replayed.
+- Refresh tokens are delivered in an HttpOnly cookie. Production uses Secure + SameSite=None, exact-origin credentialed CORS and a required custom refresh header.
+- OTP codes and destinations are HMAC-hashed before storage. OTPs expire after 10 minutes, allow at most five verification attempts and have a per-destination request limit.
+- Password login failures are limited per IP + destination. Password reset revokes all existing customer sessions.
+- API logs never include request bodies, authorization headers, OTPs, cookies or tokens.
+
+The app currently has an injectable OTP delivery port but no configured email or SMS provider. Until a real provider is selected and credentials are deployed, OTP request endpoints correctly return `503 OTP_DELIVERY_NOT_CONFIGURED`; the backend does not pretend to send messages. Use the fake in-memory delivery adapter only in automated tests.
+
+## Guest cart guarantees
+
+Cart tokens are returned only once at creation and stored as hashes. Cart operations lock the cart row and variant row in PostgreSQL transactions, ignore client-supplied price, calculate totals from database price and reject quantities above the current available stock. Cart quantity is not a stock reservation; checkout must revalidate price and reserve inventory atomically.
 
 ## Database migrations
 
@@ -63,20 +84,6 @@ npm start
 
 Never edit an applied migration. Add a new numbered SQL migration for schema changes.
 
-## Security baseline
-
-- Exact CORS allowlist; no wildcard origins and no credentialed cross-origin cookies.
-- Production configuration requires verified database TLS and HTTPS browser origins.
-- Helmet security headers; Express fingerprinting disabled.
-- JSON payload cap (32 KB), request IDs and structured request logs.
-- PostgreSQL-backed rate limit shared across API replicas; only hashed client IP keys are stored.
-- Parameterized SQL for catalogue filters and cart operations.
-- Guest cart bearer tokens are returned once; only SHA-256 token hashes are stored, and cart reads are marked `no-store`.
-- Cart writes lock the cart and product variant in PostgreSQL transactions, use server-side prices and reject quantities above currently available stock.
-- API errors do not expose database messages, SQL, stack traces or secrets.
-- Order, payment and idempotency tables are designed to retain immutable price/address snapshots.
-- Do not store card numbers, card security codes, payment OTPs or raw gateway secrets in this application.
-
 ## Not production-ready yet
 
-This is an early backend foundation, not the completed e-commerce backend. Customer/admin authentication, OTP delivery, stock reservation/release, coupon validation, order lifecycle, checkout, payment gateway callbacks, courier integration, notifications, review moderation, analytics and data-deletion workflows remain staged work. Cart stock is checked when adding/updating an item but is not reserved until checkout; checkout must revalidate inventory and price in a database transaction. No payment or courier provider is claimed to be connected. Do not accept live orders through this API until those modules, production secrets, backups and end-to-end acceptance tests are complete.
+Customer authentication and guest cart foundations are implemented, but this is not the completed e-commerce backend. Real OTP delivery, admin authentication/authorization, admin CRUD, inventory reservation/release, coupons, transactional checkout/order lifecycle, payment gateway adapters/callback verification, courier APIs, notifications, review moderation, analytics, account deletion/retention and production backup/restore drills remain open. No payment or courier provider is claimed to be connected. Do not accept live orders or payments until those modules, provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.

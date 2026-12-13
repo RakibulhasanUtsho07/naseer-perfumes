@@ -50,6 +50,8 @@ const testConfig = (rateLimitMax = 120) => parseConfig({
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://naseer_app:local-password@localhost:5432/naseer_perfumes",
   DATABASE_SSL_MODE: "disable",
+  AUTH_ACCESS_TOKEN_SECRET: "test-only-access-secret-with-more-than-thirty-two-characters",
+  OTP_HASH_SECRET: "test-only-otp-secret-with-more-than-thirty-two-characters",
   CORS_ORIGINS: "http://localhost:3000",
   RATE_LIMIT_MAX: String(rateLimitMax),
 });
@@ -116,7 +118,9 @@ test("allowed CORS preflight receives explicit headers", async () => {
     });
     assert.equal(response.status, 204);
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
+    assert.equal(response.headers.get("access-control-allow-credentials"), "true");
     assert.match(response.headers.get("access-control-allow-methods") ?? "", /GET/);
+    assert.match(response.headers.get("access-control-allow-headers") ?? "", /X-Refresh-Request/);
   });
 });
 

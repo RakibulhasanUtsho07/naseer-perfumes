@@ -6,6 +6,8 @@ import { parseConfig } from "../src/config/env.js";
 const validDevelopmentConfig = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://naseer_app:local-password@localhost:5432/naseer_perfumes",
+  AUTH_ACCESS_TOKEN_SECRET: "test-only-access-secret-with-more-than-thirty-two-characters",
+  OTP_HASH_SECRET: "test-only-otp-secret-with-more-than-thirty-two-characters",
   CORS_ORIGINS: "http://localhost:3000",
 };
 
@@ -23,6 +25,8 @@ test("accepts production configuration only with verified TLS and HTTPS origins"
     NODE_ENV: "production",
     DATABASE_URL: "postgresql://user:pass@db.example.com:5432/store",
     DATABASE_SSL_MODE: "verify-full",
+    AUTH_ACCESS_TOKEN_SECRET: "production-access-secret-that-is-different-and-long-enough",
+    OTP_HASH_SECRET: "production-otp-secret-also-different-and-long-enough-123",
     CORS_ORIGINS: "https://naseer-perfumes.vercel.app,https://www.naseer-perfumes.com",
   });
   assert.equal(config.DATABASE_SSL_MODE, "verify-full");
@@ -41,6 +45,8 @@ test("rejects insecure database TLS in production", () => {
     () => parseConfig({
       NODE_ENV: "production",
       DATABASE_URL: "postgresql://user:pass@db.example.com:5432/store",
+      AUTH_ACCESS_TOKEN_SECRET: "production-access-secret-that-is-different-and-long-enough",
+      OTP_HASH_SECRET: "production-otp-secret-also-different-and-long-enough-123",
       DATABASE_SSL_MODE: "disable",
       CORS_ORIGINS: "https://store.example.com",
     }),
