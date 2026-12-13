@@ -159,7 +159,7 @@ test("verified-purchase reviews, moderation and double-opt-in newsletter control
   const base = await start(appServer);
   const noDeliveryBase = await start(noDeliveryServer);
   const jsonHeaders = { "Content-Type": "application/json" };
-  const jsonHeadersWithAuth = { ...jsonHeaders, ...managerAuth };
+  const jsonHeadersWithAuth = (auth: { Authorization: string }) => ({ ...jsonHeaders, ...auth });
   const customerAuth = { Authorization: "Bearer " + customerToken };
 
   const anonymousReview = await fetch(base + "/api/v1/account/reviews", {
