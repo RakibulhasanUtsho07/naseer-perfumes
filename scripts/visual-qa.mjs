@@ -216,10 +216,55 @@ try {
       );
     }
 
-    // Verify admin navigation opens and navigates on the mobile layout.
+    // Verify the secure admin login and mobile navigation without requiring
+    // live credentials or a deployed PostgreSQL API in storefront visual QA.
     if (viewport.width <= 760) {
+      await page.route("**/api/v1/admin/**", async (route) => {
+        const url = new URL(route.request().url());
+        const path = url.pathname;
+        if (path.endsWith("/admin/auth/refresh")) {
+          await route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: { code: "INVALID_ADMIN_REFRESH_TOKEN", message: "No QA session." } }) });
+          return;
+        }
+        if (path.endsWith("/admin/auth/login")) {
+          await route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ data: { accessToken: "qa-only-access-token", admin: { id: "qa-admin", username: "qa-owner", email: "qa-owner@example.test", role: "owner" } } }),
+          });
+          return;
+        }
+        if (path.endsWith("/admin/analytics/overview")) {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: {
+            range: { from: "2026-12-01", to: "2026-12-30", days: 30 },
+            summary: { orderCount: 0, deliveredOrders: 0, cancelledOrders: 0, openOrders: 0, newCustomers: 0, orderValuePaisa: 0, collectedRevenuePaisa: 0, paidPaymentCount: 0, averageOrderValuePaisa: 0 },
+            ordersByDay: [], topProducts: [],
+          } }) });
+          return;
+        }
+        if (path.endsWith("/admin/orders")) {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: { orders: [], pagination: { page: 1, limit: 5, total: 0, pages: 0, hasMore: false } } }) });
+          return;
+        }
+        if (path.endsWith("/admin/catalog/products")) {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: { products: [], pagination: { page: 1, limit: 1, total: 0, pages: 0 } } }) });
+          return;
+        }
+        if (path.endsWith("/admin/customers")) {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: { customers: [], pagination: { page: 1, limit: 20, total: 0, hasMore: false } } }) });
+          return;
+        }
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: {} }) });
+      });
+
       await page.goto(new URL("/admin", baseUrl).toString(), { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: "Open admin navigation" }).click();
+      await page.waitForURL((url) => url.pathname === "/admin/login", { timeout: 6000 });
+      await page.getByLabel("Username or email").fill("qa-owner");
+      await page.getByLabel("Password").fill("qa-only-password");
+      await page.getByRole("button", { name: "Sign in securely" }).click();
+      await page.waitForURL((url) => url.pathname === "/admin", { timeout: 6000 });
+      const menuButton = page.getByRole("button", { name: "Open admin navigation" });
+      await menuButton.click();
       assert(await page.locator(".admin-sidebar").evaluate((el) => el.classList.contains("admin-sidebar--open")), "Admin menu did not open");
       await page.locator(".admin-sidebar").getByRole("link", { name: "Customers" }).click();
       await page.waitForURL(
@@ -232,6 +277,7 @@ try {
         undefined,
         { timeout: 5000 },
       );
+      await page.unroute("**/api/v1/admin/**");
     }
 
     // Confirm the real cart and checkout preview remain usable.
