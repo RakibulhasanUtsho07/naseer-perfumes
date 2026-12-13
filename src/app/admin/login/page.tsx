@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { LockKeyhole, LogIn } from "lucide-react";
 import { AdminNotice } from "@/components/admin/AdminDataUI";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
@@ -44,7 +45,7 @@ export default function AdminLoginPage() {
         </button>
       </form>
       <div className="admin-login-security"><LockKeyhole size={15} /> Refresh credentials remain in an HttpOnly cookie.</div>
-      <a className="admin-login-store-link" href="/">Return to storefront</a>
+      <Link className="admin-login-store-link" href="/">Return to storefront</Link>
     </section>
   </main>;
 }

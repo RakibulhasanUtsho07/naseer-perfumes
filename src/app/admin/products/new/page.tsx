@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save, PackageCheck } from "lucide-react";
+import { ArrowLeft, PackageCheck } from "lucide-react";
 import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
 import { AdminNotice, AdminLoading, AdminPageIntro } from "@/components/admin/AdminDataUI";
 
 type Category={id:string;name_en:string;is_active:boolean};
 export default function NewProductPage(){
+ const router=useRouter();
  const {request}=useAdminAuth();
  const [categories,setCategories]=useState<Category[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  const [nameEn,setNameEn]=useState(""),[nameBn,setNameBn]=useState(""),[slug,setSlug]=useState(""),[categoryId,setCategoryId]=useState("");
@@ -43,7 +45,7 @@ export default function NewProductPage(){
     await request("/admin/catalog/products/"+productId,{method:"PATCH",body:{status:"published"}});
    }
    setMessage("Product, variant"+(imageUrl?" and primary image":"")+(Number(stock)>0?" and initial stock":"")+(publish?" published":" saved as draft")+".");
-   window.location.assign("/admin/products");
+   router.push("/admin/products");
   }catch(cause){
    const detail=cause instanceof Error?cause.message:"Product creation failed.";
    setError(productId?"Product record "+productId+" was created, but a later setup step failed: "+detail:detail);
@@ -78,8 +80,8 @@ export default function NewProductPage(){
    </section>
    <section className="admin-form-panel"><div className="admin-form-heading"><h3>Primary product image</h3><p>Use an externally hosted HTTPS image URL. This API registers media metadata; it does not upload the file.</p></div>
     <div className="admin-data-form">
-     <label className="admin-field-label admin-field-full">Image HTTPS URL<input type="url" pattern="https://.*" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} placeholder="https://cdn.example.com/perfume.webp"/></label>
-     <label className="admin-field-label">Image alt text (English)<input value={imageAltEn} onChange={e=>setImageAltEn(e.target.value)}/></label>
+     <label className="admin-field-label admin-field-full">Image HTTPS URL<input type="url" pattern="https://.*" value={imageUrl} onChange={e=>setImageUrl(e.target.value)} required={publish} placeholder="https://cdn.example.com/perfume.webp"/></label>
+     <label className="admin-field-label">Image alt text (English)<input value={imageAltEn} onChange={e=>setImageAltEn(e.target.value)} required={publish}/></label>
      <label className="admin-field-label">Image alt text (Bangla)<input value={imageAltBn} onChange={e=>setImageAltBn(e.target.value)}/></label>
     </div>
    </section>

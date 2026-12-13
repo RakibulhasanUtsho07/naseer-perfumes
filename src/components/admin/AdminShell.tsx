@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUpRight, BarChart3, Boxes, ClipboardList, FileText, LayoutDashboard,
+  ArrowUpRight, BarChart3, ClipboardList, FileText, LayoutDashboard,
   LogOut, Menu, Package, Percent, ShieldCheck, ShoppingBag, Star, Users,
   Warehouse, X,
 } from "lucide-react";

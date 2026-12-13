@@ -10,7 +10,7 @@ type Listing={reviews:Review[];pagination:{page:number;limit:number;total:number
 export default function AdminReviewsPage(){
  const {request}=useAdminAuth();const [rows,setRows]=useState<Review[]>([]),[filter,setFilter]=useState("pending"),[page,setPage]=useState(1),[total,setTotal]=useState(0),[busy,setBusy]=useState(true),[saving,setSaving]=useState(""),[error,setError]=useState(""),[message,setMessage]=useState(""),[notes,setNotes]=useState<Record<string,string>>({});
  const load=useCallback(async()=>{setBusy(true);setError("");try{const q=new URLSearchParams({page:String(page),limit:"20",status:filter});const d=await request<Listing>("/admin/reviews?"+q.toString());setRows(d.reviews);setTotal(d.pagination.total);}catch(e){setError(e instanceof Error?e.message:"Reviews could not be loaded.");}finally{setBusy(false);}},[request,page,filter]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
  async function moderate(r:Review,next:"approved"|"rejected"){setSaving(r.id);setError("");setMessage("");try{await request("/admin/reviews/"+r.id+"/moderation",{method:"PATCH",body:{status:next,moderationNote:notes[r.id]?.trim()||null}});setMessage("Review "+next+".");await load();}catch(e){setError(e instanceof Error?e.message:"Review moderation failed.");}finally{setSaving("");}}
  return <div className="admin-page"><AdminPageIntro eyebrow="CUSTOMER FEEDBACK" title="Reviews" description="Moderate verified-purchase reviews. Only approved reviews are visible in the public product catalogue."/>
  {error&&<AdminNotice tone="error">{error}</AdminNotice>}{message&&<AdminNotice tone="success">{message}</AdminNotice>}
