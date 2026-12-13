@@ -20,6 +20,7 @@ import { createAdminAuthRouter } from "./modules/admin/admin.routes.js";
 import { createAdminTeamRouter } from "./modules/admin/team.routes.js";
 import { createCheckoutRouter } from "./modules/checkout/checkout.routes.js";
 import { createAdminSettingsRouter } from "./modules/admin/settings.routes.js";
+import { createAdminCouponsRouter } from "./modules/admin/coupons.routes.js";
 import { createAdminOrdersRouter } from "./modules/admin/orders.routes.js";
 import { createAdminCatalogRouter, createAdminInventoryRouter } from "./modules/admin/catalog.routes.js";
 import { createCustomerAddressRouter } from "./modules/account/address.routes.js";
@@ -65,6 +66,7 @@ export function createApp(dependencies: {
           adminOrders: "/api/v1/admin/orders",
           adminCatalog: "/api/v1/admin/catalog",
           adminInventory: "/api/v1/admin/inventory",
+          adminCoupons: "/api/v1/admin/coupons",
           orders: "/api/v1/orders",
         },
       },
@@ -76,6 +78,7 @@ export function createApp(dependencies: {
   app.use("/api/v1/account/orders", createCustomerOrderRouter(database, config));
   app.use("/api/v1/admin/auth", createAdminAuthRouter(database, config));
   app.use("/api/v1/admin/settings", createAdminSettingsRouter(database, config));
+  app.use("/api/v1/admin/coupons", createAdminCouponsRouter(database, config));
   app.use("/api/v1/admin/orders", createAdminOrdersRouter(database, config));
   app.use("/api/v1/admin/catalog", createAdminCatalogRouter(database, config));
   app.use("/api/v1/admin/inventory", createAdminInventoryRouter(database, config));

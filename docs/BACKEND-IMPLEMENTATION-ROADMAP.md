@@ -25,7 +25,7 @@
 | B-07 | Payment-provider adapter, initiation, signed callbacks/webhooks, verification, reconciliation, refund flow | Schema foundation only; provider choice and merchant credentials required |
 | B-08 | Courier adapter, consignment creation, tracking callbacks, COD remittance and reverse shipment | Schema foundation only; courier agreement and API credentials required |
 | B-09 | Email/SMS/WhatsApp notifications, review submission/moderation, newsletter confirmation, content/settings APIs | Schema foundation only |
-| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Schema foundation only |
+| B-10 | Admin catalogue/inventory/order/customer/coupon/content APIs, analytics and export | Admin catalogue, inventory, order fulfilment and coupon management APIs implemented; customer/content APIs, analytics and export remain open |
 | B-11 | Security hardening, backup/restore drills, observability, load testing, OWASP testing and production deployment runbook | Not started |
 
 ## SRS traceability and current gaps
@@ -37,7 +37,7 @@
 | Product detail and 360° viewer metadata | API returns media, variants and note pyramid | Actual approved 3D assets and frontend integration |
 | Guest and registered users, OTP, account profiles, saved addresses | Customer registration, scrypt password checks, destination-hashed OTP challenges, email/phone channel verification, reset, rotating sessions, logout and login/OTP rate buckets. Saved-address CRUD is authenticated and owner-scoped; single-default updates and promotion are transactionally serialized and DB-constrained | Real email/SMS sender, account deletion/retention and frontend cookie/access-token integration |
 | Cart and checkout | Guest cart endpoints use random opaque token, hash-only persistence, DB-derived BDT prices, 30-day expiry and transactional cart/variant row locks. COD checkout revalidates live price/stock, locks variants, calculates coupon/shipping/tax in integer paisa, writes immutable order/address snapshots, reserves inventory, writes a pending COD payment and consumes the cart atomically. Idempotency retry and concurrent last-unit checkout are PostgreSQL integration-tested | Owner-managed `checkout_config` now controls shipping fee, tax basis points and COD enablement, with transactional updates and audit events. Order status transitions and customer-visible status history are implemented. Cancellation releases reservations and delivery consumes them atomically; returns remain a manual inspection/refund workflow. Gateway payment methods fail closed; no courier/provider is connected |
-| Coupon and discounts | Coupon/redemption schema | Atomic validation and redemption service with concurrency tests |
+| Coupon and discounts | Percentage/fixed-paisa campaign management, date/usage constraints, audited Owner/Manager APIs, and checkout redemption with row locking and usage counters | Add concurrent coupon-redemption tests and owner-approved campaign rules |
 | bKash, Nagad, Rocket, cards and COD | Payment schema and method enum | Gateway choice, merchant account, sandbox/live credentials, callback signing and reconciliation. COD can be implemented separately after delivery terms are approved |
 | Courier, real-time tracking and COD collection | Shipment schema | Chosen courier agreement, API keys, callback verification and delivery/COD settlement rules |
 | Admin owner/manager roles, products, inventory, orders, customers, reports and settings | Initial Owner bootstrap, admin login, separate JWT audience, DB-verified session/role guard, Owner-only Manager invitations/activation/deactivation, invitation revocation and audit events | Manager invite/deactivation, MFA, admin catalogue/inventory/order/customer/coupon/content APIs, dashboard, reports and audit coverage for all mutations |
@@ -96,3 +96,12 @@ The current B-01/B-02/B-03/B-04/B-05/B-06 foundation still does not authorize pr
 - Publishing is blocked until a product has an active category, English and Bangla names, short/full descriptions, an active variant, and an active primary image with alt text.
 - Product variant create/update payloads cannot directly change stock. All stock movements use `/api/v1/admin/inventory/adjustments`, with row locking, reason, note, immutable movement history and audit log. A negative adjustment cannot drop on-hand below reserved stock.
 - Media endpoints register an already-hosted HTTPS asset; file uploads/object-storage credentials are not fabricated.
+
+
+## Admin coupon management
+
+- Owner and Manager can list/search/filter campaigns with bounded pagination through `GET /api/v1/admin/coupons`.
+- `POST /api/v1/admin/coupons` creates percentage or fixed-paisa campaigns with minimum order, optional maximum discount, scheduled start/expiry, overall usage cap and per-customer redemption limit.
+- `PATCH /api/v1/admin/coupons/:couponId` updates campaign terms or deactivates a coupon. Hard deletion and direct changes to `total_uses` are not exposed.
+- Code uniqueness, percentage bounds, date ordering and usage-cap consistency are validated. Every create/update is written with an admin audit event in the same transaction.
+- Checkout remains authoritative: it locks the coupon row, enforces date/minimum/usage limits and increments usage plus the redemption record within the order transaction. No frontend coupon dashboard or email campaign delivery is included in this API slice.
