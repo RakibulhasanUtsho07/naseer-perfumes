@@ -6,12 +6,27 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual,
 } from "node:crypto";
-import { promisify } from "node:util";
 import { z } from "zod";
 
 import { ApiError } from "../../http/errors.js";
 
-const scrypt = promisify(scryptCallback);
+function deriveScrypt(
+  password: string,
+  salt: Buffer,
+  keyLength: number,
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    scryptCallback(password, salt, keyLength, {
+      N: SCRYPT_N,
+      r: SCRYPT_R,
+      p: SCRYPT_P,
+      maxmem: SCRYPT_MAX_MEMORY,
+    }, (error, derived) => {
+      if (error) reject(error);
+      else resolve(derived);
+    });
+  });
+}
 const SCRYPT_N = 32_768;
 const SCRYPT_R = 8;
 const SCRYPT_P = 1;
@@ -37,12 +52,7 @@ export type AccessIdentity = {
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
-  const derived = await scrypt(password, salt, SCRYPT_KEY_LENGTH, {
-    N: SCRYPT_N,
-    r: SCRYPT_R,
-    p: SCRYPT_P,
-    maxmem: SCRYPT_MAX_MEMORY,
-  }) as Buffer;
+  const derived = await deriveScrypt(password, salt, SCRYPT_KEY_LENGTH);
   return [
     "scrypt",
     String(SCRYPT_N),
@@ -64,12 +74,7 @@ export async function verifyPassword(password: string, encoded: string | null): 
 
   const salt = validFormat ? Buffer.from(parts[4] ?? "", "base64url") : Buffer.alloc(16, 0x5a);
   const expected = validFormat ? Buffer.from(parts[5] ?? "", "base64url") : Buffer.alloc(SCRYPT_KEY_LENGTH);
-  const actual = await scrypt(password, salt, SCRYPT_KEY_LENGTH, {
-    N: SCRYPT_N,
-    r: SCRYPT_R,
-    p: SCRYPT_P,
-    maxmem: SCRYPT_MAX_MEMORY,
-  }) as Buffer;
+  const actual = await deriveScrypt(password, salt, SCRYPT_KEY_LENGTH);
 
   return validFormat &&
     salt.length === 16 &&
