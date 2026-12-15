@@ -1,3 +1,5 @@
+import "./admin-ui.css";
+
 import { Suspense } from "react";
 import { AdminAuthProvider } from "@/components/admin/AdminAuthProvider";
 import AdminShell from "@/components/admin/AdminShell";
