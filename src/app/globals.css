@@ -5719,3 +5719,37 @@ button:disabled {
     filter: contrast(1.05) saturate(1.12) drop-shadow(0 25px 34px rgba(0,0,0,.6));
   }
 }
+
+
+/* Tablet product-detail controls stay inside their information column. */
+@media (max-width: 980px) and (min-width: 761px) {
+  .product-purchase-panel__controls {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+  .product-purchase-panel__quantity-label { grid-column: 1; }
+  .product-quantity {
+    grid-column: 2;
+    width: 120px;
+  }
+}
+
+/* Let the real bottle blend into the dark stage instead of showing its studio-photo tile. */
+.naseer-cinematic-hero__product-link { background: transparent; }
+.naseer-cinematic-hero__product-link img {
+  padding: 0 2% 4%;
+  mix-blend-mode: multiply;
+  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: brightness(1.46) contrast(1.08) saturate(1.18) drop-shadow(0 30px 42px rgba(0,0,0,.58));
+}
+@media (max-width: 760px) {
+  .naseer-cinematic-hero__product-link { background: transparent; }
+  .naseer-cinematic-hero__product-link img {
+    padding: 0 10% 10%;
+    mix-blend-mode: multiply;
+    clip-path: none;
+    filter: brightness(1.5) contrast(1.08) saturate(1.16) drop-shadow(0 25px 34px rgba(0,0,0,.6));
+  }
+}
