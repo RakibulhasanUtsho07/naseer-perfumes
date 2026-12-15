@@ -65,7 +65,7 @@ function AnimatedMetric({ value, format, reducedMotion }: { value: number; forma
     }
     const controls = animateValue(count, value, {
       duration: 1.45,
-      ease: [0.16, 1, 0.3, 1],
+      ease: "easeOut",
     });
     return () => controls.stop();
   }, [count, value, reducedMotion]);
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
                       initial={shouldReduceMotion ? false : { scaleY: 0 }}
                       whileInView={{ scaleY: 1 }}
                       viewport={{ once: true, amount: 0.3 }}
-                      transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.18 + index * 0.09, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.18 + index * 0.09, duration: 0.75, ease: "easeOut" }}
                       style={{ height: barHeight + "%" }}
                     />
                   </div>
