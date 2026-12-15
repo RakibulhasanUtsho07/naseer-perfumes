@@ -26,6 +26,18 @@ Before starting the database, replace the sample Postgres password in both `POST
 
 The API listens on `http://localhost:4000`.
 
+## Local S3-compatible product image storage (RustFS)
+
+A payment card or Cloudflare subscription is not required for local development. The repository includes a separate RustFS Compose file pinned to stable 1.0.7; it does not change the PostgreSQL Compose workflow and binds both ports to loopback only.
+
+See [the complete local RustFS guide](../docs/LOCAL-MEDIA-STORAGE-RUSTFS.md). In brief, add a generated `RUSTFS_ACCESS_KEY` / `RUSTFS_SECRET_KEY` pair and matching `MEDIA_STORAGE_*` values to `backend/.env`, then run from the repository root:
+
+```cmd
+docker compose --env-file backend/.env -f docker-compose.media.yml up -d
+```
+
+From `backend\\`, run `npm run build` and `npm run media:local:setup` to create the dedicated `naseer-perfumes-media-dev` bucket and its local-only anonymous GetObject policy. Then run `npm run media:smoke-test` with the explicit confirmation variable to verify upload, read-back, public URL and delete. The local setup script refuses production, non-loopback providers and any bucket other than the exact dev bucket. Do not use the local bucket or credentials in production.
+
 ## Initial Owner bootstrap (one time)
 
 The API intentionally has no public endpoint for creating the first admin. After the database migrations are applied, stop the API and set these values in `backend\.env` temporarily:
@@ -130,4 +142,4 @@ Never edit an applied migration. Add a new numbered SQL migration for schema cha
 
 The repository includes authenticated admin catalogue, inventory, order, customer, coupon, review, content, newsletter, analytics, team and settings APIs, corresponding admin workspaces, and direct product-image upload to a configured S3-compatible provider. Manager invitations are delivered manually: the one-time token is displayed once and must be shared through an approved secure channel. Local RustFS can exercise S3 upload/read/delete without a cloud subscription; production R2/S3 credentials and a public HTTPS domain remain unconfigured.
 
-Still open: production email/SMS OTP delivery, MFA, approved object storage and direct upload, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, payment gateway onboarding/callback verification/reconciliation/refunds, courier integration and COD remittance, notification delivery, newsletter confirmation delivery, account deletion/retention, backup/restore drills, OWASP/penetration testing, load testing and production runbooks. No payment, OTP, courier, direct image-upload or delivery provider is claimed to be connected. Do not accept live orders or payments until provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.
+Still open: production email/SMS OTP delivery, MFA, production object-storage credentials/domain verification and live-provider acceptance, order cancellation/fulfilment and reserved-stock release/consumption lifecycle, payment gateway onboarding/callback verification/reconciliation/refunds, courier integration and COD remittance, notification delivery, newsletter confirmation delivery, account deletion/retention, backup/restore drills, OWASP/penetration testing, load testing and production runbooks. No payment, OTP, courier or live production media provider is claimed to be connected. Do not accept live orders or payments until provider credentials, owner-approved commercial data and end-to-end acceptance tests are complete.

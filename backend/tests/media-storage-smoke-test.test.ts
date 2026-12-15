@@ -23,16 +23,25 @@ test("media storage smoke test refuses writes without explicit operator confirma
   assert.doesNotMatch(result.stdout, /^Bucket:/m);
 });
 
-test("media storage smoke test reports missing configuration without printing credentials", () => {
-  const environment = {
+test("media storage smoke test reports missing storage configuration without printing credentials", () => {
+  const environment: NodeJS.ProcessEnv = {
     ...process.env,
+    NODE_ENV: "test",
+    DATABASE_URL: "postgresql://naseer_test:naseer_test@localhost:5432/naseer_test",
+    AUTH_ACCESS_TOKEN_SECRET: "test-access-secret-".padEnd(48, "a"),
+    OTP_HASH_SECRET: "test-otp-secret-".padEnd(48, "b"),
     MEDIA_STORAGE_SMOKE_TEST_CONFIRM: "I_UNDERSTAND_THIS_WRITES_AND_DELETES_AN_OBJECT",
-    MEDIA_STORAGE_ENDPOINT: "",
-    MEDIA_STORAGE_BUCKET: "",
-    MEDIA_STORAGE_ACCESS_KEY_ID: "",
-    MEDIA_STORAGE_SECRET_ACCESS_KEY: "",
-    MEDIA_PUBLIC_BASE_URL: "",
   };
+  for (const key of [
+    "MEDIA_STORAGE_ENDPOINT",
+    "MEDIA_STORAGE_BUCKET",
+    "MEDIA_STORAGE_ACCESS_KEY_ID",
+    "MEDIA_STORAGE_SECRET_ACCESS_KEY",
+    "MEDIA_PUBLIC_BASE_URL",
+    "RUSTFS_ACCESS_KEY",
+    "RUSTFS_SECRET_KEY",
+  ]) delete environment[key];
+
   const result = spawnSync(
     process.execPath,
     ["--import", "tsx", "src/scripts/media-storage-smoke-test.ts"],
