@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowUpRight, BarChart3, ClipboardList, FileText, LayoutDashboard,
   LogOut, Menu, Package, Percent, Settings, ShieldCheck, ShoppingBag, Star, Users,
@@ -35,6 +35,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, { stiffness: 110, damping: 30, restDelta: 0.001 });
   const { admin, status, apiConfigured, signOut } = useAdminAuth();
   const isLogin = pathname === "/admin/login";
   const isPublicAuthPage = isLogin || pathname === "/admin/invite";
@@ -61,7 +63,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   function closeMenu() { setMenuOpen(false); }
 
   return <div className="admin-shell">
-    {menuOpen && <button type="button" className="admin-sidebar-overlay" aria-label="Close admin navigation" onClick={closeMenu} />}
+    <AnimatePresence>
+      {menuOpen && (
+        <motion.button
+          type="button"
+          className="admin-sidebar-overlay"
+          aria-label="Close admin navigation"
+          onClick={closeMenu}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+        />
+      )}
+    </AnimatePresence>
+
     <aside className={"admin-sidebar " + (menuOpen ? "admin-sidebar--open" : "")}>
       <div className="admin-brand">
         <Link href="/admin" onClick={closeMenu}>
@@ -86,7 +102,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           >
             <Icon size={18} strokeWidth={1.8} />
             <span>{item.label}</span>
-            {active && <span className="admin-nav-indicator" />}
+            {active && <motion.span layoutId="admin-active-nav-indicator" className="admin-nav-indicator" transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }} />}
           </Link>;
         })}
       </nav>
@@ -106,8 +122,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
     <div className="admin-main">
       <header className="admin-topbar">
+        <motion.div className="admin-scroll-progress" style={{ scaleX: scrollProgress }} aria-hidden="true" />
         <div className="admin-topbar-left">
-          <button type="button" className="admin-mobile-toggle" onClick={() => setMenuOpen(true)} aria-label="Open admin navigation"><Menu size={22} /></button>
+          <motion.button type="button" className="admin-mobile-toggle" onClick={() => setMenuOpen(true)} aria-label="Open admin navigation" whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}>
+            <Menu size={22} />
+          </motion.button>
           <div>
             <div className="admin-breadcrumb">NASEER PERFUMES <span>/</span> ADMIN</div>
             <h1>{pageTitle}</h1>
@@ -115,7 +134,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </div>
         <div className="admin-topbar-actions">
           <span className="admin-preview-badge admin-live-badge"><span />{apiConfigured ? "LIVE API" : "API NOT SET"}</span>
-          <button type="button" className="admin-logout-button" onClick={logout}><LogOut size={15} /> Sign out</button>
+          <motion.button type="button" className="admin-logout-button" onClick={logout} whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}>
+            <LogOut size={15} /> Sign out
+          </motion.button>
           <Link href="/" className="admin-view-store">View Store <ArrowUpRight size={15} /></Link>
         </div>
       </header>
@@ -125,10 +146,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <motion.div
             key={pathname}
             className="admin-route-transition"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
-            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: "easeOut" }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 18, filter: "blur(5px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8, filter: "blur(3px)" }}
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.32, ease: "easeOut" }}
           >
             {children}
           </motion.div>
