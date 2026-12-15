@@ -252,7 +252,17 @@ try {
     // Search by collection/mood and region selector preferences.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
     if (viewport.width <= 760) {
-      // The visible mobile header prioritizes the menu and bag; Ctrl/⌘+K opens search.
+      // Confirm client hydration through a real mobile-menu interaction before testing the global shortcut.
+      const mobileMenuButton = page.locator('button[aria-controls="mobile-navigation"]');
+      await mobileMenuButton.waitFor({ state: "visible" });
+      await mobileMenuButton.click();
+      await page.waitForFunction(() =>
+        document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "true"
+      );
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() =>
+        document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "false"
+      );
       await page.keyboard.press("Control+k");
     } else {
       await page.getByRole("button", { name: "Search fragrances", exact: true }).click();
