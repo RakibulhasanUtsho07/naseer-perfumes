@@ -5673,3 +5673,49 @@ button:disabled {
     filter: contrast(1.12) saturate(1.18) brightness(1.16) drop-shadow(0 25px 34px rgba(0,0,0,.56));
   }
 }
+
+
+/* Use a bottle-shaped crop for the hero image: keeps the real amber glass, removes its studio tile. */
+.naseer-cinematic-hero__product-link {
+  background: transparent;
+}
+.naseer-cinematic-hero__product-link img {
+  padding: 0;
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: polygon(
+    25% 9%,
+    75% 9%,
+    75% 20%,
+    85% 29%,
+    85% 88%,
+    78% 94%,
+    22% 94%,
+    15% 88%,
+    15% 29%,
+    25% 20%
+  );
+  filter: contrast(1.05) saturate(1.12) drop-shadow(0 30px 42px rgba(0,0,0,.56));
+}
+@media (max-width: 760px) {
+  .naseer-cinematic-hero__product-link { background: transparent; }
+  .naseer-cinematic-hero__bottle-motion { mix-blend-mode: normal; }
+  .naseer-cinematic-hero__product-link img {
+    padding: 0;
+    mix-blend-mode: normal;
+    clip-path: polygon(
+      25% 9%,
+      75% 9%,
+      75% 20%,
+      85% 29%,
+      85% 88%,
+      78% 94%,
+      22% 94%,
+      15% 88%,
+      15% 29%,
+      25% 20%
+    );
+    filter: contrast(1.05) saturate(1.12) drop-shadow(0 25px 34px rgba(0,0,0,.6));
+  }
+}
