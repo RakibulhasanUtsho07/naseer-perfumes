@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight, BarChart3, ClipboardList, FileText, LayoutDashboard,
   LogOut, Menu, Package, Percent, Settings, ShieldCheck, ShoppingBag, Star, Users,
@@ -33,6 +34,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const shouldReduceMotion = Boolean(useReducedMotion());
   const { admin, status, apiConfigured, signOut } = useAdminAuth();
   const isLogin = pathname === "/admin/login";
   const isPublicAuthPage = isLogin || pathname === "/admin/invite";
@@ -45,6 +47,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     if (!isPublicAuthPage && status === "unauthenticated") router.replace("/admin/login");
     if (isLogin && status === "authenticated") router.replace("/admin");
   }, [isLogin, isPublicAuthPage, status, router]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   async function logout() {
     await signOut();
@@ -62,28 +68,54 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     {menuOpen && <button type="button" className="admin-sidebar-overlay" aria-label="Close admin navigation" onClick={closeMenu} />}
     <aside className={"admin-sidebar " + (menuOpen ? "admin-sidebar--open" : "")}>
       <div className="admin-brand">
-        <Link href="/admin" onClick={closeMenu}><span className="admin-brand-symbol">N.</span><span className="admin-brand-name">NASEER<small>PERFUMES ADMIN</small></span></Link>
+        <Link href="/admin" onClick={closeMenu}>
+          <span className="admin-brand-symbol">N.</span>
+          <span className="admin-brand-name">NASEER<small>PERFUMES ADMIN</small></span>
+        </Link>
         <button type="button" className="admin-mobile-close" onClick={closeMenu} aria-label="Close sidebar"><X size={20} /></button>
       </div>
+
       <div className="admin-nav-label">WORKSPACE</div>
-      <nav className="admin-nav">{visibleNavigation.map((item) => {
-        const Icon = item.icon;
-        const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
-        return <Link key={item.href} href={item.href} onClick={closeMenu} className={"admin-nav-link " + (active ? "admin-nav-link--active" : "")} aria-current={active ? "page" : undefined}>
-          <Icon size={18} /><span>{item.label}</span>{active && <span className="admin-nav-indicator" />}
-        </Link>;
-      })}</nav>
+      <nav className="admin-nav" aria-label="Admin workspace">
+        {visibleNavigation.map((item, index) => {
+          const Icon = item.icon;
+          const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+          return <Link
+            key={item.href}
+            href={item.href}
+            onClick={closeMenu}
+            className={"admin-nav-link " + (active ? "admin-nav-link--active" : "")}
+            aria-current={active ? "page" : undefined}
+            style={{ animationDelay: shouldReduceMotion ? "0ms" : (index * 24) + "ms" }}
+          >
+            <Icon size={18} strokeWidth={1.8} />
+            <span>{item.label}</span>
+            {active && <span className="admin-nav-indicator" />}
+          </Link>;
+        })}
+      </nav>
+
       <div className="admin-sidebar-bottom">
         <div className="admin-sidebar-label">STORE</div>
-        <Link href="/" className="admin-store-link" onClick={closeMenu}><ShoppingBag size={17} /><span>View Storefront</span><ArrowUpRight size={14} /></Link>
-        <div className="admin-profile"><div className="admin-profile-avatar">{admin?.role === "owner" ? "OW" : "MG"}</div><div><strong>{admin?.username ?? "Admin"}</strong><small>{admin?.role ?? "staff"}</small></div><ShieldCheck size={16} /></div>
+        <Link href="/" className="admin-store-link" onClick={closeMenu}>
+          <ShoppingBag size={17} /><span>View Storefront</span><ArrowUpRight size={14} />
+        </Link>
+        <div className="admin-profile">
+          <div className="admin-profile-avatar">{admin?.role === "owner" ? "OW" : "MG"}</div>
+          <div><strong>{admin?.username ?? "Admin"}</strong><small>{admin?.role ?? "staff"}</small></div>
+          <ShieldCheck size={16} />
+        </div>
       </div>
     </aside>
+
     <div className="admin-main">
       <header className="admin-topbar">
         <div className="admin-topbar-left">
           <button type="button" className="admin-mobile-toggle" onClick={() => setMenuOpen(true)} aria-label="Open admin navigation"><Menu size={22} /></button>
-          <div><div className="admin-breadcrumb">NASEER PERFUMES / ADMIN</div><h1>{pageTitle}</h1></div>
+          <div>
+            <div className="admin-breadcrumb">NASEER PERFUMES <span>/</span> ADMIN</div>
+            <h1>{pageTitle}</h1>
+          </div>
         </div>
         <div className="admin-topbar-actions">
           <span className="admin-preview-badge admin-live-badge"><span />{apiConfigured ? "LIVE API" : "API NOT SET"}</span>
@@ -91,8 +123,26 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           <Link href="/" className="admin-view-store">View Store <ArrowUpRight size={15} /></Link>
         </div>
       </header>
-      <main className="admin-content">{children}</main>
-      <footer className="admin-footer"><span>© 2026 NASEER PERFUMES</span><span>SECURE ADMIN WORKSPACE · {admin?.role?.toUpperCase()}</span></footer>
+
+      <main className="admin-content">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={pathname}
+            className="admin-route-transition"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: "easeOut" }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      <footer className="admin-footer">
+        <span>© 2026 NASEER PERFUMES</span>
+        <span>SECURE ADMIN WORKSPACE · {admin?.role?.toUpperCase()}</span>
+      </footer>
     </div>
   </div>;
 }
