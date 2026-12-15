@@ -273,8 +273,12 @@ try {
     assert(await searchDialog.getByRole("option").count() >= 1, "Search did not return a mood/collection result");
     await page.keyboard.press("Escape");
     assert(await page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" }).count() === 0, "Escape did not close search");
-    await page.locator("#store-region").selectOption("bd");
-    assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Region selection was not persisted");
+    if (viewport.width > 760) {
+      await page.locator("#store-region").selectOption("bd");
+      assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Region selection was not persisted");
+    } else {
+      assert(await page.locator("#store-region").count() === 0, "Mobile header should keep the desktop region selector out of the compact navigation");
+    }
 
     // Collection filtering has one card for a single mood.
     const warmFilter = page.getByRole("button", { name: "WARM & AMBER", exact: true });
