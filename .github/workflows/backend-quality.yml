@@ -9,6 +9,8 @@ on:
       - "docs/BACKEND-IMPLEMENTATION-ROADMAP.md"
       - ".github/workflows/backend-quality.yml"
       - "docker-compose.yml"
+      - "docker-compose.media.yml"
+      - "docs/LOCAL-MEDIA-STORAGE-RUSTFS.md"
       - ".gitignore"
   push:
     branches:
@@ -89,6 +91,58 @@ jobs:
 
       - name: Run PostgreSQL integration tests
         run: npm run test:integration --prefix backend
+
+      - name: Configure CI-only RustFS environment
+        run: |
+          RUSTFS_ACCESS_KEY="NASEERCI$(openssl rand -hex 8 | tr '[:lower:]' '[:upper:]')"
+          RUSTFS_SECRET_KEY="$(openssl rand -hex 32)"
+          {
+            printf 'NODE_ENV=development\n'
+            printf 'DATABASE_URL=postgresql://naseer_ci:naseer_ci@127.0.0.1:5432/naseer_ci\n'
+            printf 'AUTH_ACCESS_TOKEN_SECRET=%s\n' "$(openssl rand -hex 32)"
+            printf 'OTP_HASH_SECRET=%s\n' "$(openssl rand -hex 32)"
+            printf 'ADMIN_BOOTSTRAP_ENABLED=false\n'
+            printf 'RUSTFS_ACCESS_KEY=%s\n' "$RUSTFS_ACCESS_KEY"
+            printf 'RUSTFS_SECRET_KEY=%s\n' "$RUSTFS_SECRET_KEY"
+            printf 'MEDIA_STORAGE_ENDPOINT=http://127.0.0.1:9000\n'
+            printf 'MEDIA_STORAGE_REGION=us-east-1\n'
+            printf 'MEDIA_STORAGE_BUCKET=naseer-perfumes-media-dev\n'
+            printf 'MEDIA_STORAGE_ACCESS_KEY_ID=%s\n' "$RUSTFS_ACCESS_KEY"
+            printf 'MEDIA_STORAGE_SECRET_ACCESS_KEY=%s\n' "$RUSTFS_SECRET_KEY"
+            printf 'MEDIA_PUBLIC_BASE_URL=http://127.0.0.1:9000/naseer-perfumes-media-dev\n'
+            printf 'MEDIA_UPLOAD_MAX_BYTES=8388608\n'
+          } > backend/.env
+
+      - name: Start local RustFS S3-compatible storage
+        run: |
+          docker compose --env-file backend/.env -f docker-compose.media.yml up -d
+          status=""
+          for attempt in $(seq 1 40); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' naseer-perfumes-rustfs 2>/dev/null || true)
+            if [ "$status" = "healthy" ]; then
+              break
+            fi
+            sleep 3
+          done
+          if [ "$status" != "healthy" ]; then
+            docker compose --env-file backend/.env -f docker-compose.media.yml logs rustfs
+            exit 1
+          fi
+
+      - name: Create local dev bucket and public-read-only policy
+        run: npm run media:local:setup --prefix backend
+
+      - name: Verify real S3 upload, read, public URL and delete
+        run: |
+          cd backend
+          MEDIA_STORAGE_SMOKE_TEST_CONFIRM=I_UNDERSTAND_THIS_WRITES_AND_DELETES_AN_OBJECT MEDIA_STORAGE_SMOKE_TEST_CHECK_PUBLIC_URL=true npm run media:smoke-test
+
+      - name: Stop local RustFS storage
+        if: always()
+        run: |
+          if [ -f backend/.env ]; then
+            docker compose --env-file backend/.env -f docker-compose.media.yml down --remove-orphans
+          fi
 
       - name: Upload generated dependency lockfile
         if: always() && hashFiles('backend/package-lock.json') != ''
