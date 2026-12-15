@@ -5753,3 +5753,68 @@ button:disabled {
     filter: brightness(1.5) contrast(1.08) saturate(1.16) drop-shadow(0 25px 34px rgba(0,0,0,.6));
   }
 }
+
+
+/* Tablet: keep the editorial copy and bottle in separate visual columns. */
+@media (max-width: 980px) and (min-width: 761px) {
+  .naseer-cinematic-hero__inner {
+    width: calc(100% - 72px);
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 18px;
+    padding-top: 150px;
+    padding-bottom: 104px;
+  }
+  .naseer-cinematic-hero__copy {
+    width: 100%;
+    max-width: 350px;
+    margin: 0;
+    padding: 0;
+    align-self: center;
+  }
+  .naseer-cinematic-hero__copy h1 {
+    font-size: clamp(43px, 5.8vw, 59px);
+  }
+  .naseer-cinematic-hero__description {
+    max-width: 320px;
+    font-size: 10px;
+  }
+  .naseer-cinematic-hero__visual {
+    top: 13%;
+    right: 3%;
+    bottom: 26%;
+    left: auto;
+    width: 44%;
+    min-height: 0;
+    height: auto;
+  }
+  .naseer-cinematic-hero__aside {
+    grid-column: 2;
+    width: min(100%, 320px);
+    max-width: 320px;
+    margin: 0 0 36px;
+    justify-self: end;
+    align-self: end;
+  }
+}
+
+/* Hero bottle is now a transparent, source-derived cutout; no blend-mode tile. */
+.naseer-cinematic-hero__bottle-motion { mix-blend-mode: normal; }
+.naseer-cinematic-hero__product-link { background: transparent; }
+.naseer-cinematic-hero__product-link img {
+  padding: 0 2% 4%;
+  mix-blend-mode: normal;
+  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: drop-shadow(0 30px 42px rgba(0,0,0,.56));
+}
+.naseer-cinematic-hero__reflection img {
+  mix-blend-mode: normal;
+  filter: blur(1px);
+}
+@media (max-width: 760px) {
+  .naseer-cinematic-hero__product-link img {
+    padding: 0 10% 8%;
+    filter: drop-shadow(0 25px 34px rgba(0,0,0,.58));
+  }
+}
