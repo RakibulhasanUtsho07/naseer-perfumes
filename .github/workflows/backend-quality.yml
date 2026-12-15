@@ -20,6 +20,8 @@ on:
       - "docs/BACKEND-IMPLEMENTATION-ROADMAP.md"
       - ".github/workflows/backend-quality.yml"
       - "docker-compose.yml"
+      - "docker-compose.media.yml"
+      - "docs/LOCAL-MEDIA-STORAGE-RUSTFS.md"
       - ".gitignore"
 
 permissions:
@@ -131,11 +133,15 @@ jobs:
 
       - name: Create local dev bucket and public-read-only policy
         run: npm run media:local:setup --prefix backend
+        env:
+          NODE_ENV: development
 
       - name: Verify real S3 upload, read, public URL and delete
         run: |
           cd backend
           MEDIA_STORAGE_SMOKE_TEST_CONFIRM=I_UNDERSTAND_THIS_WRITES_AND_DELETES_AN_OBJECT MEDIA_STORAGE_SMOKE_TEST_CHECK_PUBLIC_URL=true npm run media:smoke-test
+        env:
+          NODE_ENV: development
 
       - name: Stop local RustFS storage
         if: always()
