@@ -293,9 +293,14 @@ try {
     await page.getByRole("button", { name: "Warm & Amber" }).click();
     await page.getByRole("button", { name: "CONTINUE" }).click();
     await page.getByRole("button", { name: "Soft" }).click();
-    await page.getByRole("button", { name: "SEE MY RESULTS" }).click();
-    assert(await page.getByRole("heading", { name: /Your fragrance directions/i }).isVisible(), "Quiz results did not render");
-    assert(await page.locator(".scent-quiz-result-card").count() === 2, "Quiz did not show a primary and alternate suggestion");
+    const seeResultsButton = page.getByRole("button", { name: "SEE MY RESULTS" });
+    await seeResultsButton.waitFor({ state: "visible" });
+    await seeResultsButton.click();
+    const quizResultsHeading = page.locator("#scent-quiz-results-heading");
+    await quizResultsHeading.waitFor({ state: "visible", timeout: 10000 });
+    const resultCards = page.locator(".scent-quiz-result-card");
+    await resultCards.nth(1).waitFor({ state: "visible", timeout: 10000 });
+    assert(await resultCards.count() === 2, "Quiz did not show a primary and alternate suggestion");
 
     // Newsletter preview endpoint must not claim that an actual subscription was stored.
     const newsletterResponse = await page.evaluate(async () => {
