@@ -5840,3 +5840,18 @@ button:disabled {
     25% 24%
   );
 }
+
+
+/* Center the bottle and orbit precisely on narrow mobile screens. */
+@media (max-width: 760px) {
+  .naseer-cinematic-hero__visual {
+    right: 0;
+    left: 0;
+  }
+}
+@media (max-width: 420px) {
+  .naseer-cinematic-hero__visual {
+    right: 0;
+    left: 0;
+  }
+}
