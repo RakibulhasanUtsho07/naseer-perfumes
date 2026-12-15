@@ -155,7 +155,7 @@ export default function HeroSection() {
 
           <div className="naseer-cinematic-hero__reflection" aria-hidden="true">
             <Image
-              src="/images/products/amber/front.webp"
+              src="/images/products/amber/hero-bottle.svg"
               alt=""
               fill
               sizes="(max-width: 760px) 90vw, 48vw"
@@ -180,7 +180,7 @@ export default function HeroSection() {
                 aria-label="Explore Fragrance Concept 01"
               >
                 <Image
-                  src="/images/products/amber/front.webp"
+                  src="/images/products/amber/hero-bottle.svg"
                   alt="Naseer Perfumes Fragrance Concept 01 in a warm amber glass bottle"
                   fill
                   sizes="(max-width: 760px) 92vw, 52vw"
