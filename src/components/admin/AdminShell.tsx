@@ -48,10 +48,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     if (isLogin && status === "authenticated") router.replace("/admin");
   }, [isLogin, isPublicAuthPage, status, router]);
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   async function logout() {
     await signOut();
     router.replace("/admin/login");
