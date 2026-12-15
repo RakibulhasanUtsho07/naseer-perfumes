@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import {
   ArrowUpRight, Banknote, ShoppingBag, Package, Users, ClipboardList,
   Warehouse, RefreshCw, Percent, Star, FileText, BarChart3,
@@ -48,11 +48,11 @@ const setup = [
   { title: "View analytics", description: "Explore sales and operational reporting.", href: "/admin/analytics", icon: BarChart3 },
 ];
 
-const stagger = {
+const stagger: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.075, delayChildren: 0.04 } },
 };
-const reveal = {
+const reveal: Variants = {
   hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.36, ease: "easeOut" } },
 };
