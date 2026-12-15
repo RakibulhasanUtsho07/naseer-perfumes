@@ -136,7 +136,7 @@ async function main(): Promise<void> {
       if (contentType !== "image/png" || !responseBytes.equals(PNG)) {
         throw new Error("Public image URL content type or bytes did not match the uploaded image.");
       }
-      console.log("PASS: public HTTPS image URL");
+      console.log("PASS: public image URL");
     }
   } catch (error) {
     operationFailure = error;
