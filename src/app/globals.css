@@ -5645,3 +5645,31 @@ button:disabled {
   .naseer-cinematic-hero__aside { top: 750px; }
   .naseer-cinematic-hero__footer { right: 17px; left: 17px; }
 }
+
+
+/* Blend the white-background product photography into the dark hero stage. */
+.naseer-cinematic-hero__product-link {
+  background:
+    radial-gradient(ellipse 52% 68% at 50% 48%,
+      #a98250 0%,
+      #70502f 34%,
+      #302114 68%,
+      #0b0907 100%);
+}
+.naseer-cinematic-hero__product-link img {
+  mix-blend-mode: multiply;
+  filter: contrast(1.12) saturate(1.2) brightness(1.14) drop-shadow(0 30px 42px rgba(0,0,0,.52));
+}
+@media (max-width: 760px) {
+  .naseer-cinematic-hero__product-link {
+    background:
+      radial-gradient(ellipse 56% 70% at 50% 48%,
+        #9c7548 0%,
+        #65482c 37%,
+        #291c11 70%,
+        #0b0907 100%);
+  }
+  .naseer-cinematic-hero__product-link img {
+    filter: contrast(1.12) saturate(1.18) brightness(1.16) drop-shadow(0 25px 34px rgba(0,0,0,.56));
+  }
+}
