@@ -37,7 +37,7 @@ const particles = [
 ];
 
 export default function HeroSection() {
-  const heroRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
   const reduceMotion = Boolean(useReducedMotion());
 
   const pointerX = useMotionValue(0);
