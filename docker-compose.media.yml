@@ -1,0 +1,65 @@
+services:
+  rustfs-volume-permissions:
+    image: alpine:3.24
+    container_name: naseer-perfumes-rustfs-volume-permissions
+    network_mode: none
+    volumes:
+      - naseer-rustfs-data:/data
+      - naseer-rustfs-logs:/logs
+    command: >-
+      sh -ec '
+      for dir in /data /logs; do
+        if [ "$$(stat -c %u:%g "$$dir")" != "10001:10001" ]; then
+          chown -R 10001:10001 "$$dir";
+        fi;
+      done;
+      echo "RustFS volume permissions ready"
+      '
+    restart: "no"
+
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: naseer-perfumes-rustfs
+    depends_on:
+      rustfs-volume-permissions:
+        condition: service_completed_successfully
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?Add RUSTFS_ACCESS_KEY to backend/.env before starting local media storage}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?Add RUSTFS_SECRET_KEY to backend/.env before starting local media storage}
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+      RUSTFS_OBS_LOG_DIRECTORY: /logs
+      RUSTFS_CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: http://127.0.0.1:9001
+    volumes:
+      - naseer-rustfs-data:/data
+      - naseer-rustfs-logs:/logs
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "sh",
+          "-ec",
+          "curl -fsS --connect-timeout 3 --max-time 5 http://127.0.0.1:9000/health/ready >/dev/null"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+volumes:
+  naseer-rustfs-data:
+  naseer-rustfs-logs:

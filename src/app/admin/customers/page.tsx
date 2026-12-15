@@ -1,42 +1,21 @@
+"use client";
 
-import {
-  Users,
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Search, RefreshCw, UserRoundCheck, UserRoundX } from "lucide-react";
+import { useAdminAuth } from "@/components/admin/AdminAuthProvider";
+import { AdminNotice, AdminLoading, AdminPagination, AdminPageIntro, AdminStatus, AdminTableEmpty, formatMoney, formatDate } from "@/components/admin/AdminDataUI";
 
-import AdminEmptyState from "@/components/admin/AdminEmptyState";
-
-export default function AdminCustomersPage() {
-  return (
-    <div className="admin-page">
-      <div className="admin-page-heading">
-        <div>
-          <span className="admin-eyebrow">
-            CUSTOMER MANAGEMENT
-          </span>
-
-          <h2>Customers</h2>
-
-          <p>
-            Manage customer profiles and purchase history.
-          </p>
-        </div>
-
-        <span className="admin-count-badge">
-          Backend pending
-        </span>
-      </div>
-
-      <section className="admin-panel">
-        <div className="admin-panel-heading">
-          <h3>Customer Directory</h3>
-        </div>
-
-        <AdminEmptyState
-          icon={Users}
-          title="No customer records available"
-          description="Registered customers, contact details and order history will appear after authentication and customer APIs are connected."
-        />
-      </section>
-    </div>
-  );
+type Customer={id:string;fullName:string;email:string|null;phone:string|null;status:string;emailVerifiedAt:string|null;phoneVerifiedAt:string|null;createdAt:string;updatedAt:string;orderCount:number;lastOrderAt:string|null;lifetimeValuePaisa:string};
+type Results={customers:Customer[];pagination:{page:number;pages:number;total:number}};
+export default function AdminCustomersPage(){
+ const {request}=useAdminAuth();const [rows,setRows]=useState<Customer[]>([]),[page,setPage]=useState(1),[pages,setPages]=useState(1),[total,setTotal]=useState(0),[search,setSearch]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState(""),[saving,setSaving]=useState("");
+ const load=useCallback(async()=>{setBusy(true);setError("");try{const p=new URLSearchParams({page:String(page),limit:"20"});if(search.trim())p.set("search",search.trim());if(status)p.set("status",status);const d=await request<Results>("/admin/customers?"+p.toString());setRows(d.customers);setPages(d.pagination.pages||1);setTotal(d.pagination.total);}catch(e){setError(e instanceof Error?e.message:"Customer list unavailable.");}finally{setBusy(false);}},[request,page,search,status]);
+ useEffect(()=>{void Promise.resolve().then(() => load());},[load]);
+ async function change(customer:Customer){const next=customer.status==="blocked"?"active":"blocked";setSaving(customer.id);setError("");setMessage("");try{const r=await request<{status:string;revokedSessions:number}>("/admin/customers/"+customer.id+"/status",{method:"PATCH",body:{status:next}});setMessage(r.status==="blocked"?"Customer blocked; "+r.revokedSessions+" active session(s) revoked.":"Customer reactivated.");await load();}catch(e){setError(e instanceof Error?e.message:"Customer status update failed.");}finally{setSaving("");}}
+ return <div className="admin-page"><AdminPageIntro eyebrow="CUSTOMER MANAGEMENT" title="Customers" description="Search customer accounts, view verification and purchase value, and block or reactivate accounts."/>
+ {error&&<AdminNotice tone="error">{error}</AdminNotice>}{message&&<AdminNotice tone="success">{message}</AdminNotice>}
+ <section className="admin-panel"><div className="admin-panel-heading"><div><h3>Customer Directory</h3><p>{total} customer record{total===1?"":"s"}</p></div><button className="admin-action-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
+ <div className="admin-toolbar"><div className="admin-toolbar-group"><label className="admin-toolbar-search"><Search size={14}/><input className="admin-control" placeholder="Name, email or phone…" value={search} onChange={e=>{setPage(1);setSearch(e.target.value);}}/></label><select className="admin-control" value={status} onChange={e=>{setPage(1);setStatus(e.target.value);}}><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option><option value="pending_verification">Pending verification</option></select></div></div>
+ {busy?<AdminLoading/>:rows.length===0?<AdminTableEmpty>No customer records match these filters.</AdminTableEmpty>:<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CUSTOMER</th><th>VERIFICATION</th><th>ORDERS</th><th>LIFETIME VALUE</th><th>LAST ORDER</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>{rows.map(c=><tr key={c.id}><td><strong>{c.fullName}</strong><small>{c.email??"No email"} · {c.phone??"No phone"}</small></td><td><small>Email: {c.emailVerifiedAt?"Verified":"Not verified"}</small><small>Phone: {c.phoneVerifiedAt?"Verified":"Not verified"}</small></td><td>{c.orderCount}</td><td>{formatMoney(c.lifetimeValuePaisa)}</td><td>{formatDate(c.lastOrderAt)}</td><td><AdminStatus value={c.status}/></td><td><button disabled={saving===c.id||c.status==="pending_verification"} className={"admin-action-button "+(c.status==="active"?"admin-action-button--danger":"")} onClick={()=>void change(c)}>{c.status==="active"?<><UserRoundX size={13}/> Block</>:<><UserRoundCheck size={13}/> Reactivate</>}</button></td></tr>)}</tbody></table></div>}
+ <AdminPagination page={page} pages={pages} onChange={setPage}/></section></div>;
 }
