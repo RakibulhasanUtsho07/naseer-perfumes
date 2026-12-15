@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -30,8 +32,20 @@ function isNotFound(error: unknown): boolean {
 
 function describeError(error: unknown): string {
   const name = error instanceof Error ? error.name : "UnknownError";
+  const message = error instanceof Error ? error.message : "";
+  const secrets = [
+    process.env.MEDIA_STORAGE_ACCESS_KEY_ID,
+    process.env.MEDIA_STORAGE_SECRET_ACCESS_KEY,
+    process.env.RUSTFS_ACCESS_KEY,
+    process.env.RUSTFS_SECRET_KEY,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_PASSWORD,
+  ].filter((value): value is string => Boolean(value));
+  let safeMessage = message;
+  for (const secret of secrets) safeMessage = safeMessage.replaceAll(secret, "[REDACTED]");
   const status = statusCode(error);
-  return status ? name + " (HTTP " + status + ")" : name;
+  return name + (status ? " (HTTP " + status + ")" : "") +
+    (safeMessage ? ": " + safeMessage.slice(0, 240) : "");
 }
 
 async function main(): Promise<void> {
@@ -76,7 +90,7 @@ async function main(): Promise<void> {
   let operationFailure: unknown;
   let cleanupFailure: unknown;
 
-  console.log("R2/S3 storage smoke test");
+  console.log("S3-compatible media storage smoke test");
   console.log("Endpoint: " + endpoint.origin);
   console.log("Bucket: " + config.MEDIA_STORAGE_BUCKET);
   console.log("Public URL check: " + (checkPublicUrl ? "enabled" : "disabled"));
@@ -176,10 +190,12 @@ async function main(): Promise<void> {
   console.log("RESULT: storage smoke test passed; temporary object was removed.");
 }
 
-main().catch((error: unknown) => {
-  console.error("RESULT: storage smoke test failed — " + describeError(error));
-  if (error instanceof Error && error.message.startsWith("Refusing to write")) {
-    console.error(error.message);
-  }
-  process.exitCode = 1;
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main().catch((error: unknown) => {
+    console.error("RESULT: storage smoke test failed — " + describeError(error));
+    if (error instanceof Error && error.message.startsWith("Refusing to write")) {
+      console.error(error.message);
+    }
+    process.exitCode = 1;
+  });
+}
