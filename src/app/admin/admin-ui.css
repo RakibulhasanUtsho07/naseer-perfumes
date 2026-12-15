@@ -873,3 +873,30 @@
     will-change: auto;
   }
 }
+
+
+.admin-dashboard-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.admin-dashboard-intro .admin-page-heading {
+  position: relative;
+  z-index: auto;
+  border-radius: 16px;
+}
+
+.admin-hero-orbit {
+  z-index: 1;
+}
+
+.admin-hero-orbit-dot {
+  z-index: 1;
+}
+
+.admin-dashboard-intro .admin-page-heading > div:first-child,
+.admin-dashboard-intro .admin-page-heading > .admin-refresh-button {
+  z-index: 2;
+}
