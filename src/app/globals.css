@@ -5818,3 +5818,25 @@ button:disabled {
     filter: drop-shadow(0 25px 34px rgba(0,0,0,.58));
   }
 }
+
+
+/* Trim the remaining studio shadows/table outside the bottle silhouette. */
+.naseer-cinematic-hero__product-link img,
+.naseer-cinematic-hero__reflection img {
+  clip-path: polygon(
+    25% 13%,
+    75% 13%,
+    75% 24%,
+    81% 28%,
+    87% 35%,
+    87% 80%,
+    83% 85%,
+    78% 89%,
+    22% 89%,
+    17% 85%,
+    13% 80%,
+    13% 35%,
+    19% 28%,
+    25% 24%
+  );
+}
