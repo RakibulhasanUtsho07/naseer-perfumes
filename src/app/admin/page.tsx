@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { animate as animateValue, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type Variants } from "framer-motion";
 import {
   ArrowUpRight, Banknote, ShoppingBag, Package, Users, ClipboardList,
   Warehouse, RefreshCw, Percent, Star, FileText, BarChart3,
@@ -21,11 +21,7 @@ type Overview = {
   };
   ordersByDay: Array<{ date: string; orders: number; collectedRevenuePaisa: number }>;
 };
-type CountList = {
-  pagination: { total: number };
-  products?: Array<{ id: string; name_en: string; slug: string }>;
-  customers?: Array<{ id: string }>;
-};
+type CountList = { pagination: { total: number } };
 type OrderList = {
   orders: Array<{ id: string; orderNumber: string; customerName: string; status: string; totalPaisa: string; createdAt: string }>;
   pagination: { total: number };
@@ -50,12 +46,36 @@ const setup = [
 
 const stagger: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.075, delayChildren: 0.04 } },
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.08 } },
 };
 const reveal: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.36, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 28, scale: 0.985 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.52, ease: "easeOut" } },
 };
+
+function AnimatedMetric({ value, format, reducedMotion }: { value: number; format: (value: number) => string; reducedMotion: boolean }) {
+  const count = useMotionValue(0);
+  const spring = useSpring(count, { stiffness: 82, damping: 22, mass: 0.7 });
+  const display = useTransform(spring, (latest) => format(latest));
+
+  useEffect(() => {
+    if (reducedMotion) {
+      count.set(value);
+      return;
+    }
+    const controls = animateValue(count, value, {
+      duration: 1.45,
+      ease: [0.16, 1, 0.3, 1],
+    });
+    return () => controls.stop();
+  }, [count, value, reducedMotion]);
+
+  return <motion.span aria-label={format(value)}>{display}</motion.span>;
+}
+
+function formatCount(value: number) {
+  return Math.round(value).toLocaleString("en-BD");
+}
 
 export default function AdminDashboard() {
   const { request } = useAdminAuth();
@@ -94,11 +114,11 @@ export default function AdminDashboard() {
     void Promise.resolve().then(() => load());
   }, [load]);
 
-  const values = {
-    revenue: overview ? formatMoney(overview.summary.collectedRevenuePaisa) : "—",
-    orders: overview?.summary.orderCount.toLocaleString() ?? "—",
-    products: products.toLocaleString(),
-    customers: customers.toLocaleString(),
+  const metricNumbers = {
+    revenue: overview ? overview.summary.collectedRevenuePaisa / 100 : 0,
+    orders: overview?.summary.orderCount ?? 0,
+    products,
+    customers,
   };
   const chartDays = overview?.ordersByDay.slice(-7) ?? [];
   const chartMaximum = Math.max(1, ...chartDays.map((day) => day.orders));
@@ -108,15 +128,24 @@ export default function AdminDashboard() {
     <div className="admin-page admin-dashboard">
       <motion.div
         className="admin-dashboard-intro"
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.42, ease: "easeOut" }}
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 22, filter: "blur(7px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.68, ease: "easeOut" }}
       >
+        <motion.span className="admin-hero-orbit admin-hero-orbit--outer" aria-hidden="true"
+          animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+          transition={{ duration: 42, repeat: Infinity, ease: "linear" }} />
+        <motion.span className="admin-hero-orbit admin-hero-orbit--inner" aria-hidden="true"
+          animate={shouldReduceMotion ? undefined : { rotate: -360 }}
+          transition={{ duration: 29, repeat: Infinity, ease: "linear" }} />
+        <motion.span className="admin-hero-orbit-dot" aria-hidden="true"
+          animate={shouldReduceMotion ? undefined : { y: [0, -9, 0], opacity: [0.55, 1, 0.55] }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }} />
         <AdminPageIntro
           eyebrow="STORE OVERVIEW"
           title="Your store, in focus."
           description="A clear view of your Naseer Perfumes operations, from orders and revenue to the work that keeps your store moving."
-          action={<button className="admin-action-button admin-refresh-button" onClick={() => void load()} disabled={busy}><RefreshCw size={14} className={busy ? "admin-refresh-icon" : ""} />{busy ? "Refreshing" : "Refresh data"}</button>}
+          action={<motion.button className="admin-action-button admin-refresh-button" onClick={() => void load()} disabled={busy} whileHover={shouldReduceMotion ? undefined : { y: -2 }} whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}><RefreshCw size={14} className={busy ? "admin-refresh-icon" : ""} />{busy ? "Refreshing" : "Refresh data"}</motion.button>}
         />
       </motion.div>
 
@@ -129,7 +158,8 @@ export default function AdminDashboard() {
           className="admin-metrics-grid"
           variants={stagger}
           initial={shouldReduceMotion ? false : "hidden"}
-          animate="visible"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.12 }}
           aria-label="Store performance metrics"
         >
           {cards.map((metric) => {
@@ -139,14 +169,27 @@ export default function AdminDashboard() {
                 key={metric.key}
                 className={"admin-metric-card admin-metric-card--live admin-metric-card--" + metric.accent}
                 variants={reveal}
-                whileHover={shouldReduceMotion ? undefined : { y: -5, transition: { duration: 0.18 } }}
+                whileHover={shouldReduceMotion ? undefined : { y: -7, scale: 1.018, transition: { type: "spring", stiffness: 320, damping: 22 } }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
               >
                 <div className="admin-metric-top">
                   <span>{metric.label}</span>
-                  <div className="admin-metric-icon"><Icon size={18} strokeWidth={1.8} /></div>
+                  <motion.div className="admin-metric-icon" whileHover={shouldReduceMotion ? undefined : { rotate: [0, -8, 8, 0], scale: 1.08 }}>
+                    <Icon size={18} strokeWidth={1.8} />
+                  </motion.div>
                 </div>
-                <strong className="admin-metric-value">{values[metric.key as keyof typeof values]}</strong>
+                <strong className="admin-metric-value">
+                  <AnimatedMetric
+                    value={metricNumbers[metric.key as keyof typeof metricNumbers]}
+                    reducedMotion={shouldReduceMotion}
+                    format={metric.key === "revenue" ? (value) => formatMoney(Math.round(value * 100)) : formatCount}
+                  />
+                </strong>
                 <span className="admin-metric-note">{metric.note}</span>
+                <motion.span className="admin-metric-sheen" aria-hidden="true"
+                  initial={{ x: "-140%", opacity: 0 }}
+                  whileHover={shouldReduceMotion ? undefined : { x: "140%", opacity: [0, 0.65, 0] }}
+                  transition={{ duration: 0.7, ease: "easeInOut" }} />
               </motion.article>
             );
           })}
@@ -155,9 +198,10 @@ export default function AdminDashboard() {
 
       <motion.section
         className="admin-panel admin-sales-panel"
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.12, duration: 0.38, ease: "easeOut" }}
+        variants={reveal}
+        initial={shouldReduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.18 }}
       >
         <div className="admin-panel-heading admin-sales-heading">
           <div>
@@ -165,7 +209,9 @@ export default function AdminDashboard() {
             <h3>Order activity</h3>
             <p>Daily order volume across the latest available seven days.</p>
           </div>
-          <div className="admin-sales-summary"><strong>{chartTotal.toLocaleString()}</strong><span>orders · 7 days</span></div>
+          <motion.div className="admin-sales-summary" whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.035 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+            <strong>{chartTotal.toLocaleString()}</strong><span>orders · 7 days</span>
+          </motion.div>
         </div>
         {busy ? (
           <AdminLoading label="Preparing order activity…" />
@@ -183,8 +229,9 @@ export default function AdminDashboard() {
                     <motion.div
                       className="admin-sales-bar"
                       initial={shouldReduceMotion ? false : { scaleY: 0 }}
-                      animate={{ scaleY: 1 }}
-                      transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.2 + index * 0.055, duration: 0.42, ease: "easeOut" }}
+                      whileInView={{ scaleY: 1 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.18 + index * 0.09, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                       style={{ height: barHeight + "%" }}
                     />
                   </div>
@@ -196,7 +243,7 @@ export default function AdminDashboard() {
         )}
       </motion.section>
 
-      <motion.div className="admin-dashboard-grid" variants={stagger} initial={shouldReduceMotion ? false : "hidden"} animate="visible">
+      <motion.div className="admin-dashboard-grid" variants={stagger} initial={shouldReduceMotion ? false : "hidden"} whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
         <motion.section className="admin-panel" variants={reveal}>
           <div className="admin-panel-heading">
             <div><span className="admin-eyebrow">STORE ACTIVITY</span><h3>Recent orders</h3></div>
@@ -210,13 +257,20 @@ export default function AdminDashboard() {
             <div className="admin-table-wrap">
               <table className="admin-table">
                 <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th></tr></thead>
-                <tbody>{orders.map((order) => (
-                  <tr key={order.id}>
+                <tbody>{orders.map((order, index) => (
+                  <motion.tr
+                    key={order.id}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: -12 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { delay: index * 0.07, duration: 0.38, ease: "easeOut" }}
+                    whileHover={shouldReduceMotion ? undefined : { backgroundColor: "rgba(198, 167, 103, 0.075)" }}
+                  >
                     <td><strong>{order.orderNumber}</strong><small>{formatDate(order.createdAt)}</small></td>
                     <td>{order.customerName}</td>
                     <td>{formatMoney(order.totalPaisa)}</td>
                     <td><AdminStatus value={order.status} /></td>
-                  </tr>
+                  </motion.tr>
                 ))}</tbody>
               </table>
             </div>
@@ -228,14 +282,16 @@ export default function AdminDashboard() {
             <div><span className="admin-eyebrow">QUICK ACCESS</span><h3>Management workspace</h3></div>
           </div>
           <div className="admin-setup-list">
-            {setup.map((item) => {
+            {setup.map((item, index) => {
               const Icon = item.icon;
               return (
-                <Link href={item.href} key={item.href} className="admin-setup-item">
-                  <div className="admin-setup-icon"><Icon size={17} strokeWidth={1.8} /></div>
-                  <div><strong>{item.title}</strong><small>{item.description}</small></div>
-                  <ArrowUpRight size={14} />
-                </Link>
+                <motion.div key={item.href} initial={shouldReduceMotion ? false : { opacity: 0, x: 14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={shouldReduceMotion ? { duration: 0 } : { delay: index * 0.055, duration: 0.34, ease: "easeOut" }}>
+                  <Link href={item.href} className="admin-setup-item">
+                    <div className="admin-setup-icon"><Icon size={17} strokeWidth={1.8} /></div>
+                    <div><strong>{item.title}</strong><small>{item.description}</small></div>
+                    <motion.span aria-hidden="true" whileHover={shouldReduceMotion ? undefined : { x: 4, y: -3 }}><ArrowUpRight size={14} /></motion.span>
+                  </Link>
+                </motion.div>
               );
             })}
           </div>
@@ -244,9 +300,10 @@ export default function AdminDashboard() {
 
       <motion.div
         className="admin-preview-notice"
-        initial={shouldReduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={shouldReduceMotion ? { duration: 0 } : { delay: 0.25, duration: 0.35 }}
+        variants={reveal}
+        initial={shouldReduceMotion ? false : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.25 }}
       >
         <strong>Reporting note</strong>
         <p>Revenue shows paid payment records only. Orders awaiting COD collection are not included as collected revenue. Dashboard analytics cover the most recent 30 calendar days.</p>
