@@ -46,7 +46,7 @@ function setRegionSnapshot(nextRegionId: string) {
   subscribers.forEach((listener) => listener());
 }
 
-export default function RegionSelector() {
+export default function RegionSelector({ id = "store-region" }: { id?: string }) {
   const regionId = useSyncExternalStore(
     subscribeToRegion,
     getRegionSnapshot,
@@ -58,14 +58,15 @@ export default function RegionSelector() {
     () => storeRegions.find((region) => region.id === regionId) ?? storeRegions[0],
     [regionId],
   );
+  const noteId = `${id}-note`;
 
   return (
     <div className="region-control">
-      <label className="sr-only" htmlFor="store-region">Choose region and currency</label>
+      <label className="sr-only" htmlFor={id}>Choose region and currency</label>
       <span className="region-control__label" aria-hidden="true">GLOBAL</span>
       <span className="region-control__select-wrap">
         <select
-          id="store-region"
+          id={id}
           className="region-control__select"
           value={regionId}
           onChange={(event) => {
@@ -74,7 +75,7 @@ export default function RegionSelector() {
           }}
           onFocus={() => setShowNote(true)}
           onBlur={() => setShowNote(false)}
-          aria-describedby="region-currency-note"
+          aria-describedby={noteId}
         >
           {storeRegions.map((region) => (
             <option key={region.id} value={region.id}>
@@ -84,7 +85,7 @@ export default function RegionSelector() {
         </select>
         <ChevronDown size={11} aria-hidden="true" />
       </span>
-      <span id="region-currency-note" className="region-control__note" role="status">
+      <span id={noteId} className="region-control__note" role="status">
         {showNote ? selectedRegion.note : `${selectedRegion.currency} · ${selectedRegion.currencyName}`}
       </span>
     </div>
