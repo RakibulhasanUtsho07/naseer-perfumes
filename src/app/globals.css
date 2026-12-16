@@ -6696,3 +6696,75 @@ button:disabled {
 .aura-hero__pedestal-light { z-index: 2; }
 .aura-hero__bottle-reflection { z-index: 2; }
 .aura-hero__bottle { z-index: 3; }
+
+
+/* Final visual QA refinements: remove the source-photo floor and keep hero copy settled. */
+.aura-hero__right {
+  animation-delay: .12s;
+}
+.aura-hero__bottle img {
+  mix-blend-mode: multiply;
+  clip-path: polygon(
+    25% 8%,
+    75% 8%,
+    75% 19%,
+    80% 24%,
+    84% 30%,
+    86% 36%,
+    86% 78%,
+    83% 82%,
+    79% 84%,
+    21% 84%,
+    17% 82%,
+    14% 78%,
+    14% 36%,
+    16% 30%,
+    20% 24%,
+    25% 19%
+  );
+  filter: brightness(1.16) saturate(1.08) contrast(1.03) drop-shadow(0 25px 24px rgba(0,0,0,.55));
+}
+.aura-hero__bottle-reflection img {
+  mix-blend-mode: multiply;
+  clip-path: polygon(
+    25% 8%,
+    75% 8%,
+    75% 19%,
+    80% 24%,
+    84% 30%,
+    86% 36%,
+    86% 78%,
+    83% 82%,
+    79% 84%,
+    21% 84%,
+    17% 82%,
+    14% 78%,
+    14% 36%,
+    16% 30%,
+    20% 24%,
+    25% 19%
+  );
+}
+@media (max-width: 1023px) {
+  .aura-hero__bottle img,
+  .aura-hero__bottle-reflection img {
+    clip-path: polygon(
+      25% 8%,
+      75% 8%,
+      75% 19%,
+      80% 24%,
+      84% 30%,
+      86% 36%,
+      86% 78%,
+      83% 82%,
+      79% 84%,
+      21% 84%,
+      17% 82%,
+      14% 78%,
+      14% 36%,
+      16% 30%,
+      20% 24%,
+      25% 19%
+    );
+  }
+}
