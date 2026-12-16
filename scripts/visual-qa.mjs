@@ -378,8 +378,14 @@ try {
     } else {
       const mobileMenuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await mobileMenuButton.click();
+      await page.waitForFunction(() =>
+        document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded") === "true"
+      );
+      await page.locator(".aura-navbar__mobile-menu").waitFor({ state: "visible" });
       const mobileRegion = page.locator("#store-region-mobile");
       await mobileRegion.waitFor({ state: "visible" });
+      const mobileRegionBox = await mobileRegion.boundingBox();
+      assert(Boolean(mobileRegionBox && mobileRegionBox.width >= 150 && mobileRegionBox.height >= 36), `Mobile region selector has insufficient visible size at ${viewport.name}: ${JSON.stringify(mobileRegionBox)}`);
       await mobileRegion.selectOption("bd");
       assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Mobile region selection was not persisted");
       await page.keyboard.press("Escape");
