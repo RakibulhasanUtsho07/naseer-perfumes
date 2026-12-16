@@ -7486,3 +7486,53 @@ button:disabled {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* Final fit-and-finish from real desktop/mobile viewport review. */
+@media (min-width: 1024px) {
+  .aura-navbar__links.desktop-nav > a {
+    min-width: 84px;
+    font-size: 10px;
+    letter-spacing: .125em;
+    padding-inline: 15px;
+  }
+  .aura-navbar__link-index { font-size: 7.5px; }
+}
+@media (max-width: 560px) {
+  .aura-navbar__menu-toggle {
+    width: 72px;
+    min-width: 72px;
+    height: 40px;
+    min-height: 40px;
+    gap: 7px;
+    padding-inline: 9px;
+  }
+  .aura-navbar__menu-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  .aura-navbar__menu-word {
+    font-size: 7px;
+    letter-spacing: .12em;
+  }
+}
+@media (max-width: 380px) {
+  .aura-navbar__inner.navbar-top { padding-inline: 13px; gap: 7px; }
+  .aura-navbar__actions.header-actions { gap: 2px; }
+  .aura-navbar__icon,
+  .aura-navbar__actions .cart-trigger {
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+    min-height: 33px;
+  }
+  .aura-navbar__menu-toggle {
+    width: 67px;
+    min-width: 67px;
+    gap: 5px;
+  }
+  .aura-navbar .aura-navbar__brand .brand-word { font-size: 20px; }
+}
+.aura-navbar--menu-open .aura-navbar__menu-icon {
+  transform: rotate(90deg);
+}
