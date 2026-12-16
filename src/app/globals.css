@@ -9160,3 +9160,59 @@ button:disabled {
     transition: none !important;
   }
 }
+
+
+/* Mobile region selector: override the compact 1px desktop native-select base. */
+@media (max-width: 1120px) {
+  .aura-navbar__mobile-tools .region-control {
+    display: flex !important;
+    width: auto;
+    min-width: 160px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .aura-navbar__mobile-tools .region-control__label {
+    display: block !important;
+    visibility: visible !important;
+    color: rgba(255,255,255,.52);
+    font-size: 7px;
+    letter-spacing: .16em;
+  }
+  .aura-navbar__mobile-tools .region-control__select-wrap {
+    display: inline-flex !important;
+    width: 160px;
+    min-width: 160px;
+    min-height: 40px;
+    align-items: center;
+    visibility: visible !important;
+  }
+  .aura-navbar__mobile-tools .region-control__select {
+    display: block !important;
+    width: 160px !important;
+    min-width: 160px !important;
+    max-width: 160px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 28px 0 11px !important;
+    border: 1px solid rgba(216,189,145,.28) !important;
+    border-radius: 7px;
+    background: rgba(255,255,255,.045) !important;
+    color: #fff2df !important;
+    font-family: var(--font-aura-ui),sans-serif;
+    font-size: 10px !important;
+    letter-spacing: .035em !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .aura-navbar__mobile-tools .region-control__select option {
+    background: #17120d;
+    color: #fff2df;
+  }
+  .aura-navbar__mobile-tools .region-control__select-wrap > svg {
+    right: 10px;
+    color: rgba(241,220,190,.7);
+  }
+}
