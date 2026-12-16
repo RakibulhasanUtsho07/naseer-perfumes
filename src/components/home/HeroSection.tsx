@@ -43,14 +43,26 @@ export default function HeroSection() {
               <span>Essence</span>
             </h1>
             <p className="aura-hero__micro-copy">A world of fragrance, made personal.</p>
-            <Link href="/collection" className="aura-hero__explore">
-              <span>Explore collection</span>
-              <ArrowUpRight size={17} strokeWidth={1.7} />
-            </Link>
+            <div className="aura-hero__actions">
+              <Link href="/collection" className="aura-hero__explore">
+                <span>Explore collection</span>
+                <ArrowUpRight size={17} strokeWidth={1.7} />
+              </Link>
+              <Link href="/find-your-scent" className="aura-hero__secondary-link">
+                Find your scent
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
           </div>
         </div>
 
         <div className="aura-hero__scene" aria-label="Naseer amber fragrance bottle on a cinematic display">
+          <div className="aura-hero__scene-atmosphere" aria-hidden="true">
+            <span className="aura-hero__orbit aura-hero__orbit--outer" />
+            <span className="aura-hero__orbit aura-hero__orbit--inner" />
+            <span className="aura-hero__orbit-glint" />
+            <span className="aura-hero__light-beam" />
+          </div>
           <Image
             src={HERO_STAGE}
             alt=""
@@ -75,14 +87,22 @@ export default function HeroSection() {
               priority
             />
           </div>
-          <span className="aura-hero__scene-index" aria-hidden="true">N° 01 <i /> WARM & AMBER</span>
+          <span className="aura-hero__scene-index" aria-hidden="true">
+            <span className="aura-hero__scene-index-number">N° 01</span>
+            <i />
+            <span>WARM & AMBER</span>
+          </span>
         </div>
 
         <aside className="aura-hero__right">
           <span className="aura-hero__right-kicker">THE NASEER EXPERIENCE</span>
           <p className="aura-hero__description">
-            Step into a world where fragrance meets fantasy. At Naseer, every scent tells a story. Explore three fragrance directions and discover an expression that feels uniquely yours.
+            A fragrance is more than a note. It is a feeling that lingers long after the moment has passed. Discover three expressive directions and find the character that feels like yours.
           </p>
+          <Link href="/find-your-scent" className="aura-hero__right-link">
+            Begin your discovery
+            <ArrowUpRight size={15} strokeWidth={1.5} />
+          </Link>
           <div className="aura-hero__stat">
             <span className="aura-hero__stat-top">
               <span>Discover</span>
