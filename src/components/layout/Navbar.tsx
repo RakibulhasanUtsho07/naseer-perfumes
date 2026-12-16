@@ -9,11 +9,84 @@ import CartTrigger from "@/components/cart/CartTrigger";
 import RegionSelector from "@/components/layout/RegionSelector";
 import SearchPalette from "@/components/layout/SearchPalette";
 
-const navigation = [
-  { label: "HOME", href: "/" },
-  { label: "ABOUT", href: "/our-story" },
-  { label: "COLLECTIONS", href: "/collection" },
-  { label: "SHOP", href: "/collection" },
+type NavigationItem = {
+  label: string;
+  href: string;
+  preview: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    action: string;
+    actionHref: string;
+    items: { number: string; title: string; detail: string; href: string }[];
+  };
+};
+
+const navigation: NavigationItem[] = [
+  {
+    label: "HOME",
+    href: "/",
+    preview: {
+      eyebrow: "WELCOME TO NASEER",
+      title: "A fragrance. A feeling. A signature.",
+      description: "Discover three expressive fragrance directions and find the character that feels like your own.",
+      action: "Explore the world of Naseer",
+      actionHref: "/collection",
+      items: [
+        { number: "01", title: "Warm & Amber", detail: "Warmth with a rich character", href: "/collection" },
+        { number: "02", title: "Fresh & Aquatic", detail: "A fresh, open expression", href: "/collection" },
+        { number: "03", title: "Floral & Woody", detail: "Floral character with woody depth", href: "/collection" },
+      ],
+    },
+  },
+  {
+    label: "ABOUT",
+    href: "/our-story",
+    preview: {
+      eyebrow: "THE NASEER STORY",
+      title: "The art of being remembered.",
+      description: "A closer look at the ideas, creative perspective and fragrance character behind Naseer Perfumes.",
+      action: "Discover our story",
+      actionHref: "/our-story",
+      items: [
+        { number: "01", title: "Our story", detail: "Get to know Naseer", href: "/our-story" },
+        { number: "02", title: "Our perspective", detail: "Fragrance as self-expression", href: "/our-story" },
+        { number: "03", title: "Our world", detail: "Explore the Naseer experience", href: "/our-story" },
+      ],
+    },
+  },
+  {
+    label: "COLLECTIONS",
+    href: "/collection",
+    preview: {
+      eyebrow: "THREE FRAGRANCE DIRECTIONS",
+      title: "Find your fragrance mood.",
+      description: "Explore the three directions behind the Naseer fragrance concepts. Each one brings a different character to discover.",
+      action: "View all collections",
+      actionHref: "/collection",
+      items: [
+        { number: "01", title: "Warm & Amber", detail: "Warmth · Character · Depth", href: "/collection" },
+        { number: "02", title: "Fresh & Aquatic", detail: "Freshness · Clarity · Ease", href: "/collection" },
+        { number: "03", title: "Floral & Woody", detail: "Floral · Woods · Contrast", href: "/collection" },
+      ],
+    },
+  },
+  {
+    label: "SHOP",
+    href: "/collection",
+    preview: {
+      eyebrow: "EXPLORE THE COLLECTION",
+      title: "Your next signature starts here.",
+      description: "Browse the fragrance concepts, compare the different directions and discover the one you want to explore.",
+      action: "Browse the collection",
+      actionHref: "/collection",
+      items: [
+        { number: "01", title: "Discover", detail: "Start with a fragrance direction", href: "/collection" },
+        { number: "02", title: "Compare", detail: "Explore the concept gallery", href: "/collection" },
+        { number: "03", title: "Find your scent", detail: "Take the guided scent finder", href: "/find-your-scent" },
+      ],
+    },
+  },
 ];
 
 function isNavigationActive(label: string, href: string, pathname: string) {
@@ -28,15 +101,25 @@ export default function Navbar() {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement | null>(null);
   const [menuPath, setMenuPath] = useState<string | null>(null);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+
   const isHome = pathname === "/";
   const menuOpen = menuPath === pathname;
+  const activePreview = navigation.find((item) => item.label === hoveredNav)?.preview ?? null;
 
   const closeMenu = useCallback(() => setMenuPath(null), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  function handlePreviewBlur(event: React.FocusEvent<HTMLDivElement>) {
+    const nextTarget = event.relatedTarget;
+    if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+      setHoveredNav(null);
+    }
+  }
 
   useEffect(() => {
     let previousY = window.scrollY;
@@ -70,17 +153,20 @@ export default function Navbar() {
         setSearchOpen(true);
         setMenuPath(null);
         setWishlistOpen(false);
+        setHoveredNav(null);
       }
       if (event.key === "Escape") {
         setSearchOpen(false);
         setMenuPath(null);
         setWishlistOpen(false);
+        setHoveredNav(null);
       }
     }
 
     function handleHistoryNavigation() {
       setMenuPath(null);
       setWishlistOpen(false);
+      setHoveredNav(null);
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -115,28 +201,86 @@ export default function Navbar() {
         className={`site-header aura-navbar ${headerState} ${hasScrolled ? "aura-navbar--scrolled" : ""} ${hidden ? "site-header--hidden" : ""} ${menuOpen ? "aura-navbar--menu-open" : ""}`}
       >
         <div className="navbar-top container-shell aura-navbar__inner">
-          <Link href="/" className="brand-logo aura-navbar__brand" onClick={closeMenu} aria-label="Naseer Perfumes home">
+          <Link
+            href="/"
+            className="brand-logo aura-navbar__brand"
+            onClick={() => { closeMenu(); setHoveredNav(null); }}
+            aria-label="Naseer Perfumes home"
+          >
             <span className="brand-word">NASEER</span>
             <span className="brand-sub">PERFUMES</span>
           </Link>
 
-          <nav className="desktop-nav aura-navbar__links" aria-label="Primary">
-            {navigation.map((item) => {
-              const active = isNavigationActive(item.label, item.href, pathname);
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={active ? "is-active" : ""}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="aura-navbar__link-index" aria-hidden="true">0{navigation.indexOf(item) + 1}</span>
-                  <span className="aura-navbar__link-label">{item.label}</span>
-                  <span className="aura-navbar__link-underline" aria-hidden="true" />
-                </Link>
-              );
-            })}
-          </nav>
+          <div
+            className="aura-navbar__nav-wrap"
+            onMouseLeave={() => setHoveredNav(null)}
+            onBlurCapture={handlePreviewBlur}
+          >
+            <nav className="desktop-nav aura-navbar__links" aria-label="Primary">
+              {navigation.map((item) => {
+                const active = isNavigationActive(item.label, item.href, pathname);
+                const previewOpen = hoveredNav === item.label;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={active ? "is-active" : ""}
+                    aria-current={active ? "page" : undefined}
+                    aria-expanded={previewOpen}
+                    aria-controls="desktop-navigation-preview"
+                    onMouseEnter={() => setHoveredNav(item.label)}
+                    onFocus={() => setHoveredNav(item.label)}
+                  >
+                    <span className="aura-navbar__link-label">{item.label}</span>
+                    <span className="aura-navbar__link-underline" aria-hidden="true" />
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {activePreview && (
+              <div
+                id="desktop-navigation-preview"
+                className="aura-navbar__preview"
+                role="region"
+                aria-label={activePreview.eyebrow}
+                onMouseEnter={() => setHoveredNav(hoveredNav)}
+              >
+                <div className="aura-navbar__preview-intro">
+                  <span className="aura-navbar__preview-eyebrow">{activePreview.eyebrow}</span>
+                  <h2>{activePreview.title}</h2>
+                  <p>{activePreview.description}</p>
+                  <Link
+                    href={activePreview.actionHref}
+                    className="aura-navbar__preview-action"
+                    onClick={() => setHoveredNav(null)}
+                  >
+                    {activePreview.action}
+                    <ArrowUpRight size={15} strokeWidth={1.5} />
+                  </Link>
+                </div>
+                <div className="aura-navbar__preview-items">
+                  {activePreview.items.map((item, index) => (
+                    <Link
+                      key={item.number}
+                      href={item.href}
+                      className="aura-navbar__preview-item"
+                      style={{ "--preview-index": index } as React.CSSProperties}
+                      onClick={() => setHoveredNav(null)}
+                    >
+                      <span className="aura-navbar__preview-number">{item.number}</span>
+                      <span className="aura-navbar__preview-item-copy">
+                        <strong>{item.title}</strong>
+                        <small>{item.detail}</small>
+                      </span>
+                      <ArrowUpRight className="aura-navbar__preview-arrow" size={17} strokeWidth={1.4} />
+                    </Link>
+                  ))}
+                </div>
+                <span className="aura-navbar__preview-watermark" aria-hidden="true">N</span>
+              </div>
+            )}
+          </div>
 
           <div className="header-actions aura-navbar__actions">
             <button
@@ -146,6 +290,7 @@ export default function Navbar() {
                 setSearchOpen(true);
                 setMenuPath(null);
                 setWishlistOpen(false);
+                setHoveredNav(null);
               }}
               aria-label="Search fragrances"
               aria-haspopup="dialog"
@@ -159,7 +304,10 @@ export default function Navbar() {
               <button
                 type="button"
                 className="aura-navbar__icon"
-                onClick={() => setWishlistOpen((open) => !open)}
+                onClick={() => {
+                  setWishlistOpen((open) => !open);
+                  setHoveredNav(null);
+                }}
                 aria-label="Wishlist"
                 aria-expanded={wishlistOpen}
                 aria-controls="wishlist-notice"
@@ -190,6 +338,7 @@ export default function Navbar() {
             aria-controls="mobile-navigation"
             onClick={() => {
               setWishlistOpen(false);
+              setHoveredNav(null);
               setMenuPath(menuOpen ? null : pathname);
             }}
           >
