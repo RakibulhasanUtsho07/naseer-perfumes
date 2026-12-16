@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Menu, Search, X } from "lucide-react";
+import { ArrowUpRight, Heart, Menu, Search, X } from "lucide-react";
 
 import CartTrigger from "@/components/cart/CartTrigger";
 import RegionSelector from "@/components/layout/RegionSelector";
@@ -112,7 +112,7 @@ export default function Navbar() {
     <>
       <header
         ref={headerRef}
-        className={`site-header aura-navbar ${headerState} ${hidden ? "site-header--hidden" : ""} ${menuOpen ? "aura-navbar--menu-open" : ""}`}
+        className={`site-header aura-navbar ${headerState} ${hasScrolled ? "aura-navbar--scrolled" : ""} ${hidden ? "site-header--hidden" : ""} ${menuOpen ? "aura-navbar--menu-open" : ""}`}
       >
         <div className="navbar-top container-shell aura-navbar__inner">
           <Link href="/" className="brand-logo aura-navbar__brand" onClick={closeMenu} aria-label="Naseer Perfumes home">
@@ -130,7 +130,9 @@ export default function Navbar() {
                   className={active ? "is-active" : ""}
                   aria-current={active ? "page" : undefined}
                 >
-                  {item.label}
+                  <span className="aura-navbar__link-index" aria-hidden="true">0{navigation.indexOf(item) + 1}</span>
+                  <span className="aura-navbar__link-label">{item.label}</span>
+                  <span className="aura-navbar__link-underline" aria-hidden="true" />
                 </Link>
               );
             })}
@@ -148,7 +150,7 @@ export default function Navbar() {
               aria-label="Search fragrances"
               aria-haspopup="dialog"
             >
-              <Search size={22} strokeWidth={1.5} />
+              <Search size={20} strokeWidth={1.55} />
             </button>
 
             <span className="aura-navbar__divider" aria-hidden="true" />
@@ -162,7 +164,7 @@ export default function Navbar() {
                 aria-expanded={wishlistOpen}
                 aria-controls="wishlist-notice"
               >
-                <Heart size={22} strokeWidth={1.5} />
+                <Heart size={20} strokeWidth={1.55} />
               </button>
               {wishlistOpen && (
                 <div className="aura-navbar__wishlist-note" id="wishlist-notice" role="status">
@@ -191,14 +193,20 @@ export default function Navbar() {
               setMenuPath(menuOpen ? null : pathname);
             }}
           >
-            {menuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
+            <span className="aura-navbar__menu-icon" aria-hidden="true">
+              {menuOpen ? <X size={21} strokeWidth={1.5} /> : <Menu size={21} strokeWidth={1.5} />}
+            </span>
+            <span className="aura-navbar__menu-word" aria-hidden="true">{menuOpen ? "CLOSE" : "MENU"}</span>
           </button>
         </div>
 
         {menuOpen && (
           <nav id="mobile-navigation" className="aura-navbar__mobile-menu" aria-label="Mobile primary">
             <div className="aura-navbar__mobile-inner">
-              <span className="aura-navbar__mobile-kicker">THE WORLD OF NASEER</span>
+              <div className="aura-navbar__mobile-heading">
+                <span className="aura-navbar__mobile-kicker">THE WORLD OF NASEER</span>
+                <span className="aura-navbar__mobile-caption">Navigate the collection <i aria-hidden="true" /></span>
+              </div>
               {navigation.map((item) => {
                 const active = isNavigationActive(item.label, item.href, pathname);
                 return (
@@ -209,7 +217,9 @@ export default function Navbar() {
                     aria-current={active ? "page" : undefined}
                     onClick={closeMenu}
                   >
-                    {item.label}
+                    <span className="aura-navbar__mobile-index" aria-hidden="true">0{navigation.indexOf(item) + 1}</span>
+                    <span className="aura-navbar__mobile-label">{item.label}</span>
+                    <ArrowUpRight className="aura-navbar__mobile-arrow" size={17} strokeWidth={1.4} aria-hidden="true" />
                   </Link>
                 );
               })}
