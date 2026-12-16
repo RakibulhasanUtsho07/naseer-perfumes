@@ -2,241 +2,170 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, type PointerEvent } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  MoveUpRight,
-} from "lucide-react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { useEffect, useState, useSyncExternalStore, type FocusEvent } from "react";
 
-const fragranceDirections = [
-  "Warm & Amber",
-  "Fresh & Aquatic",
-  "Floral & Woody",
+const slides = [
+  {
+    id: "ethereal-essence",
+    eyebrow: "Exquisite Collection",
+    title: ["Ethereal", "Essence"],
+    copy: "Step into a world where fragrance meets character. At Naseer, each fragrance concept offers a distinct point of view. Explore three fragrance directions and discover the expression that feels uniquely yours.",
+    statValue: "3",
+    statLabel: "fragrance directions",
+  },
+  {
+    id: "amber-afterglow",
+    eyebrow: "A New Expression",
+    title: ["Amber", "Afterglow"],
+    copy: "TODO — Replace this draft with the approved story for the next fragrance campaign before launch.",
+    statValue: "TODO",
+    statLabel: "campaign detail",
+  },
+  {
+    id: "a-signature-of-your-own",
+    eyebrow: "The Art of Presence",
+    title: ["A Signature", "of Your Own"],
+    copy: "TODO — Add the approved collection description and verified product details for this campaign before launch.",
+    statValue: "TODO",
+    statLabel: "metric to confirm",
+  },
 ];
 
-const particles = [
-  { top: "16%", left: "10%", delay: "0s", duration: "10s", size: 2 },
-  { top: "28%", left: "28%", delay: "1.2s", duration: "12s", size: 3 },
-  { top: "12%", left: "70%", delay: "2.1s", duration: "11s", size: 2 },
-  { top: "38%", left: "84%", delay: "0.8s", duration: "9s", size: 2 },
-  { top: "68%", left: "14%", delay: "2.8s", duration: "13s", size: 2 },
-  { top: "76%", left: "42%", delay: "1.6s", duration: "10s", size: 3 },
-  { top: "61%", left: "91%", delay: "3.4s", duration: "12s", size: 2 },
-  { top: "88%", left: "70%", delay: "0.4s", duration: "11s", size: 2 },
-  { top: "48%", left: "6%", delay: "4s", duration: "14s", size: 2 },
-  { top: "22%", left: "94%", delay: "2.4s", duration: "10s", size: 3 },
-];
+const HERO_STAGE = "/images/hero/naseer-cinematic-stage.webp";
+const HERO_BOTTLE = "/images/products/amber/hero-bottle.svg";
+
+function subscribeToReducedMotion(callback: () => void) {
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 export default function HeroSection() {
-  const heroRef = useRef<HTMLElement | null>(null);
-  const reduceMotion = Boolean(useReducedMotion());
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const reduceMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
+  const activeSlide = slides[activeIndex] ?? slides[0];
 
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothPointerX = useSpring(pointerX, {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.7,
-  });
-  const smoothPointerY = useSpring(pointerY, {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.7,
-  });
-  const bottleX = useTransform(smoothPointerX, [-1, 1], [-13, 13]);
-  const bottleY = useTransform(smoothPointerY, [-1, 1], [-9, 9]);
+  useEffect(() => {
+    if (reduceMotion || isPaused) return;
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, 56]);
-  const sceneOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.82]);
+    const timeout = window.setTimeout(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, 6000);
 
-  function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (reduceMotion || event.pointerType !== "mouse") return;
+    return () => window.clearTimeout(timeout);
+  }, [activeIndex, isPaused, reduceMotion]);
 
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1);
-    pointerY.set(((event.clientY - bounds.top) / bounds.height) * 2 - 1);
-  }
-
-  function resetPointer() {
-    pointerX.set(0);
-    pointerY.set(0);
+  function handleBlur(event: FocusEvent<HTMLElement>) {
+    const nextTarget = event.relatedTarget;
+    if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+      setIsPaused(false);
+    }
   }
 
   return (
-    <motion.section
-      ref={heroRef}
-      className="naseer-cinematic-hero"
-      aria-labelledby="naseer-cinematic-hero-title"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
+    <section
+      className="aura-hero"
+      aria-labelledby="hero-title"
+      data-active-slide={activeSlide.id}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={handleBlur}
     >
-      <div className="naseer-cinematic-hero__backdrop" aria-hidden="true" />
-      <div className="naseer-cinematic-hero__grain" aria-hidden="true" />
-      <div className="naseer-cinematic-hero__edge-light" aria-hidden="true" />
-
-      <div className="naseer-cinematic-hero__particles" aria-hidden="true">
-        {particles.map((particle, index) => (
-          <span
-            key={index}
-            style={{
-              top: particle.top,
-              left: particle.left,
-              width: particle.size,
-              height: particle.size,
-              animationDelay: particle.delay,
-              animationDuration: particle.duration,
-            }}
-          />
-        ))}
+      <div className="aura-hero__backdrop" aria-hidden="true">
+        <Image
+          src={HERO_STAGE}
+          alt=""
+          fill
+          sizes="100vw"
+          priority
+          className="aura-hero__backdrop-image"
+        />
+        <span className="aura-hero__backdrop-shade" />
       </div>
 
-      <div className="naseer-cinematic-hero__inner">
-        <motion.div
-          className="naseer-cinematic-hero__copy"
-          initial={reduceMotion ? false : { opacity: 0, x: -34 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.9,
-            delay: reduceMotion ? 0 : 0.18,
-            ease: "easeOut",
-          }}
-        >
-          <p className="naseer-cinematic-hero__eyebrow">
-            <span>Exquisite Collection</span>
-            <i aria-hidden="true" />
-          </p>
-
-          <h1 id="naseer-cinematic-hero-title">
-            <span>A scent that</span>
-            <span>feels <em>unmistakably</em></span>
-            <span><em>yours.</em></span>
-          </h1>
-
-          <p className="naseer-cinematic-hero__description">
-            Explore the Naseer Perfumes collection: three fragrance concepts,
-            each with a distinct point of view and room for your own signature.
-          </p>
-
-          <div className="naseer-cinematic-hero__actions">
-            <Link href="#collection" className="naseer-cinematic-hero__primary">
-              <span>Explore collection</span>
-              <ArrowUpRight size={16} strokeWidth={1.6} />
-            </Link>
-            <Link href="#story" className="naseer-cinematic-hero__secondary">
-              Discover our story
+      <div className="aura-hero__grid">
+        <div className="aura-hero__left">
+          <div className="aura-hero__copy" key={`${activeSlide.id}-copy`} aria-live="polite">
+            <p className="aura-hero__eyebrow">{activeSlide.eyebrow}</p>
+            <h1 id="hero-title">
+              {activeSlide.title.map((line) => <span key={line}>{line}</span>)}
+            </h1>
+            <Link href="/collection" className="aura-hero__explore">
+              Explore
             </Link>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          className="naseer-cinematic-hero__visual"
-          style={reduceMotion ? undefined : { y: sceneY, opacity: sceneOpacity }}
-        >
-          <div className="naseer-cinematic-hero__spotlight" aria-hidden="true" />
-          <div className="naseer-cinematic-hero__orbit naseer-cinematic-hero__orbit--outer" aria-hidden="true">
-            <span />
-          </div>
-          <div className="naseer-cinematic-hero__orbit naseer-cinematic-hero__orbit--inner" aria-hidden="true">
-            <span />
+        <div className="aura-hero__scene" aria-label="Naseer perfume bottle on an amber-lit display">
+          <Image
+            key={`${activeSlide.id}-stage`}
+            src={HERO_STAGE}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 42vw, 100vw"
+            className="aura-hero__sharp-stage"
+            priority
+            aria-hidden="true"
+          />
+
+          <div className="aura-hero__pedestal-light" aria-hidden="true" />
+          <div className="aura-hero__bottle-reflection" aria-hidden="true">
+            <Image src={HERO_BOTTLE} alt="" fill sizes="(min-width: 1024px) 30vw, 80vw" />
           </div>
 
-          <div className="naseer-cinematic-hero__reflection" aria-hidden="true">
+          <div className="aura-hero__bottle">
             <Image
-              src="/images/products/amber/hero-bottle.svg"
-              alt=""
+              src={HERO_BOTTLE}
+              alt="Naseer amber fragrance bottle displayed on a dark podium"
               fill
-              sizes="(max-width: 760px) 90vw, 48vw"
+              sizes="(min-width: 1024px) 32vw, 90vw"
+              preload
             />
           </div>
+          <span className="aura-hero__scene-caption">NASEER PERFUMES <i /> FRAGRANCE NO. 01</span>
+        </div>
 
-          <div className="naseer-cinematic-hero__bottle-wrap">
-            <motion.div
-              className="naseer-cinematic-hero__bottle-motion"
-              style={reduceMotion ? undefined : { x: bottleX, y: bottleY }}
-              initial={reduceMotion ? false : { opacity: 0, y: 48, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                opacity: { duration: reduceMotion ? 0 : 1.1, delay: reduceMotion ? 0 : 0.12 },
-                y: { duration: reduceMotion ? 0 : 1.25, delay: reduceMotion ? 0 : 0.1, ease: [0.2, 0.8, 0.2, 1] },
-                scale: { duration: reduceMotion ? 0 : 1.4, delay: reduceMotion ? 0 : 0.08, ease: "easeOut" },
-              }}
-            >
-              <Link
-                href="/products/fragrance-concept-01"
-                className="naseer-cinematic-hero__product-link"
-                aria-label="Explore Fragrance Concept 01"
-              >
-                <Image
-                  src="/images/products/amber/hero-bottle.svg"
-                  alt="Naseer Perfumes Fragrance Concept 01 in a warm amber glass bottle"
-                  fill
-                  sizes="(max-width: 760px) 92vw, 52vw"
-                  preload
-                />
-              </Link>
-            </motion.div>
+        <aside className="aura-hero__right" key={`${activeSlide.id}-details`}>
+          <p className="aura-hero__description">{activeSlide.copy}</p>
+          <div className="aura-hero__stat" aria-label={`${activeSlide.statValue} ${activeSlide.statLabel}`}>
+            <span className="aura-hero__stat-top">
+              <span>{activeSlide.id === "ethereal-essence" ? "Discover" : "A"}</span>
+              <strong>{activeSlide.statValue}</strong>
+            </span>
+            <span className="aura-hero__stat-label">{activeSlide.statLabel}</span>
           </div>
-
-          <div className="naseer-cinematic-hero__pedestal" aria-hidden="true">
-            <span />
-          </div>
-          <div className="naseer-cinematic-hero__floor-reflection" aria-hidden="true" />
-          <span className="naseer-cinematic-hero__visual-caption">
-            FRAGRANCE CONCEPT 01 <i /> WARM &amp; AMBER
-          </span>
-        </motion.div>
-
-        <motion.aside
-          className="naseer-cinematic-hero__aside"
-          initial={reduceMotion ? false : { opacity: 0, x: 28 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.85,
-            delay: reduceMotion ? 0 : 0.55,
-            ease: "easeOut",
-          }}
-        >
-          <span className="naseer-cinematic-hero__aside-kicker">
-            The world of Naseer
-          </span>
-          <p>
-            Fragrance is more than a finishing touch. Discover a world shaped
-            around character, mood and personal expression.
-          </p>
-
-          <div className="naseer-cinematic-hero__directions">
-            {fragranceDirections.map((direction, index) => (
-              <span key={direction}>
-                <small>0{index + 1}</small>
-                {direction}
-              </span>
-            ))}
-          </div>
-
-          <Link href="#collection" className="naseer-cinematic-hero__aside-link">
-            Explore the collection <MoveUpRight size={14} />
-          </Link>
-        </motion.aside>
+        </aside>
       </div>
 
-      <div className="naseer-cinematic-hero__footer" aria-hidden="true">
-        <span>NA / 001</span>
-        <span className="naseer-cinematic-hero__footer-line" />
-        <span><ArrowDown size={12} /> SCROLL TO DISCOVER</span>
+      <div className="aura-hero__slide-indicator" role="group" aria-label="Hero slides">
+        {slides.map((slide, index) => {
+          const active = index === activeIndex;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              className={active ? "is-active" : ""}
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={active ? "true" : undefined}
+              onClick={() => setActiveIndex(index)}
+            />
+          );
+        })}
       </div>
-    </motion.section>
+    </section>
   );
 }
