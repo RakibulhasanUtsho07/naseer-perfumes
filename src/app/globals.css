@@ -6688,3 +6688,11 @@ button:disabled {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+
+/* Keep the sharp stage photograph above the scene background and beneath the bottle. */
+.aura-hero__sharp-stage { z-index: 0; }
+.aura-hero__scene::after { z-index: 1; }
+.aura-hero__pedestal-light { z-index: 2; }
+.aura-hero__bottle-reflection { z-index: 2; }
+.aura-hero__bottle { z-index: 3; }
