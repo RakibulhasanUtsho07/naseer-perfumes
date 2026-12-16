@@ -230,6 +230,8 @@ export default function Navbar() {
                     aria-controls="desktop-navigation-preview"
                     onMouseEnter={() => setHoveredNav(item.label)}
                     onFocus={() => setHoveredNav(item.label)}
+                    onClick={() => setHoveredNav(null)}
+                    aria-haspopup="true"
                   >
                     <span className="aura-navbar__link-label">{item.label}</span>
                     <span className="aura-navbar__link-underline" aria-hidden="true" />
@@ -242,12 +244,18 @@ export default function Navbar() {
               <div
                 id="desktop-navigation-preview"
                 className="aura-navbar__preview"
+                data-preview-section={hoveredNav?.toLowerCase() ?? "home"}
                 role="region"
                 aria-label={activePreview.eyebrow}
                 onMouseEnter={() => setHoveredNav(hoveredNav)}
               >
                 <div className="aura-navbar__preview-intro">
-                  <span className="aura-navbar__preview-eyebrow">{activePreview.eyebrow}</span>
+                  <div className="aura-navbar__preview-topline">
+                    <span className="aura-navbar__preview-eyebrow">{activePreview.eyebrow}</span>
+                    <span className="aura-navbar__preview-counter">
+                      0{navigation.findIndex((item) => item.label === hoveredNav) + 1} <i /> 04
+                    </span>
+                  </div>
                   <h2>{activePreview.title}</h2>
                   <p>{activePreview.description}</p>
                   <Link
@@ -276,6 +284,10 @@ export default function Navbar() {
                       <ArrowUpRight className="aura-navbar__preview-arrow" size={17} strokeWidth={1.4} />
                     </Link>
                   ))}
+                  <div className="aura-navbar__preview-footer">
+                    <span>THE NASEER EDIT</span>
+                    <span>DISCOVER <i /> EXPERIENCE <i /> REMEMBER</span>
+                  </div>
                 </div>
                 <span className="aura-navbar__preview-watermark" aria-hidden="true">N</span>
               </div>
