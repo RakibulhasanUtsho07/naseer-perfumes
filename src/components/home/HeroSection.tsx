@@ -9,7 +9,7 @@ const slides = [
     id: "ethereal-essence",
     eyebrow: "Exquisite Collection",
     title: ["Ethereal", "Essence"],
-    copy: "Step into a world where fragrance meets character. At Naseer, each fragrance concept offers a distinct point of view. Explore three fragrance directions and discover the expression that feels uniquely yours.",
+    copy: "Step into a world where fragrance meets fantasy. At Naseer, we believe every scent tells a story. Explore three fragrance directions and find an expression that feels uniquely yours.",
     statValue: "3",
     statLabel: "fragrance directions",
   },
@@ -136,7 +136,6 @@ export default function HeroSection() {
               preload
             />
           </div>
-          <span className="aura-hero__scene-caption">NASEER PERFUMES <i /> FRAGRANCE NO. 01</span>
         </div>
 
         <aside className="aura-hero__right" key={`${activeSlide.id}-details`}>
