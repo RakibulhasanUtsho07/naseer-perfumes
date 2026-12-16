@@ -174,6 +174,11 @@ try {
       assert(contrastAudit.mutedOnDark >= 4.5, `Muted/dark contrast below WCAG AA: ${contrastAudit.mutedOnDark.toFixed(2)}`);
       assert(contrastAudit.goldOnDark >= 4.5, `Gold/dark contrast below WCAG AA: ${contrastAudit.goldOnDark.toFixed(2)}`);
 
+      if (route === "/") {
+        // Let the short editorial entrance complete before capturing the real first viewport.
+        await page.waitForTimeout(1100);
+      }
+
       const metrics = await page.evaluate(() => {
         const lcp = performance.getEntriesByType("largest-contentful-paint").at(-1);
         const imageWithoutAlt = [...document.querySelectorAll("img")].filter((image) => !image.hasAttribute("alt"));
@@ -198,8 +203,18 @@ try {
         assert(await hero.getByRole("heading", { name: "Ethereal Essence" }).isVisible(), `Initial hero headline is not visible at ${viewport.name}`);
         assert(await page.locator(".aura-hero__slide-indicator button").count() === 3, `Hero should expose three slide controls at ${viewport.name}`);
         assert(await page.locator(".aura-hero__slide-indicator button.is-active").count() === 1, `Hero must have exactly one active slide at ${viewport.name}`);
-        const headerHeight = await page.locator(".aura-navbar").evaluate((element) => Math.round(element.getBoundingClientRect().height));
-        assert(headerHeight === 72, `Navbar should be 72px high at ${viewport.name}, found ${headerHeight}px`);
+        const headerGeometry = await page.locator(".aura-navbar").evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return { height: Math.round(rect.height), top: Math.round(rect.top), position: style.position };
+        });
+        assert(headerGeometry.height === 72, `Navbar should be 72px high at ${viewport.name}, found ${headerGeometry.height}px`);
+        assert(headerGeometry.top === 0, `Navbar should start at the top of the first viewport at ${viewport.name}, found top=${headerGeometry.top}px`);
+        assert(await page.locator(".aura-hero__description").isVisible(), `Hero supporting copy is not visible at ${viewport.name}`);
+        if (viewport.width >= 1024) {
+          const asideOpacity = await page.locator(".aura-hero__right").evaluate((element) => Number(getComputedStyle(element).opacity));
+          assert(asideOpacity > 0.98, `Hero right column entrance has not completed at ${viewport.name}: opacity ${asideOpacity}`);
+        }
         const slideControls = page.locator(".aura-hero__slide-indicator button");
         await slideControls.nth(2).click();
         await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "a-signature-of-your-own");
@@ -217,7 +232,7 @@ try {
       if (metrics.lcpMs !== null && metrics.lcpMs > 2500) warnings.push(`${route} at ${viewport.name}: observed LCP ${metrics.lcpMs}ms (target < 2500ms)`);
 
       const screenshotPath = path.join(outputDir, `${route === "/" ? "home" : route.slice(1).replaceAll("/", "--")}--${viewport.name}.png`);
-      await page.screenshot({ path: screenshotPath, fullPage: route === "/" || route === "/our-story" });
+      await page.screenshot({ path: screenshotPath, fullPage: route === "/our-story" });
       viewportResults.push({
         route,
         viewport: viewport.name,
