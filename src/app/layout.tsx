@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Cormorant_Garamond, Great_Vibes, Jost, Playfair_Display, Poppins, Syne } from "next/font/google";
 
 import "./globals.css";
 
@@ -16,6 +16,34 @@ const bodyFont = Jost({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-body",
+  display: "swap",
+});
+
+const auraUiFont = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-aura-ui",
+  display: "swap",
+});
+
+const auraHeadlineFont = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-aura-display",
+  display: "swap",
+});
+
+const auraScriptFont = Great_Vibes({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-aura-script",
+  display: "swap",
+});
+
+const auraLogoFont = Syne({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-aura-logo",
   display: "swap",
 });
 
@@ -54,7 +82,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${displayFont.variable} ${bodyFont.variable}`}>
+      <body className={`${displayFont.variable} ${bodyFont.variable} ${auraUiFont.variable} ${auraHeadlineFont.variable} ${auraScriptFont.variable} ${auraLogoFont.variable}`}>
         <CartProvider>{children}</CartProvider>
       </body>
     </html>
