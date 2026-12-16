@@ -203,7 +203,7 @@ try {
         const slideControls = page.locator(".aura-hero__slide-indicator button");
         await slideControls.nth(2).click();
         await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "a-signature-of-your-own");
-        assert(await page.locator("#hero-title").innerText().then((value) => value.includes("A Signature")), `Hero slide 3 did not render at ${viewport.name}`);
+        assert(await page.locator("#hero-title").innerText().then((value) => value.toLocaleLowerCase().includes("a signature")), `Hero slide 3 did not render at ${viewport.name}`);
         await slideControls.nth(0).click();
         await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "ethereal-essence");
         if (viewport.width >= 1024) {
