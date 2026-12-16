@@ -245,9 +245,14 @@ try {
       if (metrics.lcpMs !== null && metrics.lcpMs > 2500) warnings.push(`${route} at ${viewport.name}: observed LCP ${metrics.lcpMs}ms (target < 2500ms)`);
 
       if (route === "/") {
-        // Clicking a carousel control may scroll it into view on narrow screens; reset before the hero capture.
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.waitForFunction(() => window.scrollY === 0);
+        // Carousel controls can scroll into view on narrow screens. Restore the initial hero state before capture.
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await page.waitForFunction(() =>
+          window.scrollY === 0 &&
+          document.querySelector(".aura-navbar")?.classList.contains("site-header--home-top") &&
+          !document.querySelector(".aura-navbar")?.classList.contains("site-header--hidden")
+        );
+        await page.waitForTimeout(1100);
       }
       const screenshotPath = path.join(outputDir, `${route === "/" ? "home" : route.slice(1).replaceAll("/", "--")}--${viewport.name}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: route === "/our-story" });
