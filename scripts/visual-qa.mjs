@@ -8,8 +8,11 @@ const baseUrl = process.env.BASE_URL ?? "http://127.0.0.1:3000";
 const outputDir = path.resolve("artifacts/visual-qa");
 const viewports = [
   { name: "mobile-360x800", width: 360, height: 800 },
+  { name: "mobile-390x844", width: 390, height: 844 },
   { name: "tablet-768x1024", width: 768, height: 1024 },
+  { name: "desktop-1024x810", width: 1024, height: 810 },
   { name: "desktop-1280x900", width: 1280, height: 900 },
+  { name: "reference-1440x810", width: 1440, height: 810 },
   { name: "wide-1920x1080", width: 1920, height: 1080 },
 ];
 const routes = [
@@ -189,6 +192,24 @@ try {
       });
       assert(!metrics.horizontalOverflow, `${route} has horizontal overflow at ${viewport.name}: ${JSON.stringify(metrics)}`);
       assert(metrics.mainCount >= 1, `${route} has no main landmark`);
+      if (route === "/") {
+        const hero = page.locator(".aura-hero");
+        assert(await hero.isVisible(), `Reference hero is missing at ${viewport.name}`);
+        assert(await hero.getByRole("heading", { name: "Ethereal Essence" }).isVisible(), `Initial hero headline is not visible at ${viewport.name}`);
+        assert(await page.locator(".aura-hero__slide-indicator button").count() === 3, `Hero should expose three slide controls at ${viewport.name}`);
+        assert(await page.locator(".aura-hero__slide-indicator button.is-active").count() === 1, `Hero must have exactly one active slide at ${viewport.name}`);
+        const headerHeight = await page.locator(".aura-navbar").evaluate((element) => Math.round(element.getBoundingClientRect().height));
+        assert(headerHeight === 72, `Navbar should be 72px high at ${viewport.name}, found ${headerHeight}px`);
+        const slideControls = page.locator(".aura-hero__slide-indicator button");
+        await slideControls.nth(2).click();
+        await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "a-signature-of-your-own");
+        assert(await page.locator("#hero-title").innerText().then((value) => value.includes("A Signature")), `Hero slide 3 did not render at ${viewport.name}`);
+        await slideControls.nth(0).click();
+        await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "ethereal-essence");
+        if (viewport.width >= 1024) {
+          assert(await page.locator('.aura-navbar__links a[aria-current="page"]').count() === 1, `Desktop primary navigation should identify one current page at ${viewport.name}`);
+        }
+      }
       assert(metrics.imageWithoutAlt === 0, `${route} has ${metrics.imageWithoutAlt} images without alt attributes`);
       if (route !== "/journal" && !route.startsWith("/journal/") && !route.startsWith("/social") && !route.startsWith("/policies") && route !== "/cart" && route !== "/checkout" && route !== "/admin" && route !== "/stores" && route !== "/contact") {
         assert(Boolean(metrics.canonical), `${route} is missing a canonical URL`);
@@ -251,7 +272,7 @@ try {
 
     // Search by collection/mood and region selector preferences.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
-    if (viewport.width <= 760) {
+    if (viewport.width < 1024) {
       // Confirm client hydration through a real mobile-menu interaction before testing the global shortcut.
       const mobileMenuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await mobileMenuButton.waitFor({ state: "visible" });
@@ -273,9 +294,18 @@ try {
     assert(await searchDialog.getByRole("option").count() >= 1, "Search did not return a mood/collection result");
     await page.keyboard.press("Escape");
     assert(await page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" }).count() === 0, "Escape did not close search");
-    if (viewport.width > 760) {
+    if (viewport.width >= 1024) {
       await page.locator("#store-region").selectOption("bd");
-      assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Region selection was not persisted");
+      assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Desktop region selection was not persisted");
+    } else {
+      const mobileMenuButton = page.locator('button[aria-controls="mobile-navigation"]');
+      await mobileMenuButton.click();
+      const mobileRegion = page.locator("#store-region-mobile");
+      await mobileRegion.waitFor({ state: "visible" });
+      await mobileRegion.selectOption("bd");
+      assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Mobile region selection was not persisted");
+      await page.keyboard.press("Escape");
+      assert(await mobileMenuButton.getAttribute("aria-expanded") === "false", "Escape did not close the mobile navigation");
     }
 
     // Collection filtering has one card for a single mood.
@@ -314,7 +344,7 @@ try {
     assert(newsletterResponse.status === 202 && newsletterResponse.body.subscriptionActive === false, "Newsletter preview endpoint did not clearly remain disconnected");
 
     // Mobile full-screen menu and Escape behavior.
-    if (viewport.width <= 600) {
+    if (viewport.width < 1024) {
       await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
       const menuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await menuButton.click();
