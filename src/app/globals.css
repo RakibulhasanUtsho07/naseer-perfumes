@@ -7536,3 +7536,882 @@ button:disabled {
 .aura-navbar--menu-open .aura-navbar__menu-icon {
   transform: rotate(90deg);
 }
+
+
+/* ==========================================================================
+   NASEER NAVBAR — editorial hover previews + refined responsive spacing
+   ========================================================================== */
+.aura-navbar {
+  --nav-ivory: #f7f0e6;
+  --nav-muted: rgba(247,240,230,.6);
+  --nav-gold: #d9bd91;
+  --nav-gold-bright: #f3dfbd;
+  --nav-line: rgba(226,202,164,.17);
+  overflow: visible;
+}
+.aura-navbar__inner.navbar-top {
+  grid-template-columns: minmax(170px,1fr) auto minmax(220px,1fr);
+  gap: clamp(14px,2.4vw,38px);
+  padding-inline: clamp(24px,5.1vw,88px);
+}
+.aura-navbar__nav-wrap {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  width: max-content;
+  max-width: min(100%,520px);
+  align-items: center;
+  justify-self: center;
+  padding-block: 10px;
+}
+.aura-navbar__links.desktop-nav {
+  position: relative;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgba(230,207,171,.16);
+  border-radius: 999px;
+  background:
+    linear-gradient(130deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 48%,rgba(216,189,145,.045)),
+    rgba(12,10,8,.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.075),
+    inset 0 -1px 0 rgba(0,0,0,.24),
+    0 10px 28px rgba(0,0,0,.22);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  animation: aura-nav-capsule-in .8s .12s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-navbar__links.desktop-nav > a {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  min-width: 94px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 9px 16px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: rgba(247,240,230,.7);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .125em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color .3s ease,
+    border-color .3s ease,
+    background .35s ease,
+    box-shadow .35s ease,
+    transform .45s cubic-bezier(.2,.75,.2,1);
+  animation: aura-nav-link-in .7s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-navbar__links.desktop-nav > a:nth-child(1) { animation-delay: .2s; }
+.aura-navbar__links.desktop-nav > a:nth-child(2) { animation-delay: .27s; }
+.aura-navbar__links.desktop-nav > a:nth-child(3) { animation-delay: .34s; }
+.aura-navbar__links.desktop-nav > a:nth-child(4) { animation-delay: .41s; }
+.aura-navbar__links.desktop-nav > a::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 120%,rgba(230,196,143,.2),transparent 68%);
+  content: "";
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .35s ease,transform .45s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__links.desktop-nav > a:hover,
+.aura-navbar__links.desktop-nav > a:focus-visible {
+  border-color: rgba(225,196,151,.24);
+  background: linear-gradient(180deg,rgba(233,209,173,.1),rgba(255,255,255,.025));
+  color: #fff7eb;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07);
+  transform: translateY(-1px);
+}
+.aura-navbar__links.desktop-nav > a:hover::before,
+.aura-navbar__links.desktop-nav > a:focus-visible::before,
+.aura-navbar__links.desktop-nav > a[aria-expanded="true"]::before {
+  opacity: 1;
+  transform: scale(1);
+}
+.aura-navbar__links.desktop-nav > a.is-active {
+  border-color: rgba(225,196,151,.28);
+  background: linear-gradient(140deg,rgba(216,189,145,.17),rgba(255,255,255,.045));
+  color: #fff8ed;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 3px 13px rgba(0,0,0,.16);
+}
+.aura-navbar__link-label {
+  position: relative;
+  z-index: 1;
+}
+.aura-navbar__link-underline {
+  position: absolute;
+  right: 17px;
+  bottom: 5px;
+  left: 17px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,var(--nav-gold-bright),transparent);
+  opacity: 0;
+  transform: scaleX(.12);
+  transition: opacity .3s ease,transform .4s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__links > a:hover .aura-navbar__link-underline,
+.aura-navbar__links > a.is-active .aura-navbar__link-underline,
+.aura-navbar__links > a[aria-expanded="true"] .aura-navbar__link-underline {
+  opacity: .92;
+  transform: scaleX(1);
+}
+
+/* The panel is part of the same hover/focus region, so the pointer can travel into it. */
+.aura-navbar__preview {
+  position: absolute;
+  z-index: 140;
+  top: calc(100% - 1px);
+  left: 50%;
+  display: grid;
+  width: min(790px,calc(100vw - 40px));
+  grid-template-columns: minmax(215px,.82fr) minmax(0,1.28fr);
+  gap: 30px;
+  overflow: hidden;
+  padding: 28px 30px 27px;
+  border: 1px solid rgba(222,194,151,.25);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 52% 75% at 100% 0,rgba(178,126,65,.17),transparent 76%),
+    linear-gradient(135deg,rgba(27,22,17,.985),rgba(10,9,8,.99) 62%);
+  box-shadow: 0 28px 76px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.055);
+  transform: translateX(-50%);
+  transform-origin: top center;
+  animation: aura-preview-open .42s cubic-bezier(.2,.75,.2,1) both;
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+}
+.aura-navbar__preview::before {
+  position: absolute;
+  top: 0;
+  left: 9%;
+  width: 82%;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(236,211,172,.65),transparent);
+  content: "";
+  opacity: .8;
+}
+.aura-navbar__preview-intro {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6px 10px 7px 0;
+}
+.aura-navbar__preview-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  color: var(--nav-gold);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .19em;
+}
+.aura-navbar__preview-eyebrow::before {
+  width: 20px;
+  height: 1px;
+  background: linear-gradient(90deg,var(--nav-gold),transparent);
+  content: "";
+}
+.aura-navbar__preview-intro h2 {
+  max-width: 290px;
+  margin: 0;
+  color: #f8efe2;
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: clamp(24px,2vw,32px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.12;
+}
+.aura-navbar__preview-intro p {
+  max-width: 285px;
+  margin: 12px 0 17px;
+  color: rgba(247,240,230,.62);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.75;
+}
+.aura-navbar__preview-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(216,189,145,.42);
+  color: #ead7b8;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-decoration: none;
+  transition: color .25s ease,gap .32s cubic-bezier(.2,.75,.2,1),border-color .25s ease;
+}
+.aura-navbar__preview-action:hover {
+  gap: 13px;
+  border-color: #f0d7ad;
+  color: #fff4df;
+}
+.aura-navbar__preview-items {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+.aura-navbar__preview-item {
+  position: relative;
+  display: grid;
+  min-height: 58px;
+  grid-template-columns: 31px minmax(0,1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 8px 13px;
+  border: 1px solid rgba(235,220,198,.075);
+  border-radius: 8px;
+  background: linear-gradient(100deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  color: #f5ecdf;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateX(12px);
+  animation: aura-preview-item-in .48s calc(.07s + var(--preview-index)*.08s) cubic-bezier(.2,.75,.2,1) forwards;
+  transition: border-color .28s ease,background .28s ease,transform .32s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__preview-item::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,rgba(219,187,139,.11),transparent 72%);
+  content: "";
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+.aura-navbar__preview-item:hover {
+  border-color: rgba(223,194,151,.28);
+  background: rgba(218,188,144,.055);
+  transform: translateX(4px);
+}
+.aura-navbar__preview-item:hover::before { opacity: 1; }
+.aura-navbar__preview-number {
+  position: relative;
+  z-index: 1;
+  color: rgba(222,194,151,.72);
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: 17px;
+  font-style: italic;
+}
+.aura-navbar__preview-item-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.aura-navbar__preview-item-copy strong {
+  color: #f7eee1;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .035em;
+}
+.aura-navbar__preview-item-copy small {
+  overflow: hidden;
+  color: rgba(239,229,213,.49);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 300;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aura-navbar__preview-arrow {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+  color: rgba(220,191,147,.58);
+  transition: color .25s ease,transform .35s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__preview-item:hover .aura-navbar__preview-arrow {
+  color: #f1dfc1;
+  transform: translate(2px,-2px);
+}
+.aura-navbar__preview-watermark {
+  position: absolute;
+  right: 14px;
+  bottom: -44px;
+  color: rgba(226,199,160,.035);
+  font-family: var(--font-aura-logo),sans-serif;
+  font-size: 190px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Make the existing actions quieter and give each icon its own interaction. */
+.aura-navbar__actions.header-actions {
+  gap: clamp(8px,1vw,15px);
+}
+.aura-navbar__icon,
+.aura-navbar__actions .cart-trigger {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+}
+.aura-navbar__icon svg,
+.aura-navbar__actions .cart-trigger > svg {
+  transition: transform .4s cubic-bezier(.2,.75,.2,1),color .25s ease;
+}
+.aura-navbar__search:hover svg { transform: rotate(-14deg) scale(1.12); }
+.aura-navbar__wishlist-wrap .aura-navbar__icon:hover svg {
+  color: #efc5bb;
+  animation: aura-heart-bounce .62s ease both;
+}
+.aura-navbar__actions .cart-trigger:hover > svg { transform: translateY(-2px) rotate(-8deg); }
+.aura-navbar__region { margin-left: 1px; }
+
+/* Hero: a single complete message, with animation carried by the scene itself. */
+.aura-hero {
+  min-height: 590px;
+  background: #080604;
+}
+.aura-hero__grid {
+  grid-template-columns: minmax(260px,.94fr) minmax(420px,1.5fr) minmax(255px,.94fr);
+  gap: 0;
+}
+.aura-hero__left {
+  position: relative;
+  z-index: 5;
+  padding: 20px 12px 30px clamp(30px,5.5vw,82px);
+}
+.aura-hero__copy {
+  width: 100%;
+  max-width: 440px;
+  animation: aura-copy-arrive .95s .15s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 17px;
+  color: #eadcc8;
+  font-family: var(--font-aura-script),cursive;
+  font-size: clamp(24px,2.35vw,34px);
+  line-height: 1.15;
+}
+.aura-hero__eyebrow-rule {
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg,rgba(226,198,155,.95),transparent);
+  transform-origin: left;
+  animation: aura-eyebrow-rule 1.1s .25s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-hero__copy h1 {
+  margin: 0;
+  color: #fff8ed;
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: clamp(47px,4.1vw,67px);
+  font-weight: 400;
+  letter-spacing: -.018em;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+.aura-hero__copy h1 span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(28px);
+  animation: aura-title-line-in .9s cubic-bezier(.2,.75,.2,1) forwards;
+}
+.aura-hero__copy h1 span:nth-child(1) { animation-delay: .33s; }
+.aura-hero__copy h1 span:nth-child(2) { animation-delay: .48s; }
+.aura-hero__micro-copy {
+  margin: 17px 0 0;
+  color: rgba(242,231,214,.57);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: .12em;
+  opacity: 0;
+  animation: aura-copy-arrive .7s .67s ease forwards;
+}
+.aura-hero__explore {
+  position: relative;
+  display: inline-flex;
+  min-width: 164px;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  overflow: hidden;
+  margin-top: 29px;
+  padding: 12px 20px;
+  border: 1px solid rgba(242,226,199,.75);
+  border-radius: 999px;
+  background: linear-gradient(112deg,#f1e5d2,#d8c09b);
+  color: #1b140c;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 7px 26px rgba(216,189,145,.1);
+  opacity: 0;
+  animation: aura-copy-arrive .72s .82s ease forwards;
+  transition: transform .42s cubic-bezier(.2,.75,.2,1),box-shadow .35s ease,background .35s ease;
+}
+.aura-hero__explore::before {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -55%;
+  width: 35%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);
+  content: "";
+  transform: skewX(-22deg);
+}
+.aura-hero__explore:hover {
+  background: linear-gradient(112deg,#fff5e5,#e3cba7);
+  box-shadow: 0 10px 32px rgba(221,190,143,.24),0 0 0 5px rgba(221,190,143,.045);
+  transform: translateY(-3px);
+}
+.aura-hero__explore:hover::before { animation: aura-button-shine .85s ease; }
+.aura-hero__explore svg {
+  transition: transform .35s cubic-bezier(.2,.75,.2,1);
+}
+.aura-hero__explore:hover svg { transform: translate(3px,-3px); }
+
+.aura-hero__scene {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 58%,rgba(199,137,67,.2),transparent 58%),
+    linear-gradient(180deg,#17100a,#080604 96%);
+}
+.aura-hero__scene::before {
+  position: absolute;
+  z-index: 1;
+  inset: -15% -40%;
+  background: linear-gradient(108deg,transparent 37%,rgba(238,197,137,.07) 47%,rgba(255,239,210,.13) 50%,rgba(238,197,137,.055) 53%,transparent 63%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: aura-scene-light-sweep 11s 2s ease-in-out infinite;
+}
+.aura-hero__scene::after {
+  z-index: 2;
+  background:
+    linear-gradient(180deg,rgba(4,3,2,.06),transparent 48%,rgba(0,0,0,.42)),
+    linear-gradient(90deg,rgba(0,0,0,.05),transparent 15%,transparent 85%,rgba(0,0,0,.08));
+  pointer-events: none;
+}
+.aura-hero__sharp-stage {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center 54%;
+  opacity: .91;
+  transform: scale(1.025);
+  animation: aura-stage-breathe 24s ease-in-out infinite alternate;
+}
+.aura-hero__pedestal-light {
+  z-index: 3;
+  right: -5%;
+  bottom: 7%;
+  left: -5%;
+  height: 30%;
+  background: radial-gradient(ellipse,rgba(231,178,107,.23),rgba(170,103,45,.055) 38%,transparent 72%);
+  filter: blur(28px);
+  animation: aura-pedestal-pulse 6.5s ease-in-out infinite;
+}
+.aura-hero__bottle {
+  z-index: 4;
+  right: 8%;
+  bottom: 5%;
+  left: 8%;
+  height: 87%;
+  animation: aura-hero-bottle-in 1.35s .18s cubic-bezier(.2,.75,.2,1) both,aura-bottle-float 7s 1.5s ease-in-out infinite;
+  transform-origin: 50% 82%;
+}
+.aura-hero__bottle img {
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  clip-path: polygon(25% 8%,75% 8%,75% 19%,80% 24%,84% 30%,86% 36%,86% 78%,83% 82%,79% 84%,21% 84%,17% 82%,14% 78%,14% 36%,16% 30%,20% 24%,25% 19%);
+  filter: brightness(1.14) saturate(1.08) contrast(1.03) drop-shadow(0 28px 24px rgba(0,0,0,.58));
+}
+.aura-hero__bottle-reflection {
+  z-index: 3;
+  right: 17%;
+  bottom: -8%;
+  left: 17%;
+  height: 26%;
+  opacity: .14;
+}
+.aura-hero__bottle-reflection img {
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+  clip-path: polygon(25% 8%,75% 8%,75% 19%,80% 24%,84% 30%,86% 36%,86% 78%,83% 82%,79% 84%,21% 84%,17% 82%,14% 78%,14% 36%,16% 30%,20% 24%,25% 19%);
+  filter: blur(1.5px);
+}
+.aura-hero__scene-index {
+  position: absolute;
+  z-index: 5;
+  right: 22px;
+  bottom: 19px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(246,232,210,.62);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: .18em;
+}
+.aura-hero__scene-index i {
+  width: 18px;
+  height: 1px;
+  background: rgba(225,194,148,.66);
+}
+.aura-hero__right {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 0 clamp(27px,3.5vw,55px) 68px clamp(21px,2.1vw,34px);
+  animation: aura-copy-arrive .9s .5s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-hero__right-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  color: #d7bd96;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .16em;
+}
+.aura-hero__right-kicker::before {
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg,#d7bd96,transparent);
+  content: "";
+}
+.aura-hero__description {
+  width: 100%;
+  max-width: 335px;
+  margin: 0;
+  color: rgba(247,240,231,.79);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: clamp(11px,.91vw,13px);
+  font-weight: 300;
+  line-height: 1.8;
+  text-align: left;
+}
+.aura-hero__stat {
+  display: flex;
+  width: 142px;
+  min-width: 142px;
+  min-height: 91px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 23px;
+  padding: 14px 16px;
+  border: 1px solid rgba(233,210,177,.39);
+  border-radius: 11px;
+  background: linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.17);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: aura-stat-breathe 5.5s 1.5s ease-in-out infinite;
+}
+.aura-hero__stat-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.aura-hero__stat-top > span,
+.aura-hero__stat-label {
+  color: rgba(255,255,255,.86);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.4;
+}
+.aura-hero__stat-top strong {
+  color: #f6e5ca;
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: 29px;
+  font-weight: 500;
+  line-height: 1;
+}
+.aura-hero__stat-label { max-width: 110px; }
+.aura-hero__scroll-cue {
+  position: absolute;
+  z-index: 8;
+  right: 50%;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: rgba(242,230,212,.5);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  white-space: nowrap;
+  transform: translateX(50%);
+  animation: aura-scroll-cue-in .7s 1.1s ease both;
+}
+.aura-hero__scroll-cue svg {
+  color: #e5c99e;
+  animation: aura-scroll-nudge 1.8s ease-in-out infinite;
+}
+.aura-hero__ambient {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura-hero__particle {
+  position: absolute;
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #e7c18d;
+  box-shadow: 0 0 10px 2px rgba(218,167,103,.56),0 0 22px rgba(218,167,103,.2);
+  opacity: 0;
+  animation: aura-particle-rise 8s linear infinite;
+}
+.aura-hero__particle--one { left: 38%; bottom: 12%; animation-delay: .2s; }
+.aura-hero__particle--two { left: 47%; bottom: 16%; width: 2px; height: 2px; animation-delay: 2.2s; }
+.aura-hero__particle--three { left: 61%; bottom: 11%; animation-delay: 4.3s; }
+.aura-hero__particle--four { left: 70%; bottom: 19%; width: 2px; height: 2px; animation-delay: 1.5s; }
+.aura-hero__particle--five { left: 54%; bottom: 9%; width: 2px; height: 2px; animation-delay: 5.5s; }
+.aura-hero__particle--six { left: 43%; bottom: 23%; width: 2px; height: 2px; animation-delay: 6.6s; }
+
+@media (max-width: 1240px) and (min-width: 1024px) {
+  .aura-navbar__inner.navbar-top {
+    padding-inline: 30px;
+    grid-template-columns: minmax(135px,1fr) auto minmax(185px,1fr);
+    gap: 12px;
+  }
+  .aura-navbar__links.desktop-nav { gap: 2px; }
+  .aura-navbar__links.desktop-nav > a {
+    min-width: 80px;
+    padding-inline: 11px;
+    font-size: 9px;
+  }
+  .aura-navbar__actions.header-actions { gap: 5px; }
+  .aura-navbar__icon,
+  .aura-navbar__actions .cart-trigger {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+    min-height: 35px;
+  }
+}
+@media (max-width: 1023px) {
+  .aura-navbar__nav-wrap { display: none; }
+  .aura-hero {
+    height: auto;
+    min-height: calc(100svh - 72px);
+    padding: clamp(28px,5vw,46px) 20px 68px;
+  }
+  .aura-hero__grid {
+    display: grid;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr);
+    gap: 22px;
+  }
+  .aura-hero__left {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    padding: 0;
+    text-align: center;
+  }
+  .aura-hero__copy { max-width: 650px; }
+  .aura-hero__eyebrow { justify-content: center; }
+  .aura-hero__copy h1 { font-size: clamp(44px,7vw,64px); }
+  .aura-hero__copy h1 span { margin-inline: auto; }
+  .aura-hero__micro-copy { margin-top: 10px; }
+  .aura-hero__explore { margin-top: 17px; }
+  .aura-hero__scene {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: min(58vh,82vw);
+    min-height: 340px;
+    aspect-ratio: 5 / 4;
+  }
+  .aura-hero__bottle { right: 13%; left: 13%; }
+  .aura-hero__right {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: auto;
+    align-items: center;
+    padding: 0 7px;
+    text-align: center;
+  }
+  .aura-hero__right-kicker { justify-content: center; }
+  .aura-hero__description { max-width: 560px; text-align: center; font-size: 12px; }
+  .aura-hero__stat { margin-top: 15px; }
+  .aura-hero__scroll-cue { bottom: 16px; }
+  .aura-hero__particle { opacity: .55; }
+}
+@media (max-width: 560px) {
+  .aura-navbar__inner.navbar-top {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .aura-navbar__actions.header-actions { gap: 3px; }
+  .aura-navbar__icon,
+  .aura-navbar__actions .cart-trigger {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .aura-hero { padding: 28px 17px 68px; }
+  .aura-hero__grid { gap: 18px; }
+  .aura-hero__copy h1 { font-size: clamp(40px,10vw,53px); }
+  .aura-hero__eyebrow { font-size: 24px; }
+  .aura-hero__micro-copy { font-size: 9px; }
+  .aura-hero__scene {
+    height: min(55vh,105vw);
+    min-height: 300px;
+  }
+  .aura-hero__bottle { right: 7%; left: 7%; }
+  .aura-hero__scene-index { right: 12px; bottom: 12px; font-size: 6px; }
+  .aura-hero__description { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-navbar *,
+  .aura-navbar::before,
+  .aura-navbar__preview *,
+  .aura-hero *,
+  .aura-hero::before,
+  .aura-hero::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes aura-nav-capsule-in {
+  from { opacity: 0; transform: translateY(-9px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes aura-nav-link-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes aura-preview-open {
+  from { opacity: 0; transform: translate(-50%,-9px) scale(.985); filter: blur(5px); }
+  to { opacity: 1; transform: translate(-50%,0) scale(1); filter: blur(0); }
+}
+@keyframes aura-preview-item-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes aura-copy-arrive {
+  from { opacity: 0; transform: translateY(17px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes aura-title-line-in {
+  0% { opacity: 0; transform: translateY(26px); filter: blur(7px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes aura-eyebrow-rule {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+@keyframes aura-button-shine {
+  from { left: -55%; }
+  to { left: 125%; }
+}
+@keyframes aura-stage-breathe {
+  from { transform: scale(1.025); }
+  to { transform: scale(1.09); }
+}
+@keyframes aura-scene-light-sweep {
+  0%,18% { opacity: 0; transform: translateX(-22%); }
+  27% { opacity: .8; }
+  56% { opacity: .42; transform: translateX(22%); }
+  68%,100% { opacity: 0; transform: translateX(33%); }
+}
+@keyframes aura-hero-bottle-in {
+  from { opacity: 0; transform: translateY(24px) scale(.95); filter: brightness(.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+@keyframes aura-bottle-float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(.45deg); }
+}
+@keyframes aura-pedestal-pulse {
+  0%,100% { opacity: .7; transform: scaleX(.92); }
+  50% { opacity: 1; transform: scaleX(1.05); }
+}
+@keyframes aura-particle-rise {
+  0% { opacity: 0; transform: translate3d(0,18px,0) scale(.65); }
+  18% { opacity: .75; }
+  72% { opacity: .55; }
+  100% { opacity: 0; transform: translate3d(18px,-115px,0) scale(1.25); }
+}
+@keyframes aura-stat-breathe {
+  0%,100% { border-color: rgba(233,210,177,.32); box-shadow: inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.17); }
+  50% { border-color: rgba(233,210,177,.58); box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 10px 36px rgba(196,144,82,.12); }
+}
+@keyframes aura-scroll-cue-in {
+  from { opacity: 0; transform: translate(50%,8px); }
+  to { opacity: 1; transform: translate(50%,0); }
+}
+@keyframes aura-scroll-nudge {
+  0%,100% { transform: translateY(-2px); opacity: .55; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+@keyframes aura-heart-bounce {
+  0%,100% { transform: scale(1); }
+  38% { transform: scale(1.19) rotate(-8deg); }
+  72% { transform: scale(.96) rotate(4deg); }
+}
