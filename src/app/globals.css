@@ -8415,3 +8415,748 @@ button:disabled {
   38% { transform: scale(1.19) rotate(-8deg); }
   72% { transform: scale(.96) rotate(4deg); }
 }
+
+
+/* ========================================================================== */
+/* NASEER REFINEMENT — no-overlap navigation, rich hover previews, living hero */
+/* ========================================================================== */
+.aura-navbar {
+  overflow: visible !important;
+  isolation: isolate;
+}
+.aura-navbar__inner.navbar-top {
+  display: grid;
+  width: min(100%,1760px);
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(170px,1fr) max-content minmax(230px,1fr);
+  align-items: center;
+  gap: clamp(18px,2vw,34px);
+  padding-inline: clamp(24px,4.8vw,82px);
+  box-sizing: border-box;
+}
+.aura-navbar .aura-navbar__brand {
+  grid-column: 1;
+  min-width: 0;
+  justify-self: start;
+}
+.aura-navbar__nav-wrap {
+  position: relative;
+  z-index: 120;
+  grid-column: 2;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-self: center;
+  padding-block: 9px;
+}
+.aura-navbar__links.desktop-nav {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid rgba(226,202,164,.19);
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(224,192,145,.10),transparent 66%),
+    linear-gradient(135deg,rgba(255,255,255,.065),rgba(255,255,255,.018) 54%,rgba(218,183,129,.04)),
+    rgba(12,10,8,.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.23);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+.aura-navbar__links.desktop-nav > a {
+  position: relative;
+  display: inline-flex;
+  min-width: clamp(82px,6.8vw,100px);
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: rgba(247,240,230,.76);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: .115em;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color .3s ease,
+    border-color .3s ease,
+    background .35s ease,
+    box-shadow .35s ease,
+    transform .4s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__links.desktop-nav > a:hover,
+.aura-navbar__links.desktop-nav > a:focus-visible,
+.aura-navbar__links.desktop-nav > a[aria-expanded="true"] {
+  color: #fff8ec;
+  border-color: rgba(226,199,160,.25);
+  background: linear-gradient(135deg,rgba(220,190,145,.14),rgba(255,255,255,.035));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.14);
+  transform: translateY(-1px);
+}
+.aura-navbar__links.desktop-nav > a.is-active {
+  color: #fff7e9;
+  border-color: rgba(226,199,160,.3);
+  background: linear-gradient(135deg,rgba(220,190,145,.17),rgba(255,255,255,.04));
+}
+.aura-navbar__links.desktop-nav > a::after {
+  position: absolute;
+  right: 23%;
+  bottom: 5px;
+  left: 23%;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,#e8cfaa,transparent);
+  content: "";
+  opacity: 0;
+  transform: scaleX(.25);
+  transition: opacity .3s ease,transform .4s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__links.desktop-nav > a:hover::after,
+.aura-navbar__links.desktop-nav > a.is-active::after,
+.aura-navbar__links.desktop-nav > a[aria-expanded="true"]::after {
+  opacity: .9;
+  transform: scaleX(1);
+}
+.aura-navbar__actions.header-actions {
+  grid-column: 3;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-self: end;
+  gap: clamp(6px,.85vw,14px);
+}
+.aura-navbar__icon,
+.aura-navbar__actions .cart-trigger {
+  flex: 0 0 auto;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(250,244,235,.82);
+  transition: color .28s ease,border-color .28s ease,background .28s ease,box-shadow .35s ease,transform .4s cubic-bezier(.2,.75,.2,1);
+}
+.aura-navbar__icon:hover,
+.aura-navbar__icon[aria-expanded="true"],
+.aura-navbar__actions .cart-trigger:hover {
+  border-color: rgba(224,194,151,.28);
+  background: radial-gradient(circle,rgba(219,188,143,.16),rgba(219,188,143,.035) 72%);
+  color: #fff4e2;
+  box-shadow: 0 0 0 4px rgba(219,188,143,.035),0 7px 20px rgba(0,0,0,.2);
+  transform: translateY(-2px);
+}
+.aura-navbar__icon:hover svg,
+.aura-navbar__actions .cart-trigger:hover svg {
+  filter: drop-shadow(0 0 7px rgba(226,192,143,.34));
+}
+.aura-navbar__region {
+  flex: 0 0 72px;
+  width: 72px;
+  max-width: 72px;
+  margin-left: 2px;
+  padding-left: 9px;
+  border-left: 1px solid rgba(221,193,151,.2);
+}
+.aura-navbar__region .region-control__select {
+  width: 70px;
+  min-width: 70px;
+  max-width: 70px;
+  font-size: 9px;
+  letter-spacing: .055em;
+}
+
+/* Large hover-preview: the active link opens its own editorial mini destination. */
+.aura-navbar__preview {
+  top: calc(100% - 1px);
+  width: min(830px,calc(100vw - 52px));
+  grid-template-columns: minmax(250px,.88fr) minmax(0,1.12fr);
+  gap: clamp(25px,3vw,42px);
+  padding: 32px 34px 27px;
+  border: 1px solid rgba(225,197,156,.28);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse 65% 88% at 100% 0,rgba(178,126,65,.19),transparent 75%),
+    radial-gradient(ellipse 55% 65% at 0 100%,rgba(135,98,59,.11),transparent 75%),
+    linear-gradient(135deg,rgba(27,22,17,.99),rgba(8,7,6,.99) 64%);
+  box-shadow: 0 30px 88px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07);
+  animation: aura-preview-open .48s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-navbar__preview::before {
+  left: 7%;
+  width: 86%;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(239,215,180,.82),transparent);
+}
+.aura-navbar__preview::after {
+  position: absolute;
+  top: 23px;
+  bottom: 23px;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg,transparent,#dfbd8d 28%,rgba(223,189,141,.25) 72%,transparent);
+  content: "";
+}
+.aura-navbar__preview-intro {
+  min-width: 0;
+  padding: 0 8px 2px 0;
+}
+.aura-navbar__preview-topline {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.aura-navbar__preview-eyebrow {
+  gap: 9px;
+  margin: 0;
+  color: #ddc29a;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+.aura-navbar__preview-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(230,210,182,.47);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.aura-navbar__preview-counter i {
+  width: 17px;
+  height: 1px;
+  background: rgba(224,195,153,.45);
+}
+.aura-navbar__preview-intro h2 {
+  max-width: 330px;
+  color: #fff5e6;
+  font-size: clamp(29px,2.35vw,38px);
+  line-height: 1.05;
+  letter-spacing: -.035em;
+}
+.aura-navbar__preview-intro p {
+  max-width: 320px;
+  margin: 14px 0 20px;
+  color: rgba(248,239,225,.66);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.aura-navbar__preview-action {
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom-color: rgba(222,193,152,.47);
+  color: #f0d8b2;
+  font-size: 8px;
+  letter-spacing: .16em;
+}
+.aura-navbar__preview-action:hover {
+  gap: 15px;
+  color: #fff1d8;
+  border-bottom-color: #e4c69b;
+}
+.aura-navbar__preview-items {
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+.aura-navbar__preview-item {
+  min-height: 64px;
+  grid-template-columns: 34px minmax(0,1fr) 22px;
+  gap: 14px;
+  padding: 10px 15px;
+  border-color: rgba(233,220,199,.09);
+  border-radius: 9px;
+  background: linear-gradient(105deg,rgba(255,255,255,.047),rgba(255,255,255,.012));
+}
+.aura-navbar__preview-item:hover,
+.aura-navbar__preview-item:focus-visible {
+  border-color: rgba(226,197,154,.34);
+  background: linear-gradient(105deg,rgba(216,185,139,.105),rgba(255,255,255,.02));
+  transform: translateX(5px);
+}
+.aura-navbar__preview-number {
+  font-size: 19px;
+  color: rgba(229,199,157,.77);
+}
+.aura-navbar__preview-item-copy strong {
+  font-size: 11px;
+  letter-spacing: .045em;
+}
+.aura-navbar__preview-item-copy small {
+  color: rgba(242,231,214,.58);
+  font-size: 9px;
+  line-height: 1.4;
+}
+.aura-navbar__preview-arrow {
+  color: rgba(226,198,156,.68);
+}
+.aura-navbar__preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  padding: 13px 4px 0;
+  border-top: 1px solid rgba(228,203,167,.12);
+  color: rgba(234,218,194,.48);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 500;
+  letter-spacing: .17em;
+}
+.aura-navbar__preview-footer > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.aura-navbar__preview-footer i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #c7a879;
+}
+.aura-navbar__preview[data-preview-section="about"] .aura-navbar__preview-watermark { color: rgba(211,190,158,.055); }
+.aura-navbar__preview[data-preview-section="collections"] .aura-navbar__preview-watermark { color: rgba(179,141,91,.07); }
+.aura-navbar__preview[data-preview-section="shop"] .aura-navbar__preview-watermark { color: rgba(228,209,179,.06); }
+
+/* Tablet and mobile header: three non-overlapping grid tracks. */
+@media (max-width: 1120px) {
+  .aura-navbar__inner.navbar-top {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0,1fr) auto auto;
+    gap: clamp(7px,1.2vw,12px);
+    padding-inline: clamp(14px,3.2vw,30px);
+    box-sizing: border-box;
+  }
+  .aura-navbar__brand { grid-column: 1; min-width: 0; }
+  .aura-navbar__nav-wrap { display: none !important; }
+  .aura-navbar__actions.header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: clamp(3px,1vw,9px);
+    min-width: 0;
+    justify-self: end;
+  }
+  .aura-navbar__region { display: none; }
+  .aura-navbar__menu-toggle {
+    grid-column: 3;
+    grid-row: 1;
+    display: inline-flex;
+    width: 43px;
+    min-width: 43px;
+    height: 43px;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+  }
+}
+@media (max-width: 560px) {
+  .aura-navbar__inner.navbar-top {
+    grid-template-columns: minmax(0,1fr) auto auto;
+    gap: 5px;
+    padding-inline: 13px;
+  }
+  .aura-navbar .aura-navbar__brand .brand-word { font-size: 21px; }
+  .aura-navbar__actions.header-actions { gap: 2px; }
+  .aura-navbar__icon,
+  .aura-navbar__actions .cart-trigger {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  .aura-navbar__divider { margin-inline: 0; height: 18px; }
+  .aura-navbar__menu-toggle {
+    width: 68px;
+    min-width: 68px;
+    height: 40px;
+    min-height: 40px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .aura-navbar__menu-icon svg { width: 18px; height: 18px; }
+  .aura-navbar__menu-word { display: inline; font-size: 7px; letter-spacing: .12em; }
+  .aura-navbar__mobile-menu {
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 380px) {
+  .aura-navbar__inner.navbar-top { padding-inline: 11px; gap: 4px; }
+  .aura-navbar .aura-navbar__brand .brand-word { font-size: 19px; }
+  .aura-navbar .aura-navbar__brand .brand-sub { font-size: 5px; letter-spacing: .3em; }
+  .aura-navbar__actions.header-actions { gap: 1px; }
+  .aura-navbar__icon,
+  .aura-navbar__actions .cart-trigger {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .aura-navbar__menu-toggle { width: 64px; min-width: 64px; gap: 4px; }
+  .aura-navbar__menu-word { font-size: 6.5px; letter-spacing: .1em; }
+}
+
+/* One earlier breakpoint hid the primary nav too late; the 1120px rule above
+   now keeps tablet header geometry intentional. The hero follows that change. */
+@media (max-width: 1120px) {
+  .aura-hero {
+    height: auto;
+    min-height: calc(100svh - 72px);
+    padding: clamp(30px,5vw,48px) 22px 76px;
+    overflow: hidden;
+  }
+  .aura-hero__grid {
+    display: grid;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr);
+    gap: clamp(22px,3.5vw,30px);
+  }
+  .aura-hero__left {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: center;
+    padding: 0;
+    text-align: center;
+  }
+  .aura-hero__copy { max-width: 680px; }
+  .aura-hero__eyebrow { justify-content: center; }
+  .aura-hero__copy h1 {
+    font-size: clamp(46px,7vw,68px);
+    line-height: 1;
+  }
+  .aura-hero__copy h1 span {
+    max-width: 100%;
+    margin-inline: auto;
+    white-space: normal;
+  }
+  .aura-hero__actions { justify-content: center; }
+  .aura-hero__scene {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: min(62vw,540px);
+    min-height: 340px;
+    aspect-ratio: 5 / 4;
+  }
+  .aura-hero__bottle { right: 13%; left: 13%; }
+  .aura-hero__right {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    text-align: center;
+  }
+  .aura-hero__right-kicker { justify-content: center; }
+  .aura-hero__description { max-width: 620px; text-align: center; font-size: 13px; }
+  .aura-hero__right-link { justify-content: center; }
+  .aura-hero__stat { margin-top: 18px; }
+  .aura-hero__scroll-cue { bottom: 18px; }
+}
+@media (max-width: 560px) {
+  .aura-hero { padding: 28px 17px 72px; }
+  .aura-hero__grid { gap: 20px; }
+  .aura-hero__copy h1 { font-size: clamp(39px,10vw,54px); }
+  .aura-hero__eyebrow { font-size: 24px; }
+  .aura-hero__micro-copy { font-size: 9px; }
+  .aura-hero__actions { flex-wrap: wrap; gap: 14px; }
+  .aura-hero__scene { height: min(60vw,410px); min-height: 290px; }
+  .aura-hero__bottle { right: 7%; left: 7%; }
+  .aura-hero__description { max-width: 440px; font-size: 12px; }
+  .aura-hero__scene-index { right: 12px; bottom: 12px; font-size: 6px; }
+}
+
+/* Cinematic scene: a slow breathing stage, floating amber orbits and moving light. */
+.aura-hero__scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.aura-hero__sharp-stage {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center 54%;
+  animation: aura-scene-breathe 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.aura-hero__scene::after {
+  z-index: 1;
+  background:
+    linear-gradient(180deg,rgba(5,4,3,.02),transparent 42%,rgba(0,0,0,.52)),
+    linear-gradient(90deg,rgba(0,0,0,.16),transparent 28%,transparent 72%,rgba(0,0,0,.19));
+}
+.aura-hero__scene-atmosphere {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura-hero__orbit {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  display: block;
+  aspect-ratio: 1;
+  border: 1px solid rgba(232,201,155,.22);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(209,158,96,.07),inset 0 0 16px rgba(209,158,96,.035);
+  transform: translate(-50%,-50%) rotateX(64deg) rotateZ(-17deg);
+  transform-style: preserve-3d;
+}
+.aura-hero__orbit--outer {
+  width: min(78%,510px);
+  border-style: dashed;
+  border-color: rgba(227,195,148,.22);
+  animation: aura-orbit-rotate 38s linear infinite;
+}
+.aura-hero__orbit--inner {
+  width: min(64%,410px);
+  border-color: rgba(250,221,178,.3);
+  transform: translate(-50%,-50%) rotateX(69deg) rotateZ(21deg);
+  animation: aura-orbit-rotate-reverse 29s linear infinite;
+}
+.aura-hero__orbit-glint {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f6dfba;
+  box-shadow: 0 0 10px 3px rgba(233,189,129,.42),0 0 24px 9px rgba(216,169,106,.16);
+  transform: translate(-50%,-50%);
+  animation: aura-orbit-glint 4.8s ease-in-out infinite;
+}
+.aura-hero__light-beam {
+  position: absolute;
+  top: -10%;
+  left: 49%;
+  width: 2px;
+  height: 115%;
+  background: linear-gradient(180deg,transparent,rgba(242,212,171,.1) 25%,rgba(245,219,181,.48) 51%,rgba(224,178,122,.1) 78%,transparent);
+  box-shadow: 0 0 24px rgba(220,177,120,.17);
+  opacity: .62;
+  transform: translateX(-50%) skewX(-10deg);
+  transform-origin: center;
+  animation: aura-beam-sway 7.5s ease-in-out infinite;
+}
+.aura-hero__pedestal-light {
+  z-index: 3;
+  animation: aura-pedestal-pulse 5.2s ease-in-out infinite;
+}
+.aura-hero__bottle-reflection { z-index: 3; }
+.aura-hero__bottle {
+  z-index: 4;
+  animation: aura-hero-bottle-in 1.25s .15s cubic-bezier(.2,.75,.2,1) both,aura-bottle-float 6.8s 1.4s ease-in-out infinite;
+  will-change: transform;
+}
+.aura-hero__bottle img {
+  filter: brightness(1.1) saturate(1.1) contrast(1.04) drop-shadow(0 30px 29px rgba(0,0,0,.57));
+}
+.aura-hero__scene-index {
+  z-index: 5;
+  gap: 10px;
+}
+.aura-hero__scene-index-number {
+  color: #e6c79a;
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: .03em;
+}
+
+/* Text and action choreography stays elegant but can be seen during the hero. */
+.aura-hero__copy {
+  animation: aura-copy-arrive .9s .12s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-hero__copy h1 span {
+  animation: aura-title-line-in 1s cubic-bezier(.2,.75,.2,1) forwards;
+}
+.aura-hero__eyebrow-rule { animation: aura-eyebrow-rule 1.1s .18s cubic-bezier(.2,.75,.2,1) both; }
+.aura-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 19px;
+  margin-top: 25px;
+}
+.aura-hero__actions .aura-hero__explore {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  min-width: 154px;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid rgba(255,243,224,.22);
+  background: linear-gradient(115deg,#f1e3cf,#d4b88d);
+  box-shadow: 0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.68);
+  color: #1b1712;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .015em;
+  transition: transform .4s cubic-bezier(.2,.75,.2,1),box-shadow .35s ease,background .35s ease;
+}
+.aura-hero__actions .aura-hero__explore::before {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: -55%;
+  width: 35%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.64),transparent);
+  content: "";
+  transform: skewX(-20deg);
+}
+.aura-hero__actions .aura-hero__explore:hover {
+  background: linear-gradient(115deg,#fff3e1,#e1c69d);
+  box-shadow: 0 12px 30px rgba(215,175,117,.22),inset 0 1px 0 rgba(255,255,255,.78);
+  transform: translateY(-3px);
+}
+.aura-hero__actions .aura-hero__explore:hover::before { animation: aura-button-shine .9s ease both; }
+.aura-hero__actions .aura-hero__explore svg {
+  transition: transform .35s cubic-bezier(.2,.75,.2,1);
+}
+.aura-hero__actions .aura-hero__explore:hover svg { transform: translate(3px,-2px); }
+.aura-hero__secondary-link,
+.aura-hero__right-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(245,233,214,.7);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .13em;
+  text-decoration: none;
+  transition: color .3s ease,gap .35s cubic-bezier(.2,.75,.2,1);
+}
+.aura-hero__secondary-link:hover,
+.aura-hero__right-link:hover {
+  gap: 13px;
+  color: #f3dfbd;
+}
+.aura-hero__secondary-link span {
+  color: #d7b886;
+  font-size: 14px;
+  transition: transform .35s ease;
+}
+.aura-hero__secondary-link:hover span { transform: translate(2px,-2px); }
+.aura-hero__right {
+  position: relative;
+  z-index: 5;
+  animation: aura-copy-arrive .95s .42s cubic-bezier(.2,.75,.2,1) both;
+}
+.aura-hero__right-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 15px;
+  color: #e0c397;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.aura-hero__right-link {
+  margin-top: 18px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(222,192,149,.3);
+  color: rgba(241,221,192,.8);
+  font-size: 8px;
+}
+.aura-hero__stat {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(226,198,157,.47);
+  background:
+    radial-gradient(circle at 100% 0,rgba(224,190,139,.11),transparent 62%),
+    linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.012));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07),0 12px 35px rgba(0,0,0,.2);
+  animation: aura-stat-breathe 6.4s 1.2s ease-in-out infinite;
+}
+.aura-hero__stat::after {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -60%;
+  width: 35%;
+  background: linear-gradient(90deg,transparent,rgba(244,219,183,.11),transparent);
+  content: "";
+  transform: skewX(-20deg);
+  animation: aura-stat-sheen 7.5s 2s ease-in-out infinite;
+}
+.aura-hero__scroll-cue {
+  letter-spacing: .2em;
+}
+.aura-hero__scroll-cue span { transition: color .3s ease; }
+
+@keyframes aura-scene-breathe {
+  0% { transform: scale(1.025); filter: brightness(.84) saturate(1.04); }
+  100% { transform: scale(1.095); filter: brightness(1) saturate(1.16); }
+}
+@keyframes aura-orbit-rotate {
+  0% { transform: translate(-50%,-50%) rotateX(64deg) rotateZ(-17deg); }
+  100% { transform: translate(-50%,-50%) rotateX(64deg) rotateZ(343deg); }
+}
+@keyframes aura-orbit-rotate-reverse {
+  0% { transform: translate(-50%,-50%) rotateX(69deg) rotateZ(21deg); }
+  100% { transform: translate(-50%,-50%) rotateX(69deg) rotateZ(-339deg); }
+}
+@keyframes aura-orbit-glint {
+  0%,100% { opacity: .32; transform: translate(-50%,-50%) scale(.75); }
+  50% { opacity: .95; transform: translate(-50%,-50%) scale(1.5); }
+}
+@keyframes aura-beam-sway {
+  0%,100% { opacity: .25; transform: translateX(-50%) skewX(-10deg); }
+  50% { opacity: .78; transform: translateX(-18%) skewX(11deg); }
+}
+@keyframes aura-pedestal-pulse {
+  0%,100% { opacity: .48; transform: scaleX(.92); }
+  50% { opacity: .88; transform: scaleX(1.06); }
+}
+@keyframes aura-stat-sheen {
+  0%,55%,100% { left: -60%; }
+  78% { left: 140%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-hero__scene *,
+  .aura-hero__sharp-stage,
+  .aura-hero__bottle,
+  .aura-hero__pedestal-light,
+  .aura-hero__stat,
+  .aura-navbar__preview,
+  .aura-navbar__preview-item {
+    animation: none !important;
+    transition: none !important;
+  }
+}
