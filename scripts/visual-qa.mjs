@@ -185,10 +185,35 @@ try {
         const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? null;
         const horizontalOverflow = document.documentElement.scrollWidth > window.innerWidth + 1 ||
           document.body.scrollWidth > window.innerWidth + 1;
+        const overflowingElements = [...document.querySelectorAll("body *")]
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              tag: element.tagName.toLowerCase(),
+              id: element.id || "",
+              className: typeof element.className === "string" ? element.className : "",
+              left: Math.round(rect.left),
+              right: Math.round(rect.right),
+              width: Math.round(rect.width),
+              scrollWidth: element.scrollWidth,
+              clientWidth: element.clientWidth,
+              display: style.display,
+              position: style.position,
+            };
+          })
+          .filter((element) =>
+            element.display !== "none" &&
+            element.width > 0 &&
+            (element.right > window.innerWidth + 1 || element.left < -1 || element.scrollWidth > element.clientWidth + 2)
+          )
+          .sort((a, b) => Math.max(b.right - window.innerWidth, b.scrollWidth - b.clientWidth) - Math.max(a.right - window.innerWidth, a.scrollWidth - a.clientWidth))
+          .slice(0, 16);
         return {
           width: window.innerWidth,
           documentWidth: document.documentElement.scrollWidth,
           horizontalOverflow,
+          overflowingElements,
           mainCount: document.querySelectorAll("main").length,
           imageWithoutAlt: imageWithoutAlt.length,
           canonical,
@@ -201,8 +226,11 @@ try {
         const hero = page.locator(".aura-hero");
         assert(await hero.isVisible(), `Reference hero is missing at ${viewport.name}`);
         assert(await hero.getByRole("heading", { name: "Ethereal Essence" }).isVisible(), `Initial hero headline is not visible at ${viewport.name}`);
-        assert(await page.locator(".aura-hero__slide-indicator button").count() === 3, `Hero should expose three slide controls at ${viewport.name}`);
-        assert(await page.locator(".aura-hero__slide-indicator button.is-active").count() === 1, `Hero must have exactly one active slide at ${viewport.name}`);
+        const heroText = await hero.innerText();
+        assert(!/\\bTODO\\b|\\[FILL\\]/i.test(heroText), `Hero exposes an unfinished content placeholder at ${viewport.name}`);
+        assert(await page.locator(".aura-hero__bottle").isVisible(), `Hero bottle is missing at ${viewport.name}`);
+        assert(await page.locator(".aura-hero__orbit--outer").count() === 1, `Hero orbit animation layer is missing at ${viewport.name}`);
+        assert(await page.locator(".aura-hero__actions a").count() === 2, `Hero should show collection and scent-finder actions at ${viewport.name}`);
         const headerGeometry = await page.locator(".aura-navbar").evaluate((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
@@ -228,14 +256,26 @@ try {
         assert(heroAsideMetrics.width >= 200 && heroAsideMetrics.height >= 100, `Hero right column has no usable layout at ${viewport.name}: ${JSON.stringify(heroAsideMetrics)}`);
         assert(heroAsideMetrics.opacity > 0.98, `Hero right column entrance has not completed at ${viewport.name}: ${heroAsideMetrics.opacity}`);
         assert(heroAsideMetrics.text.length > 40, `Hero right column copy is missing at ${viewport.name}`);
-        const slideControls = page.locator(".aura-hero__slide-indicator button");
-        await slideControls.nth(2).click();
-        await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "a-signature-of-your-own");
-        assert(await page.locator("#hero-title").innerText().then((value) => value.toLocaleLowerCase().includes("a signature")), `Hero slide 3 did not render at ${viewport.name}`);
-        await slideControls.nth(0).click();
-        await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "ethereal-essence");
-        if (viewport.width >= 1024) {
+        if (viewport.width > 1120) {
+          const desktopLinks = page.locator(".aura-navbar__links.desktop-nav > a");
+          assert(await desktopLinks.count() === 4, `Desktop navigation should have four links at ${viewport.name}`);
           assert(await page.locator('.aura-navbar__links a[aria-current="page"]').count() === 1, `Desktop primary navigation should identify one current page at ${viewport.name}`);
+          const previewTitles = [];
+          for (let index = 0; index < 4; index += 1) {
+            await desktopLinks.nth(index).hover();
+            const preview = page.locator(".aura-navbar__preview");
+            await preview.waitFor({ state: "visible" });
+            assert(await preview.locator("h2").isVisible(), `Hover preview title did not appear for navigation item ${index + 1}`);
+            assert(await preview.locator(".aura-navbar__preview-item").count() === 3, `Hover preview should contain three useful destinations for navigation item ${index + 1}`);
+            const previewText = await preview.innerText();
+            assert(previewText.length > 100, `Hover preview content is too short for navigation item ${index + 1}`);
+            previewTitles.push((await preview.locator("h2").innerText()).trim());
+            const previewBounds = await preview.boundingBox();
+            assert(Boolean(previewBounds && previewBounds.x >= 0 && previewBounds.x + previewBounds.width <= viewport.width + 1), `Hover preview overflows the viewport at ${viewport.name}`);
+          }
+          assert(new Set(previewTitles).size === 4, `Navigation hover previews should have unique editorial content at ${viewport.name}`);
+          await page.mouse.move(8, 8);
+          await page.waitForFunction(() => !document.querySelector(".aura-navbar__preview"));
         }
       }
       assert(metrics.imageWithoutAlt === 0, `${route} has ${metrics.imageWithoutAlt} images without alt attributes`);
@@ -245,7 +285,7 @@ try {
       if (metrics.lcpMs !== null && metrics.lcpMs > 2500) warnings.push(`${route} at ${viewport.name}: observed LCP ${metrics.lcpMs}ms (target < 2500ms)`);
 
       if (route === "/") {
-        // Carousel controls can scroll into view on narrow screens. Restore the initial hero state before capture.
+        // Restore the initial hero state before capture.
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
         await page.waitForFunction(() =>
           window.scrollY === 0 &&
@@ -310,7 +350,7 @@ try {
 
     // Search by collection/mood and region selector preferences.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
-    if (viewport.width < 1024) {
+    if (viewport.width <= 1120) {
       // Confirm client hydration through a real mobile-menu interaction before testing the global shortcut.
       const mobileMenuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await mobileMenuButton.waitFor({ state: "visible" });
@@ -332,7 +372,7 @@ try {
     assert(await searchDialog.getByRole("option").count() >= 1, "Search did not return a mood/collection result");
     await page.keyboard.press("Escape");
     assert(await page.getByRole("dialog", { name: "FIND YOUR FRAGRANCE" }).count() === 0, "Escape did not close search");
-    if (viewport.width >= 1024) {
+    if (viewport.width > 1120) {
       await page.locator("#store-region").selectOption("bd");
       assert(await page.evaluate(() => localStorage.getItem("naseer-perfumes-region")) === "bd", "Desktop region selection was not persisted");
     } else {
@@ -382,7 +422,7 @@ try {
     assert(newsletterResponse.status === 202 && newsletterResponse.body.subscriptionActive === false, "Newsletter preview endpoint did not clearly remain disconnected");
 
     // Mobile full-screen menu and Escape behavior.
-    if (viewport.width < 1024) {
+    if (viewport.width <= 1120) {
       await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
       const menuButton = page.locator('button[aria-controls="mobile-navigation"]');
       await menuButton.click();
