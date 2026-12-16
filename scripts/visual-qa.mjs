@@ -211,10 +211,23 @@ try {
         assert(headerGeometry.height === 72, `Navbar should be 72px high at ${viewport.name}, found ${headerGeometry.height}px`);
         assert(headerGeometry.top === 0, `Navbar should start at the top of the first viewport at ${viewport.name}, found top=${headerGeometry.top}px`);
         assert(await page.locator(".aura-hero__description").isVisible(), `Hero supporting copy is not visible at ${viewport.name}`);
-        if (viewport.width >= 1024) {
-          const asideOpacity = await page.locator(".aura-hero__right").evaluate((element) => Number(getComputedStyle(element).opacity));
-          assert(asideOpacity > 0.98, `Hero right column entrance has not completed at ${viewport.name}: opacity ${asideOpacity}`);
-        }
+        const heroAsideMetrics = await page.locator(".aura-hero__right").evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            x: Math.round(rect.x),
+            y: Math.round(rect.y),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            opacity: Number(style.opacity),
+            color: style.color,
+            text: element.textContent?.trim() ?? "",
+          };
+        });
+        console.log(`[hero-layout] ${viewport.name}: ${JSON.stringify(heroAsideMetrics)}`);
+        assert(heroAsideMetrics.width >= 200 && heroAsideMetrics.height >= 100, `Hero right column has no usable layout at ${viewport.name}: ${JSON.stringify(heroAsideMetrics)}`);
+        assert(heroAsideMetrics.opacity > 0.98, `Hero right column entrance has not completed at ${viewport.name}: ${heroAsideMetrics.opacity}`);
+        assert(heroAsideMetrics.text.length > 40, `Hero right column copy is missing at ${viewport.name}`);
         const slideControls = page.locator(".aura-hero__slide-indicator button");
         await slideControls.nth(2).click();
         await page.waitForFunction(() => document.querySelector(".aura-hero")?.getAttribute("data-active-slide") === "a-signature-of-your-own");
@@ -231,6 +244,11 @@ try {
       }
       if (metrics.lcpMs !== null && metrics.lcpMs > 2500) warnings.push(`${route} at ${viewport.name}: observed LCP ${metrics.lcpMs}ms (target < 2500ms)`);
 
+      if (route === "/") {
+        // Clicking a carousel control may scroll it into view on narrow screens; reset before the hero capture.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForFunction(() => window.scrollY === 0);
+      }
       const screenshotPath = path.join(outputDir, `${route === "/" ? "home" : route.slice(1).replaceAll("/", "--")}--${viewport.name}.png`);
       await page.screenshot({ path: screenshotPath, fullPage: route === "/our-story" });
       viewportResults.push({
