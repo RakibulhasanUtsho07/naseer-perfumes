@@ -21,9 +21,9 @@ export default function Home() {
   return (
     <main id="top">
       <HeroSection />
-      <FragranceEditSection />
       <TrustStrip />
       <FeaturedProducts />
+      <FragranceEditSection />
       <ExperienceSection />
       <DiscoveryGiftSection />
       <BrandStory />
