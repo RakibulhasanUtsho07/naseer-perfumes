@@ -10,7 +10,9 @@ import AddToCartButton from "@/components/cart/AddToCartButton";
 import { products } from "@/data/products";
 import type { CollectionName, FragranceMood } from "@/data/products";
 
-const categories: { label: string; value: "ALL" | CollectionName }[] = [
+type FilterValue = "ALL" | CollectionName;
+
+const categories: { label: string; value: FilterValue }[] = [
   { label: "All fragrances", value: "ALL" },
   { label: "Warm & Amber", value: "Warm & Amber" },
   { label: "Fresh & Aquatic", value: "Fresh & Aquatic" },
@@ -18,19 +20,19 @@ const categories: { label: string; value: "ALL" | CollectionName }[] = [
 ];
 
 const moodColors: Record<FragranceMood, string> = {
-  amber: "#B98B51",
-  aquatic: "#6393A0",
-  "floral-woody": "#A96F69",
+  amber: "#A97845",
+  aquatic: "#6F929A",
+  "floral-woody": "#9A6D70",
 };
 
 const moodCopy: Record<FragranceMood, string> = {
-  amber: "A warmer expression with a rich, inviting visual character.",
-  aquatic: "A fresh, open expression with a cool, clear point of view.",
-  "floral-woody": "A softer expression with floral character and a grounded mood.",
+  amber: "A warm, enveloping direction with a quietly confident presence.",
+  aquatic: "A clear, cool direction shaped around freshness and open space.",
+  "floral-woody": "A softer, more expressive direction with a grounded character.",
 };
 
 const sectionReveal: Variants = {
-  hidden: { opacity: 0, y: 28 },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
@@ -39,90 +41,93 @@ const sectionReveal: Variants = {
 };
 
 const cardReveal: Variants = {
-  hidden: { opacity: 0, y: 38 },
+  hidden: { opacity: 0, y: 34 },
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
     transition: {
       duration: 0.72,
-      delay: index * 0.11,
+      delay: index * 0.09,
       ease: [0.22, 1, 0.36, 1],
     },
   }),
 };
 
 export default function FeaturedProducts() {
-  const [activeCategory, setActiveCategory] = useState<"ALL" | CollectionName>("ALL");
+  const [activeCategory, setActiveCategory] = useState<FilterValue>("ALL");
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const reduceMotion = Boolean(useReducedMotion());
 
   const filteredProducts = useMemo(
-    () => activeCategory === "ALL"
-      ? products
-      : products.filter((product) => product.collection === activeCategory),
+    () =>
+      activeCategory === "ALL"
+        ? products
+        : products.filter((product) => product.collection === activeCategory),
     [activeCategory],
   );
 
-  const activeMood = activeCategory === "ALL"
-    ? "#C8A15A"
-    : moodColors[products.find((product) => product.collection === activeCategory)?.mood ?? "amber"];
+  const activeProduct = products.find((product) => product.collection === activeCategory);
+  const activeTint = activeProduct ? moodColors[activeProduct.mood] : "#A97845";
 
   const sectionStyle = {
-    "--collection-active-tint": activeMood,
+    "--atelier-active-tint": activeTint,
   } as CSSProperties;
 
   return (
     <section
       id="collection"
-      className="naseer-products-section"
-      aria-labelledby="collection-heading"
+      className="atelier-products"
+      aria-labelledby="atelier-products-heading"
       style={sectionStyle}
     >
-      <div className="naseer-products-section__ambient" aria-hidden="true">
-        <span className="naseer-products-section__ambient-orbit naseer-products-section__ambient-orbit--one" />
-        <span className="naseer-products-section__ambient-orbit naseer-products-section__ambient-orbit--two" />
-        <span className="naseer-products-section__ambient-glow" />
-      </div>
-
-      <div className="container-shell naseer-products-section__container">
+      <div className="atelier-products__texture" aria-hidden="true" />
+      <div className="container-shell atelier-products__container">
         <motion.header
-          className="naseer-products-section__intro"
+          className="atelier-products__header"
           initial={reduceMotion ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.28 }}
           variants={sectionReveal}
         >
-          <div className="naseer-products-section__intro-main">
-            <span className="naseer-products-section__eyebrow">
+          <div className="atelier-products__topline">
+            <span className="atelier-products__eyebrow">
               <i aria-hidden="true" />
-              THE NASEER COLLECTION
-              <span className="naseer-products-section__eyebrow-line" aria-hidden="true" />
-              <span className="naseer-products-section__edition">EDITION 01 — 03</span>
+              NASEER / FRAGRANCE ATELIER
             </span>
-            <h2 id="collection-heading">
-              Find your
-              <em>signature.</em>
-            </h2>
+            <span className="atelier-products__edition">THE COLLECTION · 01—03</span>
           </div>
 
-          <div className="naseer-products-section__intro-aside">
-            <span className="naseer-products-section__aside-mark" aria-hidden="true">N.</span>
-            <p>
-              Three fragrance directions. Three distinct moods.
-              Explore the Naseer collection and discover the expression
-              that feels closest to you.
-            </p>
-            <Link href="/collection" className="naseer-products-section__intro-link">
-              EXPLORE THE COLLECTION
-              <ArrowUpRight size={15} strokeWidth={1.5} />
-            </Link>
+          <div className="atelier-products__intro">
+            <div className="atelier-products__headline-wrap">
+              <span className="atelier-products__chapter">A STUDY IN SCENT</span>
+              <h2 id="atelier-products-heading">
+                More than a fragrance.
+                <em>A signature.</em>
+              </h2>
+            </div>
+
+            <div className="atelier-products__intro-aside">
+              <span className="atelier-products__monogram" aria-hidden="true">N.</span>
+              <p>
+                Three distinct fragrance directions, each with its own atmosphere.
+                Explore the collection and find the expression that feels like yours.
+              </p>
+              <Link href="/collection" className="atelier-products__text-link">
+                EXPLORE THE FULL COLLECTION
+                <ArrowUpRight size={15} strokeWidth={1.6} />
+              </Link>
+            </div>
           </div>
         </motion.header>
 
-        <div className="naseer-products-section__toolbar">
-          <div className="naseer-products-section__filters-wrap">
-            <span className="naseer-products-section__filter-label">EXPLORE BY DIRECTION</span>
-            <div className="naseer-products-section__filters" role="group" aria-label="Filter fragrances by collection">
+        <div className="atelier-products__toolbar">
+          <div className="atelier-products__filter-block">
+            <span className="atelier-products__filter-label">SELECT A DIRECTION</span>
+            <div
+              className="atelier-products__filters"
+              role="group"
+              aria-label="Filter fragrances by collection"
+            >
               {categories.map((category) => {
                 const active = activeCategory === category.value;
                 return (
@@ -135,12 +140,12 @@ export default function FeaturedProducts() {
                   >
                     {active && (
                       <motion.span
-                        layoutId="naseer-product-filter-pill"
-                        className="naseer-products-section__filter-pill"
-                        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 360, damping: 32 }}
+                        layoutId="atelier-active-filter"
+                        className="atelier-products__filter-pill"
+                        transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 31 }}
                       />
                     )}
-                    <span className="naseer-products-section__filter-text">{category.label}</span>
+                    <span>{category.label}</span>
                   </button>
                 );
               })}
@@ -148,21 +153,21 @@ export default function FeaturedProducts() {
           </div>
 
           <motion.div
-            className="naseer-products-section__count"
+            className="atelier-products__result-count"
             key={filteredProducts.length}
             initial={reduceMotion ? false : { opacity: 0, y: 7 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.28 }}
+            transition={{ duration: reduceMotion ? 0 : 0.25 }}
             aria-live="polite"
           >
             <strong>{String(filteredProducts.length).padStart(2, "0")}</strong>
-            <span>FRAGRANCES</span>
+            <span>SCENT DIRECTIONS</span>
           </motion.div>
         </div>
 
         <motion.div
-          layout
-          className="naseer-product-grid"
+          layout={!reduceMotion}
+          className={"atelier-products__grid" + (filteredProducts.length === 1 ? " is-solo" : "")}
           aria-live="polite"
           transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
@@ -170,93 +175,109 @@ export default function FeaturedProducts() {
             {filteredProducts.map((product, index) => {
               const front = product.images.find((image) => image.view === "front") ?? product.images[0];
               const angle = product.images.find((image) => image.view === "angle-45") ?? front;
-              const displayName = `Naseer No. ${product.number}`;
               const failed = failedImages.includes(product.slug);
-              const cardColor = moodColors[product.mood];
+              const layoutClass =
+                filteredProducts.length === 1
+                  ? "atelier-product--solo"
+                  : index === 0
+                    ? "atelier-product--lead"
+                    : "atelier-product--support";
 
               return (
                 <motion.article
                   key={product.slug}
-                  layout
+                  layout={!reduceMotion}
                   custom={index}
-                  className={`naseer-product-card naseer-product-card--${product.mood}`}
-                  style={{ "--card-accent": cardColor } as CSSProperties}
+                  className={"atelier-product " + layoutClass + " atelier-product--" + product.mood}
+                  style={{ "--atelier-card-accent": moodColors[product.mood] } as CSSProperties}
                   variants={cardReveal}
                   initial={reduceMotion ? false : "hidden"}
                   whileInView="visible"
-                  viewport={{ once: true, amount: 0.16 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: 18, scale: 0.98 }}
-                  whileHover={reduceMotion ? undefined : { y: -8, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } }}
+                  viewport={{ once: true, amount: 0.13 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.985 }}
+                  whileHover={reduceMotion ? undefined : { y: -5, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
                 >
                   <Link
-                    href={`/products/${product.slug}`}
-                    className="naseer-product-card__visual"
-                    aria-label={`View ${product.name} from ${product.collection}`}
+                    href={"/products/" + product.slug}
+                    className={"atelier-product__visual atelier-product__visual--" + product.mood}
+                    aria-label={"Discover " + product.name + " from " + product.collection}
                   >
-                    <span className="naseer-product-card__visual-glow" aria-hidden="true" />
-                    <span className="naseer-product-card__number">
-                      <i aria-hidden="true" />
-                      NO. {product.number}
+                    <span className="atelier-product__visual-glow" aria-hidden="true" />
+                    <span className="atelier-product__orbit atelier-product__orbit--outer" aria-hidden="true" />
+                    <span className="atelier-product__orbit atelier-product__orbit--inner" aria-hidden="true" />
+                    <span className="atelier-product__visual-index">
+                      N° <strong>{product.number}</strong>
                     </span>
-                    <span className="naseer-product-card__visual-index" aria-hidden="true">
-                      0{index + 1}<span> / 03</span>
+                    <span className="atelier-product__vertical-label" aria-hidden="true">
+                      NASEER PERFUMES · SCENT ARCHIVE
                     </span>
 
                     {!failed && front ? (
-                      <div className="naseer-product-card__image-stage">
+                      <div className="atelier-product__image-stage">
                         <Image
                           src={front.src}
                           alt={front.alt}
                           fill
-                          sizes="(max-width: 640px) 88vw, (max-width: 980px) 44vw, 30vw"
-                          className="naseer-product-card__image naseer-product-card__image--front"
-                          onError={() => setFailedImages((current) => current.includes(product.slug) ? current : [...current, product.slug])}
+                          sizes="(max-width: 700px) 90vw, (max-width: 980px) 48vw, (max-width: 1280px) 42vw, 560px"
+                          className="atelier-product__image atelier-product__image--front"
+                          onError={() =>
+                            setFailedImages((current) =>
+                              current.includes(product.slug) ? current : [...current, product.slug],
+                            )
+                          }
                         />
                         {angle && angle.src !== front.src && (
                           <Image
                             src={angle.src}
                             alt=""
                             fill
-                            sizes="(max-width: 640px) 88vw, (max-width: 980px) 44vw, 30vw"
-                            className="naseer-product-card__image naseer-product-card__image--angle"
+                            sizes="(max-width: 700px) 90vw, (max-width: 980px) 48vw, (max-width: 1280px) 42vw, 560px"
+                            className="atelier-product__image atelier-product__image--angle"
                           />
                         )}
                       </div>
                     ) : (
-                      <span className="naseer-product-card__fallback">NASEER<small>PERFUMES</small></span>
+                      <span className="atelier-product__fallback">
+                        NASEER
+                        <small>PERFUMES</small>
+                      </span>
                     )}
 
-                    <span className="naseer-product-card__stage-caption">
+                    <span className="atelier-product__visual-caption">
                       <span>{product.collection.toUpperCase()}</span>
-                      <span className="naseer-product-card__stage-caption-line" />
+                      <i aria-hidden="true" />
                       <span>FRAGRANCE DIRECTION</span>
                     </span>
-                    <span className="naseer-product-card__view">
-                      <span>DISCOVER THIS SCENT</span>
-                      <i><ArrowUpRight size={17} strokeWidth={1.5} /></i>
+                    <span className="atelier-product__discover" aria-hidden="true">
+                      DISCOVER THE SCENT
+                      <span><ArrowUpRight size={17} strokeWidth={1.5} /></span>
                     </span>
                   </Link>
 
-                  <div className="naseer-product-card__details">
-                    <div className="naseer-product-card__meta">
-                      <span>{product.collection.toUpperCase()}</span>
-                      <span>CONCEPT {product.number}</span>
+                  <div className="atelier-product__details">
+                    <div className="atelier-product__meta">
+                      <span>COLLECTION {product.number}</span>
+                      <span>THE NASEER ARCHIVE</span>
                     </div>
-                    <div className="naseer-product-card__title-row">
-                      <h3><Link href={`/products/${product.slug}`}>{displayName}</Link></h3>
-                      <span className="naseer-product-card__availability">DETAILS<br />SOON</span>
-                    </div>
-                    <p className="naseer-product-card__tagline">{moodCopy[product.mood]}</p>
 
-                    <div className="naseer-product-card__actions">
+                    <div className="atelier-product__title-row">
+                      <h3>
+                        <Link href={"/products/" + product.slug}>Naseer No. {product.number}</Link>
+                      </h3>
+                      <span className="atelier-product__collection-mark">{product.number}</span>
+                    </div>
+
+                    <p className="atelier-product__description">{moodCopy[product.mood]}</p>
+
+                    <div className="atelier-product__actions">
                       <AddToCartButton product={product} />
                       <Link
-                        href={`/products/${product.slug}`}
-                        className="naseer-product-card__details-link"
-                        aria-label={`View details for ${product.name}`}
+                        href={"/products/" + product.slug}
+                        className="atelier-product__details-link"
+                        aria-label={"View details for " + product.name}
                       >
                         VIEW DETAILS
-                        <ArrowUpRight size={15} strokeWidth={1.5} />
+                        <ArrowUpRight size={14} strokeWidth={1.5} />
                       </Link>
                     </div>
                   </div>
@@ -267,28 +288,28 @@ export default function FeaturedProducts() {
         </motion.div>
 
         <motion.footer
-          className="naseer-products-section__signature"
-          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          className="atelier-products__footer"
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.65, delay: 0.18 }}
+          viewport={{ once: true, amount: 0.45 }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.62, delay: 0.12 }}
         >
-          <span className="naseer-products-section__signature-mark">N.</span>
-          <span className="naseer-products-section__signature-copy">
-            <strong>Every scent leaves a story.</strong>
-            <small>DISCOVER THE WORLD OF NASEER</small>
+          <span className="atelier-products__footer-monogram">N.</span>
+          <span className="atelier-products__footer-copy">
+            <strong>A scent becomes a memory.</strong>
+            <small>THE ART OF PERSONAL FRAGRANCE</small>
           </span>
           <Link href="/collection">
-            VIEW ALL FRAGRANCES
+            VIEW ALL DIRECTIONS
             <MoveRight size={16} strokeWidth={1.5} />
           </Link>
         </motion.footer>
 
-        <div className="naseer-products-section__bottom-note" aria-hidden="true">
+        <div className="atelier-products__bottom-note" aria-hidden="true">
           <Sparkles size={13} strokeWidth={1.3} />
-          <span>CRAFTED TO BE REMEMBERED</span>
+          <span>AN EXPRESSION OF YOU</span>
           <i />
-          <span>NASEER PERFUMES</span>
+          <span>NASEER PERFUMES · DHAKA</span>
         </div>
       </div>
     </section>
