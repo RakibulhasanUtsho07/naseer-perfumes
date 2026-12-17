@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, type Variants } from "framer-motion";
 import { ArrowUpRight, MoveRight, Sparkles } from "lucide-react";
 
 import AddToCartButton from "@/components/cart/AddToCartButton";
@@ -57,6 +57,11 @@ export default function FeaturedProducts() {
   const [activeCategory, setActiveCategory] = useState<FilterValue>("ALL");
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const reduceMotion = Boolean(useReducedMotion());
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
 
   const filteredProducts = useMemo(
     () =>
@@ -76,10 +81,12 @@ export default function FeaturedProducts() {
   return (
     <section
       id="collection"
+      ref={sectionRef}
       className="atelier-products"
       aria-labelledby="atelier-products-heading"
       style={sectionStyle}
     >
+      <motion.div className="atelier-products__progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
       <div className="atelier-products__texture" aria-hidden="true" />
       <div className="container-shell atelier-products__container">
         <motion.header
@@ -195,7 +202,8 @@ export default function FeaturedProducts() {
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.13 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.985 }}
-                  whileHover={reduceMotion ? undefined : { y: -5, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
+                  whileHover={reduceMotion ? undefined : { y: -8, rotateX: 0.7, rotateY: -0.45, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } }}
+                  whileTap={reduceMotion ? undefined : { scale: 0.995 }}
                 >
                   <Link
                     href={"/products/" + product.slug}
@@ -203,6 +211,7 @@ export default function FeaturedProducts() {
                     aria-label={"Discover " + product.name + " from " + product.collection}
                   >
                     <span className="atelier-product__visual-glow" aria-hidden="true" />
+                    <span className="atelier-product__light-sweep" aria-hidden="true" />
                     <span className="atelier-product__orbit atelier-product__orbit--outer" aria-hidden="true" />
                     <span className="atelier-product__orbit atelier-product__orbit--inner" aria-hidden="true" />
                     <span className="atelier-product__visual-index">
