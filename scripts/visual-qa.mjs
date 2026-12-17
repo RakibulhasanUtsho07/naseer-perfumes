@@ -448,6 +448,10 @@ try {
     assert(await warmFilter.getAttribute("aria-pressed") === "true", "Warm & Amber filter did not expose its active state");
     await allFilter.click();
     await page.waitForFunction(() => document.querySelectorAll(".naseer-product-card").length === 3);
+    await featuredSection.screenshot({
+      path: path.join(outputDir, `home-featured-products--${viewport.name}.png`),
+      animations: "disabled",
+    });
 
     // Complete the four-step scent quiz and validate both recommendation paths.
     await page.goto(new URL("/find-your-scent", baseUrl).toString(), { waitUntil: "domcontentloaded" });
