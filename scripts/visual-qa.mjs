@@ -231,6 +231,28 @@ try {
         assert(await page.locator(".aura-hero__bottle").isVisible(), `Hero bottle is missing at ${viewport.name}`);
         assert(await page.locator(".aura-hero__orbit--outer").count() === 1, `Hero orbit animation layer is missing at ${viewport.name}`);
         assert(await page.locator(".aura-hero__actions a").count() === 2, `Hero should show collection and scent-finder actions at ${viewport.name}`);
+
+        const fragranceEdit = page.locator(".naseer-fragrance-edit");
+        assert(await fragranceEdit.count() === 1, `Fragrance Edit section is missing at ${viewport.name}`);
+        const followsHero = await hero.evaluate((element) => element.nextElementSibling?.classList.contains("naseer-fragrance-edit") ?? false);
+        assert(followsHero, `Fragrance Edit must be the section immediately below the hero at ${viewport.name}`);
+        const fragranceCards = fragranceEdit.locator(".naseer-fragrance-card");
+        assert(await fragranceCards.count() === 3, `Fragrance Edit should show three collection cards at ${viewport.name}`);
+        const fragranceText = await fragranceEdit.innerText();
+        assert(/Warm & Amber/.test(fragranceText) && /Fresh & Aquatic/.test(fragranceText) && /Floral & Woody/.test(fragranceText), `Fragrance Edit is missing a direction at ${viewport.name}`);
+        assert(!/\\bTODO\\b|\\[FILL\\]/i.test(fragranceText), `Fragrance Edit exposes an unfinished placeholder at ${viewport.name}`);
+        for (let index = 0; index < 3; index += 1) {
+          const card = fragranceCards.nth(index);
+          assert(await card.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0), `Fragrance image ${index + 1} failed to load at ${viewport.name}`);
+          assert(await card.getByRole("link").getAttribute("href") === "/collection", `Fragrance card ${index + 1} does not link to collections at ${viewport.name}`);
+        }
+        await fragranceEdit.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(850);
+        const sectionScreenshotPath = path.join(outputDir, `home-fragrance-edit--${viewport.name}.png`);
+        await page.screenshot({ path: sectionScreenshotPath });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await page.waitForFunction(() => window.scrollY === 0);
+
         const headerGeometry = await page.locator(".aura-navbar").evaluate((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
