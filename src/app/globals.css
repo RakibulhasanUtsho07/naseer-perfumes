@@ -9479,33 +9479,33 @@ button:disabled {
   background:
     radial-gradient(ellipse at 50% 30%,#ac7770 0%,#694541 68%,#382a29 100%);
 }
-.naseer-fragrance-card__image {
+.naseer-fragrance-card__photo {
   z-index: 0;
   object-fit: cover;
   object-position: center 48%;
   transition: transform 1s cubic-bezier(.2,.75,.2,1),filter .7s ease;
   will-change: transform;
 }
-.naseer-fragrance-card--amber .naseer-fragrance-card__image {
+.naseer-fragrance-card--amber .naseer-fragrance-card__photo {
   object-fit: contain;
   padding: 9% 10% 5%;
   box-sizing: border-box;
   mix-blend-mode: multiply;
   filter: saturate(.92) contrast(1.015);
 }
-.naseer-fragrance-card--aquatic .naseer-fragrance-card__image {
+.naseer-fragrance-card--aquatic .naseer-fragrance-card__photo {
   object-position: center 43%;
   filter: saturate(.86) brightness(.92);
 }
-.naseer-fragrance-card--floral .naseer-fragrance-card__image {
+.naseer-fragrance-card--floral .naseer-fragrance-card__photo {
   object-position: center 42%;
   filter: saturate(.8) brightness(.88);
 }
-.naseer-fragrance-card:hover .naseer-fragrance-card__image {
+.naseer-fragrance-card:hover .naseer-fragrance-card__photo {
   transform: scale(1.055);
   filter: saturate(1.02) brightness(1);
 }
-.naseer-fragrance-card--amber:hover .naseer-fragrance-card__image { filter: saturate(.96) contrast(1.02); }
+.naseer-fragrance-card--amber:hover .naseer-fragrance-card__photo { filter: saturate(.96) contrast(1.02); }
 .naseer-fragrance-card__wash {
   position: absolute;
   z-index: 1;
@@ -9718,6 +9718,75 @@ button:disabled {
   outline: 2px solid #97744a;
   outline-offset: 4px;
 }
+.naseer-fragrance-card__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: clamp(20px, 3vw, 38px) 12% 9%;
+  filter: drop-shadow(0 22px 24px rgba(28, 20, 13, .24));
+  transition: transform 1s cubic-bezier(.2,.75,.2,1), filter .7s ease;
+  will-change: transform;
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__photo {
+  mix-blend-mode: multiply;
+  filter: saturate(.94) drop-shadow(0 20px 22px rgba(55, 36, 18, .18));
+}
+.naseer-fragrance-card--aquatic .naseer-fragrance-card__photo {
+  filter: saturate(.94) drop-shadow(0 22px 24px rgba(5, 19, 25, .28));
+}
+.naseer-fragrance-card--floral .naseer-fragrance-card__photo {
+  filter: saturate(.92) drop-shadow(0 22px 24px rgba(32, 17, 18, .25));
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__photo {
+  transform: scale(1.055) translateY(-5px);
+}
+.naseer-fragrance-card__light-sweep {
+  position: absolute;
+  z-index: 3;
+  top: -28%;
+  left: -48%;
+  width: 34%;
+  height: 156%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.36), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(18deg);
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__light-sweep,
+.naseer-fragrance-card:focus-within .naseer-fragrance-card__light-sweep {
+  opacity: 1;
+  animation: naseer-fragrance-light-sweep 1.05s cubic-bezier(.22, 1, .36, 1) both;
+}
+.naseer-fragrance-card__visual {
+  transform: translateZ(0);
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 47%, rgba(255,255,255,.66), transparent 40%),
+    radial-gradient(ellipse at 50% 85%, rgba(166,121,68,.17), transparent 60%),
+    linear-gradient(145deg, #f4ead9, #d9c5a7);
+}
+.naseer-fragrance-card--aquatic .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 47%, rgba(216,239,238,.52), transparent 42%),
+    radial-gradient(ellipse at 50% 85%, rgba(43,95,111,.24), transparent 60%),
+    linear-gradient(145deg, #b9d0d0, #557985);
+}
+.naseer-fragrance-card--floral .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 47%, rgba(251,228,220,.62), transparent 42%),
+    radial-gradient(ellipse at 50% 85%, rgba(103,61,65,.22), transparent 60%),
+    linear-gradient(145deg, #d8bbb1, #89686a);
+}
+@keyframes naseer-fragrance-light-sweep {
+  from { left: -48%; }
+  to { left: 128%; }
+}
+
 @media (max-width: 900px) {
   .naseer-fragrance-edit__header {
     grid-template-columns: minmax(0,1fr) minmax(210px,.68fr);
@@ -11559,4 +11628,9 @@ button:disabled {
   .atelier-products__footer-copy strong {
     transition: none !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naseer-fragrance-card__light-sweep { display: none !important; }
+  .naseer-fragrance-card__photo { transition: none !important; will-change: auto; }
 }
