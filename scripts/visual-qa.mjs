@@ -234,7 +234,7 @@ try {
 
         const fragranceEdit = page.locator(".naseer-fragrance-edit");
         assert(await fragranceEdit.count() === 1, `Fragrance Edit section is missing at ${viewport.name}`);
-        assert(await page.locator(".atelier-products").count() === 1, `Featured Products section is missing at ${viewport.name}`);
+        assert(await page.locator(".glass-products").count() === 1, `Featured Products section is missing at ${viewport.name}`);
         const fragranceCards = fragranceEdit.locator(".naseer-fragrance-card");
         assert(await fragranceCards.count() === 3, `Fragrance Edit should show three collection cards at ${viewport.name}`);
         const fragranceText = await fragranceEdit.innerText();
@@ -426,27 +426,27 @@ try {
 
     // Featured products section: card composition, images, actions and animated filters.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
-    const featuredSection = page.locator(".atelier-products");
+    const featuredSection = page.locator(".glass-products");
     await featuredSection.scrollIntoViewIfNeeded();
-    assert(await featuredSection.getByRole("heading", { name: /More than a fragrance/i }).isVisible(), "Featured products editorial heading is missing");
-    assert(await page.locator(".atelier-product").count() === 3, "Featured products should show all three fragrance cards");
+    assert(await featuredSection.getByRole("heading", { name: /Shop by Fragrance/i }).isVisible(), "Design D featured products heading is missing");
+    assert(await page.locator(".glass-product-card").count() === 3, "Featured products should show all three glass fragrance cards");
     for (let index = 0; index < 3; index += 1) {
-      const card = page.locator(".atelier-product").nth(index);
-      assert(await card.locator(".atelier-product__visual").isVisible(), `Product image stage ${index + 1} is not visible`);
-      assert(await card.locator(".atelier-product__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
-      assert(await card.locator(".atelier-product__details h3").isVisible(), `Product title ${index + 1} is missing`);
-      assert(await card.locator(".atelier-product__details-link").isVisible(), `Product details action ${index + 1} is missing`);
-      assert(await card.locator(".atelier-product__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
+      const card = page.locator(".glass-product-card").nth(index);
+      assert(await card.locator(".glass-product-card__visual").isVisible(), `Glass product image stage ${index + 1} is not visible`);
+      assert(await card.locator(".glass-product-card__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
+      assert(await card.locator(".glass-product-card__details h3").isVisible(), `Product title ${index + 1} is missing`);
+      assert(await card.locator(".glass-product-card__details-link").isVisible(), `Product details action ${index + 1} is missing`);
+      assert(await card.locator(".glass-product-card__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
     }
-    const allFilter = page.getByRole("button", { name: "All fragrances", exact: true });
+    const allFilter = page.getByRole("button", { name: "All", exact: true });
     assert(await allFilter.getAttribute("aria-pressed") === "true", "All fragrances filter should be initially active");
-    const warmFilter = page.getByRole("button", { name: "Warm & Amber", exact: true });
+    const warmFilter = page.getByRole("button", { name: "Amber", exact: true });
     await warmFilter.click();
-    await page.waitForFunction(() => document.querySelectorAll(".atelier-product").length === 1);
-    assert(await page.locator(".atelier-product").count() === 1, "Warm & Amber filter did not reduce the grid to one card");
-    assert(await warmFilter.getAttribute("aria-pressed") === "true", "Warm & Amber filter did not expose its active state");
+    await page.waitForFunction(() => document.querySelectorAll(".glass-product-card").length === 1);
+    assert(await page.locator(".glass-product-card").count() === 1, "Amber filter did not reduce the grid to one card");
+    assert(await warmFilter.getAttribute("aria-pressed") === "true", "Amber filter did not expose its active state");
     await allFilter.click();
-    await page.waitForFunction(() => document.querySelectorAll(".atelier-product").length === 3);
+    await page.waitForFunction(() => document.querySelectorAll(".glass-product-card").length === 3);
     await featuredSection.screenshot({
       path: path.join(outputDir, `home-featured-products--${viewport.name}.png`),
       animations: "disabled",
