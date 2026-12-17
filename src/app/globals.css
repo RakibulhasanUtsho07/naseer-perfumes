@@ -11331,3 +11331,232 @@ button:disabled {
   .atelier-products__text-link,
   .atelier-products__footer > a { transition: none; }
 }
+
+
+/* Fragrance Atelier motion pass — scroll choreography, bottle movement and light */
+.atelier-products {
+  perspective: 1400px;
+  transition: background 700ms ease;
+}
+.atelier-products__progress {
+  position: absolute;
+  z-index: 8;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8a5d37, #d9bc8d 46%, #a7774b);
+  box-shadow: 0 1px 10px rgba(151, 105, 62, .25);
+  pointer-events: none;
+}
+.atelier-products__eyebrow i {
+  animation: atelier-kicker-pulse 3.2s ease-in-out infinite;
+}
+.atelier-products__headline-wrap h2 {
+  text-wrap: balance;
+}
+.atelier-products__headline-wrap h2 em {
+  width: fit-content;
+  background: linear-gradient(105deg, #8b603c 8%, #bd9464 28%, #f0d7ad 42%, #946844 59%, #8b603c 78%);
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: atelier-title-sheen 8s ease-in-out infinite;
+}
+.atelier-products__filter-label {
+  position: relative;
+}
+.atelier-products__filter-label::after {
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, #a77c4a, transparent);
+  content: "";
+}
+.atelier-products__filters button:focus-visible,
+.atelier-products__text-link:focus-visible,
+.atelier-products__footer > a:focus-visible,
+.atelier-product__details-link:focus-visible,
+.atelier-product__visual:focus-visible,
+.atelier-product__title-row a:focus-visible {
+  outline: 2px solid #a77b4d;
+  outline-offset: 4px;
+}
+.atelier-products__filters button:not(.is-active):hover {
+  border-color: rgba(61, 43, 29, .14);
+  background: rgba(255, 255, 255, .36);
+}
+.atelier-product {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.atelier-product__visual {
+  transform: translateZ(0);
+  transition: filter 450ms ease;
+}
+.atelier-product:hover .atelier-product__visual {
+  filter: saturate(1.08) contrast(1.025);
+}
+.atelier-product__visual::before {
+  background-size: 220% 100%, 100% 100%;
+  background-position: 110% 0, center;
+  transition: background-position 850ms cubic-bezier(.22, 1, .36, 1), opacity 450ms ease;
+}
+.atelier-product:hover .atelier-product__visual::before,
+.atelier-product:focus-within .atelier-product__visual::before {
+  background-position: -20% 0, center;
+  opacity: 1;
+}
+.atelier-product__light-sweep {
+  position: absolute;
+  z-index: 3;
+  top: -24%;
+  left: -45%;
+  width: 32%;
+  height: 150%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(18deg);
+}
+.atelier-product:hover .atelier-product__light-sweep,
+.atelier-product:focus-within .atelier-product__light-sweep {
+  opacity: 1;
+  animation: atelier-card-sweep 1.05s cubic-bezier(.22, 1, .36, 1) both;
+}
+.atelier-product__image-stage {
+  animation: atelier-bottle-float 7.2s ease-in-out infinite;
+  transform-origin: 50% 54%;
+}
+.atelier-product:nth-child(2) .atelier-product__image-stage { animation-delay: -2.3s; }
+.atelier-product:nth-child(3) .atelier-product__image-stage { animation-delay: -4.6s; }
+.atelier-product:hover .atelier-product__image-stage,
+.atelier-product:focus-within .atelier-product__image-stage {
+  animation-play-state: paused;
+}
+.atelier-product__image--front,
+.atelier-product__image--angle {
+  backface-visibility: hidden;
+  will-change: opacity, transform;
+}
+.atelier-product__orbit--outer {
+  border-color: rgba(255,255,255,.48);
+  box-shadow: 0 0 18px rgba(255,255,255,.10);
+}
+.atelier-product__orbit--inner {
+  border-color: rgba(255,255,255,.5);
+}
+.atelier-product__discover > span {
+  box-shadow: 0 0 0 0 rgba(255,255,255,.18);
+}
+.atelier-product:hover .atelier-product__discover > span {
+  box-shadow: 0 0 0 6px rgba(255,255,255,.12);
+}
+.atelier-product__visual-caption i {
+  transform-origin: left center;
+  transition: transform 500ms cubic-bezier(.22, 1, .36, 1);
+}
+.atelier-product:hover .atelier-product__visual-caption i {
+  transform: scaleX(1.08);
+}
+.atelier-product__details {
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--atelier-card-accent) 7%, transparent), transparent 48%),
+    rgba(250, 247, 241, .96);
+}
+.atelier-product__collection-mark {
+  transition: transform 450ms cubic-bezier(.22, 1, .36, 1), color 300ms ease;
+}
+.atelier-product:hover .atelier-product__collection-mark {
+  color: var(--atelier-card-accent);
+  transform: translateY(-4px) rotate(-7deg);
+}
+.atelier-product__actions .add-to-cart-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.atelier-product__actions .add-to-cart-button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.18) 48%, transparent 72%);
+  content: "";
+  transform: translateX(-120%);
+  transition: transform 700ms ease;
+}
+.atelier-product__actions .add-to-cart-button:hover::before {
+  transform: translateX(120%);
+}
+.atelier-products__footer-monogram {
+  position: relative;
+}
+.atelier-products__footer-monogram::after {
+  position: absolute;
+  inset: -5px;
+  border: 1px dashed rgba(138, 103, 70, .28);
+  border-radius: 50%;
+  content: "";
+  animation: atelier-monogram-orbit 22s linear infinite;
+}
+.atelier-products__footer-copy strong {
+  transition: color 280ms ease, letter-spacing 280ms ease;
+}
+.atelier-products__footer:hover .atelier-products__footer-copy strong {
+  color: #986b43;
+  letter-spacing: .01em;
+}
+@keyframes atelier-kicker-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(167, 124, 74, .10); opacity: .9; }
+  50% { box-shadow: 0 0 0 7px rgba(167, 124, 74, .04); opacity: 1; }
+}
+@keyframes atelier-title-sheen {
+  0%, 18% { background-position: 100% 50%; }
+  62%, 100% { background-position: 0% 50%; }
+}
+@keyframes atelier-bottle-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
+@keyframes atelier-card-sweep {
+  0% { left: -45%; }
+  100% { left: 125%; }
+}
+@keyframes atelier-monogram-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 980px) {
+  .atelier-products__progress { height: 2px; }
+  .atelier-product__image-stage { animation-duration: 8.5s; }
+}
+@media (max-width: 700px) {
+  .atelier-products__headline-wrap h2 em { animation-duration: 12s; }
+  .atelier-product__image-stage { animation-duration: 9s; }
+  .atelier-product__orbit--outer { animation-duration: 68s; }
+  .atelier-product__orbit--inner { animation-duration: 82s; }
+  .atelier-product__details { background: rgba(250, 247, 241, .98); }
+  .atelier-products__footer-monogram::after { animation-duration: 32s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier-products__eyebrow i,
+  .atelier-products__headline-wrap h2 em,
+  .atelier-product__image-stage,
+  .atelier-product__light-sweep,
+  .atelier-products__footer-monogram::after {
+    animation: none !important;
+  }
+  .atelier-products__progress { display: none; }
+  .atelier-product__image--front,
+  .atelier-product__image--angle { will-change: auto; }
+  .atelier-product,
+  .atelier-product__visual,
+  .atelier-product__visual::before,
+  .atelier-product__visual-caption i,
+  .atelier-product__collection-mark,
+  .atelier-products__footer-copy strong {
+    transition: none !important;
+  }
+}
