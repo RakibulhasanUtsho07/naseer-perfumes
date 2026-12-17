@@ -9304,3 +9304,482 @@ button:disabled {
     transform: translate(2px,-2px);
   }
 }
+
+
+/* ==========================================================================
+   THE FRAGRANCE EDIT — classic editorial collection introduction
+   ========================================================================== */
+.naseer-fragrance-edit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(72px,8.5vw,126px) 0 clamp(70px,7vw,104px);
+  background:
+    radial-gradient(ellipse 55% 55% at 0 12%,rgba(196,160,111,.12),transparent 75%),
+    radial-gradient(ellipse 52% 65% at 100% 88%,rgba(148,111,87,.08),transparent 72%),
+    #f1ece3;
+  color: #231e18;
+}
+.naseer-fragrance-edit::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(137,111,77,.3) 18%,rgba(137,111,77,.12) 50%,rgba(137,111,77,.3) 82%,transparent);
+  content: "";
+}
+.naseer-fragrance-edit::after {
+  position: absolute;
+  z-index: -1;
+  top: 11%;
+  right: -110px;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgba(169,138,97,.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(169,138,97,.025),0 0 0 45px rgba(169,138,97,.02);
+  content: "";
+  pointer-events: none;
+}
+.naseer-fragrance-edit__top-rule {
+  display: flex;
+  max-width: 1720px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 0 auto clamp(34px,4vw,54px);
+  padding-inline: clamp(22px,5vw,80px);
+  color: #9b805d;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-align: center;
+}
+.naseer-fragrance-edit__top-rule span:first-child,
+.naseer-fragrance-edit__top-rule span:last-child {
+  width: clamp(34px,9vw,150px);
+  height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(149,119,79,.45));
+}
+.naseer-fragrance-edit__top-rule span:last-child {
+  background: linear-gradient(90deg,rgba(149,119,79,.45),transparent);
+}
+.naseer-fragrance-edit .container-shell {
+  position: relative;
+  z-index: 1;
+}
+.naseer-fragrance-edit__header {
+  display: grid;
+  grid-template-columns: minmax(0,1.18fr) minmax(240px,.62fr);
+  align-items: end;
+  gap: clamp(30px,6vw,88px);
+  margin-bottom: clamp(32px,4.4vw,62px);
+}
+.naseer-fragrance-edit__heading { max-width: 740px; }
+.naseer-fragrance-edit__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 20px;
+  color: #98784d;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .19em;
+}
+.naseer-fragrance-edit__eyebrow i {
+  display: inline-block;
+  width: 27px;
+  height: 1px;
+  background: #b79a70;
+}
+.naseer-fragrance-edit__heading h2 {
+  max-width: 720px;
+  margin: 0;
+  color: #28231e;
+  font-family: var(--font-display),Georgia,serif;
+  font-size: clamp(40px,5.2vw,72px);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: .98;
+}
+.naseer-fragrance-edit__heading h2 em {
+  display: block;
+  margin-top: 7px;
+  color: #9b7951;
+  font-weight: 400;
+}
+.naseer-fragrance-edit__intro-copy {
+  max-width: 370px;
+  justify-self: end;
+  padding: 0 0 5px clamp(18px,2.8vw,38px);
+  border-left: 1px solid rgba(150,119,78,.35);
+}
+.naseer-fragrance-edit__intro-number {
+  color: #a5875d;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.naseer-fragrance-edit__intro-copy p {
+  margin: 13px 0 0;
+  color: #73685b;
+  font-family: var(--font-body),sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.85;
+}
+.naseer-fragrance-edit__grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(15px,2vw,26px);
+  align-items: stretch;
+}
+.naseer-fragrance-card {
+  min-width: 0;
+  border: 1px solid rgba(107,86,61,.14);
+  background: rgba(255,253,249,.73);
+  box-shadow: 0 12px 34px rgba(60,43,28,.035);
+  transition: box-shadow .45s cubic-bezier(.2,.75,.2,1),border-color .35s ease,background .35s ease;
+}
+.naseer-fragrance-card:hover {
+  border-color: rgba(151,119,77,.38);
+  background: #fffdf8;
+  box-shadow: 0 24px 52px rgba(60,43,28,.11);
+}
+.naseer-fragrance-card__link {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.naseer-fragrance-card__visual {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  aspect-ratio: 1.03 / 1;
+  min-height: 250px;
+  overflow: hidden;
+  background: #ded3c2;
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 45%,#f5ead7 0%,#e9dcc5 58%,#d6c4a9 100%);
+}
+.naseer-fragrance-card--aquatic .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 30%,#477486 0%,#1f3b49 68%,#152932 100%);
+}
+.naseer-fragrance-card--floral .naseer-fragrance-card__visual {
+  background:
+    radial-gradient(ellipse at 50% 30%,#ac7770 0%,#694541 68%,#382a29 100%);
+}
+.naseer-fragrance-card__image {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center 48%;
+  transition: transform 1s cubic-bezier(.2,.75,.2,1),filter .7s ease;
+  will-change: transform;
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__image {
+  object-fit: contain;
+  padding: 9% 10% 5%;
+  box-sizing: border-box;
+  mix-blend-mode: multiply;
+  filter: saturate(.92) contrast(1.015);
+}
+.naseer-fragrance-card--aquatic .naseer-fragrance-card__image {
+  object-position: center 43%;
+  filter: saturate(.86) brightness(.92);
+}
+.naseer-fragrance-card--floral .naseer-fragrance-card__image {
+  object-position: center 42%;
+  filter: saturate(.8) brightness(.88);
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__image {
+  transform: scale(1.055);
+  filter: saturate(1.02) brightness(1);
+}
+.naseer-fragrance-card--amber:hover .naseer-fragrance-card__image { filter: saturate(.96) contrast(1.02); }
+.naseer-fragrance-card__wash {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg,rgba(22,18,13,.04),transparent 45%,rgba(22,18,13,.22));
+  opacity: .68;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__wash { opacity: .92; }
+.naseer-fragrance-card__index {
+  position: absolute;
+  z-index: 2;
+  top: 17px;
+  left: 18px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.56);
+  border-radius: 50%;
+  background: rgba(22,18,13,.12);
+  color: #fffaf2;
+  font-family: var(--font-display),Georgia,serif;
+  font-size: 14px;
+  font-style: italic;
+  backdrop-filter: blur(8px);
+  transition: background .35s ease,transform .45s cubic-bezier(.2,.75,.2,1);
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__index {
+  background: rgba(37,29,19,.46);
+  transform: rotate(-9deg);
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__index {
+  border-color: rgba(104,77,45,.28);
+  background: rgba(255,250,240,.4);
+  color: #73532f;
+}
+.naseer-fragrance-card__visual-label {
+  position: absolute;
+  z-index: 2;
+  right: 17px;
+  bottom: 17px;
+  color: rgba(255,250,241,.87);
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: .19em;
+  text-shadow: 0 1px 9px rgba(0,0,0,.28);
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__visual-label { color: #6c5438; text-shadow: none; }
+.naseer-fragrance-card__visual-cta {
+  position: absolute;
+  z-index: 2;
+  right: 17px;
+  top: 16px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 50%;
+  background: rgba(19,16,12,.13);
+  color: #fff;
+  opacity: 0;
+  transform: translate(-5px,5px) rotate(-12deg);
+  transition: opacity .35s ease,transform .48s cubic-bezier(.2,.75,.2,1),background .3s ease;
+  backdrop-filter: blur(8px);
+}
+.naseer-fragrance-card--amber .naseer-fragrance-card__visual-cta {
+  border-color: rgba(111,82,49,.3);
+  background: rgba(255,249,238,.4);
+  color: #6d512f;
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__visual-cta,
+.naseer-fragrance-card:focus-within .naseer-fragrance-card__visual-cta {
+  opacity: 1;
+  transform: translate(0,0) rotate(0);
+}
+.naseer-fragrance-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(21px,2.2vw,30px) clamp(19px,2vw,27px) 25px;
+}
+.naseer-fragrance-card__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(133,104,70,.19);
+}
+.naseer-fragrance-card__small-index {
+  color: #a1835c;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: .17em;
+}
+.naseer-fragrance-card__ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.naseer-fragrance-card__ornament i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #b69b77;
+  transition: transform .35s ease,opacity .35s ease;
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__ornament i:nth-child(1) { transform: translateX(-2px); }
+.naseer-fragrance-card:hover .naseer-fragrance-card__ornament i:nth-child(3) { transform: translateX(2px); }
+.naseer-fragrance-card__body h3 {
+  margin: 18px 0 9px;
+  color: #2d261f;
+  font-family: var(--font-display),Georgia,serif;
+  font-size: clamp(25px,2.35vw,34px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+}
+.naseer-fragrance-card__body p {
+  max-width: 340px;
+  margin: 0;
+  color: #786d60;
+  font-family: var(--font-body),sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+.naseer-fragrance-card__discover {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin-top: auto;
+  padding-top: 22px;
+  color: #8a6a43;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  transition: color .3s ease,gap .38s cubic-bezier(.2,.75,.2,1);
+}
+.naseer-fragrance-card:hover .naseer-fragrance-card__discover,
+.naseer-fragrance-card__link:focus-visible .naseer-fragrance-card__discover {
+  gap: 14px;
+  color: #50391f;
+}
+.naseer-fragrance-edit__foot {
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 18px;
+  margin-top: clamp(30px,4vw,52px);
+  padding-top: 22px;
+  border-top: 1px solid rgba(133,104,70,.2);
+}
+.naseer-fragrance-edit__foot-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(157,126,86,.4);
+  border-radius: 50%;
+  color: #8d714c;
+  font-family: var(--font-aura-display),Georgia,serif;
+  font-size: 17px;
+  font-style: italic;
+  transition: color .35s ease,background .35s ease,transform .45s cubic-bezier(.2,.75,.2,1);
+}
+.naseer-fragrance-edit__foot:hover .naseer-fragrance-edit__foot-mark {
+  transform: rotate(-12deg);
+  background: #8a6d48;
+  color: #fff8ed;
+}
+.naseer-fragrance-edit__foot p {
+  margin: 0;
+  color: #74695c;
+  font-family: var(--font-display),Georgia,serif;
+  font-size: clamp(16px,1.6vw,22px);
+  font-style: italic;
+}
+.naseer-fragrance-edit__foot > a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid rgba(137,106,68,.35);
+  color: #775a39;
+  font-family: var(--font-aura-ui),sans-serif;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-decoration: none;
+  transition: gap .35s cubic-bezier(.2,.75,.2,1),background .3s ease,border-color .3s ease,color .3s ease;
+}
+.naseer-fragrance-edit__foot > a:hover {
+  gap: 17px;
+  border-color: #8d714c;
+  background: #8d714c;
+  color: #fff8ed;
+}
+.naseer-fragrance-edit a:focus-visible {
+  outline: 2px solid #97744a;
+  outline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .naseer-fragrance-edit__header {
+    grid-template-columns: minmax(0,1fr) minmax(210px,.68fr);
+    gap: 28px;
+  }
+  .naseer-fragrance-card__visual { min-height: 225px; }
+  .naseer-fragrance-card__body { padding: 20px 18px 22px; }
+  .naseer-fragrance-card__body h3 { font-size: 27px; }
+}
+@media (max-width: 680px) {
+  .naseer-fragrance-edit {
+    padding: 70px 0 66px;
+  }
+  .naseer-fragrance-edit__top-rule {
+    gap: 11px;
+    margin-bottom: 32px;
+    font-size: 7px;
+    letter-spacing: .17em;
+  }
+  .naseer-fragrance-edit__header {
+    grid-template-columns: minmax(0,1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .naseer-fragrance-edit__eyebrow { margin-bottom: 15px; }
+  .naseer-fragrance-edit__heading h2 {
+    font-size: clamp(39px,10vw,54px);
+    line-height: 1;
+  }
+  .naseer-fragrance-edit__intro-copy {
+    max-width: 460px;
+    justify-self: start;
+    margin-left: 2px;
+  }
+  .naseer-fragrance-edit__intro-copy p { font-size: 12px; }
+  .naseer-fragrance-edit__grid {
+    max-width: 480px;
+    grid-template-columns: minmax(0,1fr);
+    gap: 17px;
+    margin-inline: auto;
+  }
+  .naseer-fragrance-card__visual { aspect-ratio: 1.18 / 1; min-height: 250px; }
+  .naseer-fragrance-card__body { padding: 22px 22px 24px; }
+  .naseer-fragrance-card__body h3 { font-size: 31px; }
+  .naseer-fragrance-card__body p { font-size: 12px; }
+  .naseer-fragrance-card__visual-cta { opacity: 1; transform: none; }
+  .naseer-fragrance-edit__foot {
+    grid-template-columns: 38px minmax(0,1fr);
+    gap: 13px;
+    margin-top: 29px;
+  }
+  .naseer-fragrance-edit__foot > a {
+    grid-column: 2;
+    width: fit-content;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naseer-fragrance-edit *,
+  .naseer-fragrance-edit *::before,
+  .naseer-fragrance-edit *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
