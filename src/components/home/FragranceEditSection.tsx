@@ -98,7 +98,13 @@ export default function FragranceEditSection() {
               whileInView="visible"
               viewport={{ once: true, amount: 0.18 }}
               variants={cardVariants}
-              whileHover={reduceMotion ? undefined : { y: -9, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } }}
+              whileHover={reduceMotion ? undefined : {
+                y: -10,
+                rotateX: 1.1,
+                rotateY: index === 1 ? -0.65 : 0.65,
+                transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+              }}
+              whileTap={reduceMotion ? undefined : { scale: 0.995 }}
             >
               <Link
                 href="/collection"
@@ -111,8 +117,9 @@ export default function FragranceEditSection() {
                     alt={direction.alt}
                     fill
                     sizes="(max-width: 680px) 88vw, (max-width: 1080px) 46vw, 30vw"
-                    className="naseer-fragrance-card__image"
+                    className="naseer-fragrance-card__photo"
                   />
+                  <span className="naseer-fragrance-card__light-sweep" aria-hidden="true" />
                   <span className="naseer-fragrance-card__wash" aria-hidden="true" />
                   <span className="naseer-fragrance-card__index">{direction.number}</span>
                   <span className="naseer-fragrance-card__visual-label">{direction.mood}</span>
