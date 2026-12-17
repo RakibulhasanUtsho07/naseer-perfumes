@@ -425,11 +425,29 @@ try {
       assert(await mobileMenuButton.getAttribute("aria-expanded") === "false", "Escape did not close the mobile navigation");
     }
 
-    // Collection filtering has one card for a single mood.
-    const warmFilter = page.getByRole("button", { name: "WARM & AMBER", exact: true });
+    // Featured products section: card composition, images, actions and animated filters.
+    await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    const featuredSection = page.locator(".naseer-products-section");
+    await featuredSection.scrollIntoViewIfNeeded();
+    assert(await featuredSection.getByRole("heading", { name: /Find your signature/i }).isVisible(), "Featured products editorial heading is missing");
+    assert(await page.locator(".naseer-product-card").count() === 3, "Featured products should show all three fragrance cards");
+    for (let index = 0; index < 3; index += 1) {
+      const card = page.locator(".naseer-product-card").nth(index);
+      assert(await card.locator(".naseer-product-card__visual").isVisible(), `Product image stage ${index + 1} is not visible`);
+      assert(await card.locator(".naseer-product-card__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
+      assert(await card.locator(".naseer-product-card__details h3").isVisible(), `Product title ${index + 1} is missing`);
+      assert(await card.locator(".naseer-product-card__details-link").isVisible(), `Product details action ${index + 1} is missing`);
+      assert(await card.locator(".naseer-product-card__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
+    }
+    const allFilter = page.getByRole("button", { name: "All fragrances", exact: true });
+    assert(await allFilter.getAttribute("aria-pressed") === "true", "All fragrances filter should be initially active");
+    const warmFilter = page.getByRole("button", { name: "Warm & Amber", exact: true });
     await warmFilter.click();
     await page.waitForFunction(() => document.querySelectorAll(".naseer-product-card").length === 1);
     assert(await page.locator(".naseer-product-card").count() === 1, "Warm & Amber filter did not reduce the grid to one card");
+    assert(await warmFilter.getAttribute("aria-pressed") === "true", "Warm & Amber filter did not expose its active state");
+    await allFilter.click();
+    await page.waitForFunction(() => document.querySelectorAll(".naseer-product-card").length === 3);
 
     // Complete the four-step scent quiz and validate both recommendation paths.
     await page.goto(new URL("/find-your-scent", baseUrl).toString(), { waitUntil: "domcontentloaded" });
