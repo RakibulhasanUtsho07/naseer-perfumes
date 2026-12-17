@@ -246,7 +246,18 @@ try {
           assert(await card.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0), `Fragrance image ${index + 1} failed to load at ${viewport.name}`);
           assert(await card.getByRole("link").getAttribute("href") === "/collection", `Fragrance card ${index + 1} does not link to collections at ${viewport.name}`);
         }
-        await fragranceEdit.scrollIntoViewIfNeeded();
+        await fragranceEdit.evaluate((element) => {
+          const headerHeight = document.querySelector(".aura-navbar")?.getBoundingClientRect().height ?? 72;
+          const sectionTop = element.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: Math.max(0, sectionTop - headerHeight), behavior: "instant" });
+        });
+        await page.waitForFunction(() => {
+          const section = document.querySelector(".naseer-fragrance-edit");
+          const header = document.querySelector(".aura-navbar");
+          if (!section || !header) return false;
+          const expectedTop = header.getBoundingClientRect().height;
+          return Math.abs(section.getBoundingClientRect().top - expectedTop) < 2;
+        });
         await page.waitForTimeout(850);
         const sectionScreenshotPath = path.join(outputDir, `home-fragrance-edit--${viewport.name}.png`);
         await page.screenshot({ path: sectionScreenshotPath });
