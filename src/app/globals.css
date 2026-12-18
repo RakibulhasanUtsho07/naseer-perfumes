@@ -14756,3 +14756,28 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Keep the new discovery artwork layers above legacy visual-span defaults. */
+.naseer-discovery-card__visual > .naseer-discovery-card__visual-glow,
+.naseer-gifting-card__visual > .naseer-gifting-card__visual-glow {
+  position: absolute;
+  z-index: 0;
+}
+.naseer-discovery-card__visual > .naseer-discovery-card__visual-orbit,
+.naseer-gifting-card__visual > .naseer-gifting-card__visual-orbit {
+  position: absolute;
+  z-index: 3;
+}
+.naseer-discovery-card__visual > .naseer-discovery-card__visual-caption,
+.naseer-gifting-card__visual > .naseer-gifting-card__visual-caption {
+  position: absolute;
+  z-index: 5;
+  font-size: 5px;
+  letter-spacing: .16em;
+}
+.naseer-discovery-card__visual > .naseer-discovery-card__visual-flower,
+.naseer-gifting-card__visual > .naseer-gifting-card__flower {
+  position: absolute;
+  z-index: 1;
+}
