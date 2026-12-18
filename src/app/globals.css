@@ -14040,3 +14040,719 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   NASEER — Cinematic Discovery Set & Gifting showcase
+   ========================================================================== */
+.naseer-discovery-gifting {
+  --discovery-gold: #dcb474;
+  --discovery-ivory: #f7efe4;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(62px, 6.8vw, 94px) 0 clamp(45px, 5vw, 68px);
+  color: var(--discovery-ivory);
+  background:
+    radial-gradient(ellipse 34% 60% at 1% 50%, rgba(160, 83, 37, .18), transparent 73%),
+    radial-gradient(ellipse 33% 55% at 99% 46%, rgba(140, 72, 65, .16), transparent 72%),
+    radial-gradient(ellipse 50% 55% at 50% 105%, rgba(164, 105, 48, .12), transparent 74%),
+    linear-gradient(112deg, #080706 0%, #100c09 52%, #080707 100%);
+}
+.naseer-discovery-gifting::before,
+.naseer-discovery-gifting::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(220, 180, 116, .1);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.naseer-discovery-gifting::before {
+  top: -38%;
+  left: -17%;
+  width: min(54vw, 700px);
+  aspect-ratio: 1;
+  box-shadow: 0 0 65px rgba(189, 119, 54, .045), inset 0 0 60px rgba(189, 119, 54, .035);
+}
+.naseer-discovery-gifting::after {
+  right: -20%;
+  bottom: -42%;
+  width: min(58vw, 740px);
+  aspect-ratio: 1;
+}
+.naseer-discovery-gifting__container {
+  position: relative;
+  z-index: 1;
+  width: min(1340px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.naseer-discovery-gifting__ambient {
+  position: absolute;
+  z-index: -1;
+  width: clamp(230px, 36vw, 500px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: .2;
+  pointer-events: none;
+  animation: naseer-discovery-ambient 18s ease-in-out infinite alternate;
+}
+.naseer-discovery-gifting__ambient--gold {
+  top: 8%;
+  left: -14%;
+  background: #a85d2b;
+}
+.naseer-discovery-gifting__ambient--rose {
+  right: -16%;
+  bottom: 8%;
+  background: #793d51;
+  animation-delay: -8s;
+}
+.naseer-discovery-gifting__silk {
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  height: 22%;
+  border: 1px solid rgba(225, 172, 105, .17);
+  border-color: rgba(225, 172, 105, .2) transparent transparent;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 10px rgba(225, 172, 105, .14));
+  pointer-events: none;
+}
+.naseer-discovery-gifting__silk--one {
+  top: 21%;
+  left: -26%;
+  transform: rotate(-14deg);
+}
+.naseer-discovery-gifting__silk--two {
+  right: -24%;
+  bottom: 5%;
+  transform: rotate(14deg);
+}
+.naseer-discovery-gifting__petal {
+  position: absolute;
+  z-index: 0;
+  width: 16px;
+  height: 9px;
+  border: 1px solid rgba(250, 218, 187, .2);
+  border-radius: 100% 4% 100% 4%;
+  background: linear-gradient(140deg, #f7e1c9, #bd8174 70%, rgba(87, 40, 42, .8));
+  box-shadow: 0 0 12px rgba(235, 154, 126, .17);
+  animation: naseer-discovery-petal 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-discovery-gifting__petal--one { top: 15%; left: 8%; }
+.naseer-discovery-gifting__petal--two { top: 24%; right: 12%; width: 12px; height: 7px; animation-delay: -3s; }
+.naseer-discovery-gifting__petal--three { right: 4%; bottom: 16%; width: 11px; height: 7px; animation-delay: -5.4s; }
+.naseer-discovery-gifting__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto clamp(29px, 3.4vw, 45px);
+  text-align: center;
+}
+.naseer-discovery-gifting__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #d9b474;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .25em;
+}
+.naseer-discovery-gifting__eyebrow svg {
+  filter: drop-shadow(0 0 8px rgba(232, 185, 112, .28));
+}
+.naseer-discovery-gifting__heading h2 {
+  margin: 15px 0 0;
+  color: #f7efe5;
+  font-family: var(--serif);
+  font-size: clamp(39px, 5.3vw, 68px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .97;
+  text-wrap: balance;
+}
+.naseer-discovery-gifting__heading h2 em {
+  color: #dcb474;
+  font-weight: 400;
+  font-style: italic;
+}
+.naseer-discovery-gifting__heading p {
+  max-width: 650px;
+  margin: 13px 0 0;
+  color: rgba(244, 233, 218, .68);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.naseer-discovery-gifting__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 24px);
+}
+.naseer-discovery-card,
+.naseer-gifting-card {
+  --card-accent: #e1b26c;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  min-width: 0;
+  min-height: clamp(300px, 28vw, 370px);
+  overflow: hidden;
+  border: 1px solid rgba(220, 176, 111, .43);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse 58% 65% at 9% 50%, rgba(172, 103, 45, .18), transparent 78%),
+    linear-gradient(118deg, rgba(41, 28, 20, .92), rgba(15, 12, 10, .97) 67%);
+  box-shadow: 0 18px 42px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.075);
+  transition: border-color .38s ease, box-shadow .38s ease, background .38s ease;
+}
+.naseer-gifting-card {
+  --card-accent: #d89b9b;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  background:
+    radial-gradient(ellipse 58% 65% at 8% 50%, rgba(139, 75, 67, .22), transparent 78%),
+    linear-gradient(118deg, rgba(38, 22, 21, .94), rgba(14, 11, 11, .98) 69%);
+}
+.naseer-discovery-card:hover,
+.naseer-gifting-card:hover {
+  border-color: rgba(236, 193, 128, .76);
+  box-shadow: 0 25px 54px rgba(0,0,0,.42), 0 0 28px rgba(214, 151, 73, .11), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.naseer-discovery-card__visual,
+.naseer-gifting-card__visual {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 62% 65% at 45% 50%, rgba(221, 145, 63, .2), transparent 73%),
+    linear-gradient(137deg, rgba(53, 38, 26, .3), rgba(10, 9, 8, .18));
+}
+.naseer-gifting-card__visual {
+  background:
+    radial-gradient(ellipse 65% 62% at 43% 54%, rgba(200, 123, 103, .21), transparent 73%),
+    linear-gradient(137deg, rgba(47, 27, 26, .3), rgba(10, 9, 8, .15));
+}
+.naseer-discovery-card__visual-glow,
+.naseer-gifting-card__visual-glow {
+  position: absolute;
+  z-index: 0;
+  top: 13%;
+  left: 50%;
+  width: 78%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(233, 177, 102, .42);
+  border-radius: 50%;
+  box-shadow: 0 0 27px rgba(221, 154, 76, .16), inset 0 0 28px rgba(221, 154, 76, .07);
+  transform: translateX(-50%);
+  animation: naseer-discovery-halo 8s ease-in-out infinite;
+}
+.naseer-gifting-card__visual-glow {
+  border-color: rgba(233, 166, 153, .42);
+  box-shadow: 0 0 27px rgba(216, 133, 128, .14), inset 0 0 28px rgba(216, 133, 128, .06);
+  animation-delay: -3s;
+}
+.naseer-discovery-card__visual-orbit,
+.naseer-gifting-card__visual-orbit {
+  position: absolute;
+  z-index: 3;
+  top: 54%;
+  left: 50%;
+  width: 118%;
+  height: 29%;
+  border: 1px solid rgba(237, 174, 97, .54);
+  border-radius: 50%;
+  box-shadow: 0 0 13px rgba(221, 154, 76, .2);
+  transform: translate(-50%, -50%) rotate(-18deg);
+  animation: naseer-discovery-orbit 25s linear infinite;
+  pointer-events: none;
+}
+.naseer-gifting-card__visual-orbit {
+  border-color: rgba(237, 174, 157, .55);
+  animation-duration: 29s;
+  animation-direction: reverse;
+}
+.naseer-discovery-card__box {
+  position: absolute;
+  z-index: 2;
+  bottom: 14%;
+  left: 8%;
+  width: 82%;
+  height: 59%;
+  transform: perspective(700px) rotateX(3deg) rotateZ(-5deg);
+  filter: drop-shadow(0 18px 18px rgba(0,0,0,.5));
+}
+.naseer-discovery-card__lid {
+  position: absolute;
+  top: -8%;
+  left: -2%;
+  display: flex;
+  width: 100%;
+  height: 42%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(204, 161, 100, .72);
+  background: linear-gradient(135deg, #1c1712, #080707 70%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 8px 15px rgba(0,0,0,.36);
+  transform: perspective(400px) rotateX(13deg);
+}
+.naseer-discovery-card__monogram {
+  color: #e0b66f;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.1vw, 32px);
+  font-style: italic;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(223, 166, 85, .22);
+}
+.naseer-discovery-card__lid small,
+.naseer-gifting-card__box small {
+  margin-top: 5px;
+  color: rgba(235, 204, 156, .84);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: .24em;
+}
+.naseer-discovery-card__insert {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 59%;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 7%;
+  padding: 7% 8%;
+  border: 1px solid rgba(212, 162, 91, .42);
+  background:
+    linear-gradient(145deg, rgba(31, 25, 19, .96), rgba(8, 7, 6, .99)),
+    #100d09;
+  box-shadow: inset 0 8px 16px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.naseer-discovery-card__insert::before {
+  position: absolute;
+  inset: 8% 4%;
+  border: 1px solid rgba(211, 167, 107, .12);
+  content: "";
+}
+.naseer-discovery-card__vial {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 23%;
+  height: 87%;
+  border: 1px solid rgba(235, 194, 139, .5);
+  border-radius: 5px 5px 7px 7px;
+  background: linear-gradient(90deg, rgba(10,7,5,.92), rgba(191,112,39,.75) 34%, rgba(52,26,12,.9) 80%);
+  box-shadow: inset 2px 0 3px rgba(255,255,255,.18), 0 5px 10px rgba(0,0,0,.4);
+}
+.naseer-discovery-card__vial i {
+  position: absolute;
+  top: -14%;
+  left: 29%;
+  width: 42%;
+  height: 16%;
+  border: 1px solid rgba(234, 197, 141, .42);
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #140f0a, #b08a51 48%, #17100b);
+}
+.naseer-discovery-card__vial b {
+  position: absolute;
+  right: 5%;
+  bottom: 12%;
+  left: 5%;
+  height: 42%;
+  border: 1px solid rgba(226, 189, 136, .4);
+  background: linear-gradient(180deg, rgba(241,211,159,.12), rgba(221,146,52,.4));
+}
+.naseer-discovery-card__vial small {
+  position: absolute;
+  z-index: 2;
+  top: 48%;
+  left: 50%;
+  color: #e9c98f;
+  font-family: var(--serif);
+  font-size: 8px;
+  font-style: italic;
+  transform: translate(-50%, -50%);
+}
+.naseer-discovery-card__vial--1 {
+  background: linear-gradient(90deg, rgba(9,10,10,.94), rgba(179,196,197,.55) 34%, rgba(21,27,29,.94) 82%);
+}
+.naseer-discovery-card__vial--2 {
+  background: linear-gradient(90deg, rgba(12,7,4,.92), rgba(229,140,37,.82) 34%, rgba(58,27,9,.94) 82%);
+}
+.naseer-discovery-card__visual-caption,
+.naseer-gifting-card__visual-caption {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: 14px;
+  color: rgba(239, 218, 187, .62);
+  font-size: 5px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.naseer-discovery-card__visual-flower,
+.naseer-gifting-card__flower {
+  position: absolute;
+  z-index: 1;
+  right: 8%;
+  bottom: 8%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 9%, #f6e3c9 0 15%, transparent 16%),
+    radial-gradient(ellipse at 90% 42%, #ead0ac 0 15%, transparent 16%),
+    radial-gradient(ellipse at 69% 87%, #f3dec0 0 15%, transparent 16%),
+    radial-gradient(ellipse at 26% 87%, #e8ca9f 0 15%, transparent 16%),
+    radial-gradient(ellipse at 10% 40%, #f4e1c6 0 15%, transparent 16%);
+  filter: drop-shadow(0 0 9px rgba(241, 191, 127, .15));
+  animation: naseer-discovery-flower 7s ease-in-out infinite;
+}
+.naseer-discovery-card__copy,
+.naseer-gifting-card__copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(18px, 2.3vw, 30px);
+  border-left: 1px solid rgba(218, 175, 115, .12);
+}
+.naseer-gifting-card__copy {
+  border-left-color: rgba(221, 161, 151, .13);
+}
+.naseer-discovery-card__number,
+.naseer-gifting-card__number {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d9b371;
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: .17em;
+  line-height: 1.4;
+}
+.naseer-gifting-card__number { color: #d9a5a0; }
+.naseer-discovery-card__number i,
+.naseer-gifting-card__number i {
+  width: 13px;
+  height: 1px;
+  background: currentColor;
+  opacity: .68;
+}
+.naseer-discovery-card__copy h3,
+.naseer-gifting-card__copy h3 {
+  margin: 15px 0 11px;
+  color: #f7efe4;
+  font-family: var(--serif);
+  font-size: clamp(23px, 2.5vw, 34px);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.04;
+}
+.naseer-discovery-card__status,
+.naseer-gifting-card__status {
+  display: inline-flex;
+  min-height: 22px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid rgba(226, 177, 104, .42);
+  border-radius: 999px;
+  background: rgba(224, 174, 98, .12);
+  color: #e7c17f;
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.naseer-gifting-card__status {
+  border-color: rgba(218, 155, 150, .46);
+  background: rgba(191, 110, 111, .1);
+  color: #e3aaa5;
+}
+.naseer-discovery-card__copy p,
+.naseer-gifting-card__copy p {
+  max-width: 250px;
+  margin: 11px 0 0;
+  color: rgba(241, 230, 212, .65);
+  font-size: 9px;
+  line-height: 1.7;
+}
+.naseer-discovery-card__link,
+.naseer-gifting-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 19px;
+  color: #e8c17e;
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-decoration: none;
+  transition: color .25s ease, gap .25s ease;
+}
+.naseer-gifting-card__link { color: #e7aaa3; }
+.naseer-discovery-card__link:hover,
+.naseer-gifting-card__link:hover { gap: 13px; color: #fff0d5; }
+.naseer-discovery-card__sweep,
+.naseer-gifting-card__sweep {
+  position: absolute;
+  z-index: 6;
+  top: -35%;
+  bottom: -35%;
+  left: -55%;
+  width: 25%;
+  background: linear-gradient(90deg, transparent, rgba(255, 229, 188, .13), transparent);
+  transform: skewX(-17deg);
+  pointer-events: none;
+}
+.naseer-discovery-card:hover .naseer-discovery-card__sweep,
+.naseer-gifting-card:hover .naseer-gifting-card__sweep { animation: naseer-discovery-sweep .8s ease forwards; }
+.naseer-gifting-card__visual { grid-column: 1; grid-row: 1; }
+.naseer-gifting-card__box {
+  position: absolute;
+  z-index: 2;
+  bottom: 14%;
+  left: 7%;
+  display: flex;
+  width: 77%;
+  height: 54%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(236, 190, 119, .55);
+  border-radius: 4px;
+  background: linear-gradient(145deg, #2b2019 0%, #110d0a 64%, #080706 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 23px rgba(0,0,0,.48);
+  transform: perspective(700px) rotateY(-10deg) rotateZ(3deg);
+  animation: naseer-gifting-box-float 6.8s ease-in-out infinite;
+}
+.naseer-gifting-card__box::before {
+  position: absolute;
+  top: -13%;
+  right: -2%;
+  left: -2%;
+  height: 18%;
+  border: 1px solid rgba(239, 200, 135, .6);
+  background: linear-gradient(180deg, #4a3524, #1b130d);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 5px 9px rgba(0,0,0,.3);
+  content: "";
+}
+.naseer-gifting-card__ribbon {
+  position: absolute;
+  z-index: 1;
+  background: linear-gradient(90deg, #8a5a2e, #edca88 46%, #8b5b2f);
+  box-shadow: 0 1px 6px rgba(231, 180, 103, .25);
+}
+.naseer-gifting-card__ribbon--vertical { top: 0; bottom: 0; left: 44%; width: 14%; }
+.naseer-gifting-card__ribbon--horizontal { top: 39%; right: 0; left: 0; height: 17%; }
+.naseer-gifting-card__bow {
+  position: absolute;
+  z-index: 3;
+  top: -28%;
+  left: 38%;
+  width: 35%;
+  height: 36%;
+  border: 7px solid #d8ae6e;
+  border-radius: 80% 8% 80% 8%;
+  background: transparent;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.38));
+  transform: rotate(25deg);
+}
+.naseer-gifting-card__bow::after {
+  position: absolute;
+  top: -5px;
+  left: 49%;
+  width: 95%;
+  height: 100%;
+  border: 7px solid #b17a43;
+  border-radius: 8% 80% 8% 80%;
+  content: "";
+  transform: rotate(79deg);
+}
+.naseer-gifting-card__box-mark,
+.naseer-gifting-card__box small { position: relative; z-index: 2; }
+.naseer-gifting-card__box-mark {
+  margin-top: 12%;
+  color: #e5bd78;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-style: italic;
+}
+.naseer-gifting-card__box small {
+  color: rgba(235, 204, 156, .88);
+}
+.naseer-gifting-card__bottle {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 7%;
+  width: 48%;
+  height: 75%;
+  filter: drop-shadow(0 14px 15px rgba(0,0,0,.48));
+}
+.naseer-gifting-card__bottle-image {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 0 5% 0;
+  mix-blend-mode: screen;
+}
+.naseer-gifting-card__visual-caption { left: 12px; }
+.naseer-gifting-card__flower { right: 7%; bottom: 8%; width: 32px; height: 32px; opacity: .9; }
+.naseer-discovery-gifting__benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(22px, 2.8vw, 36px);
+  overflow: hidden;
+  border: 1px solid rgba(218, 174, 113, .38);
+  border-radius: 15px;
+  background: linear-gradient(110deg, rgba(27, 21, 16, .91), rgba(15, 13, 12, .9));
+  box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.naseer-discovery-gifting__benefit {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 112px;
+  padding: 17px 12px;
+  text-align: center;
+}
+.naseer-discovery-gifting__benefit > svg {
+  color: #e2b973;
+  filter: drop-shadow(0 0 9px rgba(226, 179, 110, .2));
+}
+.naseer-discovery-gifting__benefit > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.naseer-discovery-gifting__benefit strong {
+  color: #f5ecdd;
+  font-family: var(--serif);
+  font-size: clamp(12px, 1vw, 14px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.naseer-discovery-gifting__benefit span {
+  color: rgba(239, 226, 207, .56);
+  font-size: 8px;
+  line-height: 1.45;
+}
+.naseer-discovery-gifting__benefit > i {
+  position: absolute;
+  top: 23%;
+  right: 0;
+  bottom: 23%;
+  width: 1px;
+  background: linear-gradient(transparent, rgba(222, 179, 117, .36), transparent);
+}
+@keyframes naseer-discovery-ambient {
+  from { transform: translate3d(-2%, -3%, 0) scale(.94); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+@keyframes naseer-discovery-halo {
+  0%, 100% { opacity: .55; scale: .96; }
+  50% { opacity: 1; scale: 1.05; }
+}
+@keyframes naseer-discovery-orbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes naseer-discovery-petal {
+  0%, 100% { translate: 0 0; rotate: 0deg; opacity: .42; }
+  50% { translate: 10px -17px; rotate: 26deg; opacity: .92; }
+}
+@keyframes naseer-discovery-flower {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 8px -7px; }
+}
+@keyframes naseer-discovery-sweep {
+  from { left: -55%; }
+  to { left: 135%; }
+}
+@keyframes naseer-gifting-box-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@media (max-width: 1040px) {
+  .naseer-discovery-gifting__container { width: min(100% - 48px, 900px); }
+  .naseer-discovery-gifting__grid { grid-template-columns: 1fr; gap: 16px; }
+  .naseer-discovery-card,
+  .naseer-gifting-card { min-height: 330px; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+  .naseer-discovery-card__visual,
+  .naseer-gifting-card__visual { min-height: 330px; }
+  .naseer-discovery-card__copy,
+  .naseer-gifting-card__copy { padding: 28px clamp(24px, 4vw, 42px); }
+  .naseer-discovery-card__copy h3,
+  .naseer-gifting-card__copy h3 { font-size: clamp(30px, 4vw, 42px); }
+}
+@media (max-width: 620px) {
+  .naseer-discovery-gifting { padding-block: 52px 42px; }
+  .naseer-discovery-gifting__container { width: calc(100% - 30px); }
+  .naseer-discovery-gifting__heading { margin-bottom: 26px; }
+  .naseer-discovery-gifting__eyebrow { font-size: 6px; letter-spacing: .18em; }
+  .naseer-discovery-gifting__heading h2 { font-size: clamp(36px, 9.3vw, 47px); }
+  .naseer-discovery-gifting__heading p { max-width: 340px; font-size: 9px; }
+  .naseer-discovery-gifting__grid { gap: 14px; }
+  .naseer-discovery-card,
+  .naseer-gifting-card { grid-template-columns: minmax(0, 1fr); min-height: unset; border-radius: 14px; }
+  .naseer-discovery-card__visual,
+  .naseer-gifting-card__visual { min-height: 260px; }
+  .naseer-discovery-card__box { bottom: 14%; left: 16%; width: 69%; height: 59%; }
+  .naseer-gifting-card__box { bottom: 13%; left: 13%; width: 67%; height: 55%; }
+  .naseer-gifting-card__bottle { right: 2%; bottom: 5%; width: 44%; height: 74%; }
+  .naseer-discovery-card__copy,
+  .naseer-gifting-card__copy { padding: 24px 22px 25px; border-top: 1px solid rgba(220, 176, 111, .13); border-left: 0; }
+  .naseer-discovery-card__copy h3,
+  .naseer-gifting-card__copy h3 { font-size: 32px; }
+  .naseer-discovery-card__copy p,
+  .naseer-gifting-card__copy p { max-width: 420px; font-size: 9px; }
+  .naseer-discovery-card__link,
+  .naseer-gifting-card__link { margin-top: 17px; font-size: 7px; }
+  .naseer-discovery-gifting__benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 17px; }
+  .naseer-discovery-gifting__benefit { min-height: 98px; padding: 13px 7px; gap: 7px; }
+  .naseer-discovery-gifting__benefit:nth-child(2) > i { display: none; }
+  .naseer-discovery-gifting__benefit:nth-child(1)::after,
+  .naseer-discovery-gifting__benefit:nth-child(2)::after {
+    position: absolute;
+    right: 13%;
+    bottom: 0;
+    left: 13%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(222, 179, 117, .32), transparent);
+    content: "";
+  }
+  .naseer-discovery-gifting__benefit strong { font-size: 12px; }
+  .naseer-discovery-gifting__benefit span { font-size: 7px; }
+}
+@media (max-width: 360px) {
+  .naseer-discovery-gifting__container { width: calc(100% - 24px); }
+  .naseer-discovery-gifting__heading h2 { font-size: 35px; }
+  .naseer-discovery-card__visual,
+  .naseer-gifting-card__visual { min-height: 235px; }
+  .naseer-discovery-gifting__benefit { padding-inline: 4px; }
+  .naseer-discovery-gifting__benefit strong { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naseer-discovery-gifting,
+  .naseer-discovery-gifting *,
+  .naseer-discovery-gifting *::before,
+  .naseer-discovery-gifting *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
