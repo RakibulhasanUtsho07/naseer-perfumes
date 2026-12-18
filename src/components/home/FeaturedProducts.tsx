@@ -15,7 +15,6 @@ import {
   Flower2,
   Heart,
   Leaf,
-  Sparkles,
 } from "lucide-react";
 
 import AddToCartButton from "@/components/cart/AddToCartButton";
