@@ -12883,7 +12883,7 @@ button:disabled {
   object-position: center bottom;
   padding: 0 3% 0;
   filter: contrast(1.04) saturate(1.12) drop-shadow(0 22px 24px rgba(0,0,0,.45));
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
 }
 .naseer-scent-reference__stone {
   position: absolute;
@@ -13189,7 +13189,7 @@ button:disabled {
   padding: 1% 5% 0;
   filter: drop-shadow(0 15px 16px rgba(0,0,0,.42));
 }
-.naseer-scent-reference__preview--amber .naseer-scent-reference__preview-bottle { mix-blend-mode: screen; }
+.naseer-scent-reference__preview--amber .naseer-scent-reference__preview-bottle { mix-blend-mode: multiply; }
 .naseer-scent-reference__preview--aquatic .naseer-scent-reference__preview-bottle,
 .naseer-scent-reference__preview--floral-woody .naseer-scent-reference__preview-bottle { mix-blend-mode: screen; }
 .naseer-scent-reference__preview-copy {
