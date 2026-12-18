@@ -12185,3 +12185,512 @@ button:disabled {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   NASEER — Interactive scent discovery / Option B
+   ========================================================================== */
+.naseer-scent-discovery {
+  --scent-accent: #d69a4f;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(76px, 8vw, 112px) 0;
+  background:
+    radial-gradient(ellipse 50% 90% at 88% 48%, color-mix(in srgb, var(--scent-accent) 19%, transparent), transparent 72%),
+    radial-gradient(ellipse 50% 100% at 0% 100%, rgba(135, 73, 41, .14), transparent 68%),
+    linear-gradient(132deg, #080a0c 0%, #111619 52%, #080b0e 100%);
+  color: #f5eee4;
+  transition: background 700ms ease;
+}
+.naseer-scent-discovery::before,
+.naseer-scent-discovery::after {
+  position: absolute;
+  z-index: -1;
+  width: min(60vw, 800px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(236, 215, 184, .055);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.naseer-scent-discovery::before { top: -55%; left: -28%; }
+.naseer-scent-discovery::after { right: -32%; bottom: -65%; width: min(68vw, 900px); }
+.naseer-scent-discovery__container { position: relative; z-index: 1; }
+.naseer-scent-discovery__ambient {
+  position: absolute;
+  z-index: -1;
+  width: clamp(250px, 34vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: .2;
+  filter: blur(92px);
+  pointer-events: none;
+  animation: naseer-discovery-ambient 18s ease-in-out infinite alternate;
+}
+.naseer-scent-discovery__ambient--left {
+  top: 12%;
+  left: -20%;
+  background: #a95f31;
+}
+.naseer-scent-discovery__ambient--right {
+  right: -15%;
+  bottom: -10%;
+  background: var(--scent-accent);
+  animation-delay: -8s;
+}
+.naseer-scent-discovery__stars {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .16;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.7) 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(220,182,125,.55) 1px, transparent 1.5px);
+  background-position: 0 0, 37px 53px;
+  background-size: 112px 112px, 167px 167px;
+  mask-image: linear-gradient(90deg, transparent, #000 40%, #000);
+}
+.naseer-scent-discovery__layout {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: clamp(30px, 6vw, 84px);
+}
+.naseer-scent-discovery__copy { position: relative; z-index: 2; max-width: 510px; }
+.naseer-scent-discovery__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #d3b17c;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .21em;
+}
+.naseer-scent-discovery__eyebrow i {
+  width: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d3b17c);
+}
+.naseer-scent-discovery__copy h2 {
+  margin: 22px 0 0;
+  color: #f5eee4;
+  font-family: var(--serif);
+  font-size: clamp(46px, 5.7vw, 76px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+.naseer-scent-discovery__copy h2 em {
+  display: block;
+  margin-top: 5px;
+  color: #d7b47e;
+  font-weight: 400;
+}
+.naseer-scent-discovery__intro {
+  max-width: 410px;
+  margin: 20px 0 0;
+  color: rgba(241, 232, 219, .68);
+  font-size: 12px;
+  line-height: 1.85;
+}
+.naseer-scent-discovery__choice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 390px;
+  margin-top: 31px;
+  color: rgba(235, 222, 202, .6);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.naseer-scent-discovery__choice-heading span:last-child {
+  color: #c7a477;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+.naseer-scent-discovery__moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+.naseer-scent-discovery__moods button {
+  position: relative;
+  display: inline-flex;
+  min-width: 94px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 16px;
+  overflow: hidden;
+  border: 1px solid rgba(231, 215, 193, .2);
+  border-radius: 999px;
+  background: rgba(255,255,255,.025);
+  color: rgba(244, 235, 222, .78);
+  font-size: 10px;
+  font-weight: 600;
+  transition: border-color 250ms ease, color 250ms ease, box-shadow 250ms ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.naseer-scent-discovery__moods button:hover {
+  border-color: color-mix(in srgb, var(--scent-accent) 68%, white 12%);
+  color: #fff7e9;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--scent-accent) 14%, transparent);
+}
+.naseer-scent-discovery__moods button.is-selected {
+  border-color: color-mix(in srgb, var(--scent-accent) 70%, white 16%);
+  color: #17110b;
+  box-shadow: 0 5px 24px color-mix(in srgb, var(--scent-accent) 21%, transparent);
+}
+.naseer-scent-discovery__moods button svg,
+.naseer-scent-discovery__moods button > span:not(.naseer-scent-discovery__mood-active) {
+  position: relative;
+  z-index: 1;
+}
+.naseer-scent-discovery__mood-active {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--scent-accent) 78%, white), var(--scent-accent));
+}
+.naseer-scent-discovery__moods button:focus-visible,
+.naseer-scent-discovery__cta:focus-visible {
+  outline: 2px solid #f0d4a5;
+  outline-offset: 4px;
+}
+.naseer-scent-discovery__selected-copy {
+  min-height: 78px;
+  max-width: 420px;
+  margin-top: 19px;
+}
+.naseer-scent-discovery__selected-copy > div > span {
+  color: var(--scent-accent);
+  font-family: var(--serif);
+  font-size: 17px;
+  transition: color 350ms ease;
+}
+.naseer-scent-discovery__selected-copy p {
+  margin: 5px 0 0;
+  color: rgba(238, 228, 213, .6);
+  font-size: 10px;
+  line-height: 1.65;
+}
+.naseer-scent-discovery__cta {
+  display: inline-flex;
+  min-width: 198px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 16px;
+  padding: 0 9px 0 20px;
+  border: 1px solid color-mix(in srgb, var(--scent-accent) 75%, white 12%);
+  border-radius: 999px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--scent-accent) 85%, white), var(--scent-accent));
+  color: #1a120a;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--scent-accent) 18%, transparent);
+  transition: transform 240ms ease, box-shadow 240ms ease, filter 240ms ease;
+}
+.naseer-scent-discovery__cta > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(27, 19, 10, .13);
+  transition: transform 240ms ease, background 240ms ease;
+}
+.naseer-scent-discovery__cta:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+  box-shadow: 0 13px 34px color-mix(in srgb, var(--scent-accent) 26%, transparent);
+}
+.naseer-scent-discovery__cta:hover > span {
+  transform: translateX(3px);
+  background: rgba(27, 19, 10, .2);
+}
+.naseer-scent-discovery__footnote {
+  display: block;
+  margin-top: 17px;
+  color: rgba(236, 222, 201, .4);
+  font-size: 8px;
+  letter-spacing: .055em;
+}
+.naseer-scent-discovery__visual {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 490px;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--scent-accent) 32%, rgba(255,255,255,.13));
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 47%, color-mix(in srgb, var(--scent-accent) 24%, transparent), transparent 57%),
+    linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.012) 53%, rgba(255,255,255,.045)),
+    rgba(6, 10, 13, .64);
+  box-shadow: 0 25px 75px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: border-color 600ms ease, background 600ms ease;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.naseer-scent-discovery__visual::before {
+  position: absolute;
+  z-index: 0;
+  inset: 12px;
+  border: 1px solid rgba(255,255,255,.095);
+  border-radius: 15px;
+  content: "";
+  pointer-events: none;
+}
+.naseer-scent-discovery__visual::after {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--scent-accent);
+  opacity: .13;
+  filter: blur(70px);
+  transform: translate(-50%, -50%);
+  content: "";
+  animation: naseer-discovery-breathe 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-scent-discovery__visual--aquatic {
+  background:
+    radial-gradient(ellipse at 50% 47%, rgba(62, 158, 192, .3), transparent 60%),
+    linear-gradient(145deg, rgba(10, 57, 75, .72), rgba(4, 13, 19, .78));
+}
+.naseer-scent-discovery__visual--floral-woody {
+  background:
+    radial-gradient(ellipse at 50% 47%, rgba(184, 91, 127, .24), transparent 60%),
+    linear-gradient(145deg, rgba(70, 33, 48, .7), rgba(15, 10, 17, .82));
+}
+.naseer-scent-discovery__visual-glow {
+  position: absolute;
+  z-index: 0;
+  top: 49%;
+  left: 50%;
+  width: 78%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--scent-accent) 34%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 48px color-mix(in srgb, var(--scent-accent) 12%, transparent), inset 0 0 50px rgba(255,255,255,.025);
+  pointer-events: none;
+}
+.naseer-scent-discovery__orbit {
+  position: absolute;
+  z-index: 1;
+  top: 49%;
+  left: 50%;
+  width: 82%;
+  height: 32%;
+  border: 1px solid color-mix(in srgb, var(--scent-accent) 68%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--scent-accent) 22%, transparent);
+  transform: translate(-50%, -50%) rotate(-21deg);
+  pointer-events: none;
+}
+.naseer-scent-discovery__orbit--one { animation: naseer-discovery-orbit 19s linear infinite; }
+.naseer-scent-discovery__orbit--two {
+  width: 92%;
+  height: 43%;
+  opacity: .45;
+  border-style: dashed;
+  transform: translate(-50%, -50%) rotate(24deg);
+  animation: naseer-discovery-orbit 28s linear infinite reverse;
+}
+.naseer-scent-discovery__light-trail {
+  position: absolute;
+  z-index: 2;
+  top: 18%;
+  left: -30%;
+  width: 36%;
+  height: 70%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--scent-accent) 30%, white), transparent);
+  opacity: .18;
+  filter: blur(24px);
+  transform: rotate(23deg);
+  animation: naseer-discovery-trail 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-scent-discovery__visual-label {
+  position: absolute;
+  z-index: 6;
+  top: 27px;
+  left: 29px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(246, 235, 218, .72);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.naseer-scent-discovery__visual-label svg { color: var(--scent-accent); }
+.naseer-scent-discovery__image-frame {
+  position: absolute;
+  z-index: 3;
+  inset: 7% 10% 11%;
+  overflow: hidden;
+  border-radius: 16px;
+  mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%);
+}
+.naseer-scent-discovery__image-layer { position: absolute; inset: 0; animation: naseer-discovery-float 7s ease-in-out infinite; }
+.naseer-scent-discovery__image {
+  object-fit: contain;
+  object-position: center;
+  padding: 2% 9% 0;
+  filter: drop-shadow(0 24px 25px rgba(0,0,0,.42));
+}
+.naseer-scent-discovery__visual--amber .naseer-scent-discovery__image {
+  mix-blend-mode: multiply;
+  filter: contrast(1.04) saturate(1.08) drop-shadow(0 22px 23px rgba(0,0,0,.26));
+}
+.naseer-scent-discovery__visual--aquatic .naseer-scent-discovery__image,
+.naseer-scent-discovery__visual--floral-woody .naseer-scent-discovery__image {
+  object-fit: cover;
+  object-position: center 48%;
+  padding: 0;
+  opacity: .95;
+  mix-blend-mode: screen;
+}
+.naseer-scent-discovery__visual-caption {
+  position: absolute;
+  z-index: 6;
+  right: 28px;
+  bottom: 25px;
+  left: 29px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255,255,255,.16);
+}
+.naseer-scent-discovery__visual-caption > div { display: flex; flex-direction: column; gap: 6px; }
+.naseer-scent-discovery__visual-caption > div span {
+  color: var(--scent-accent);
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.naseer-scent-discovery__visual-caption > div strong {
+  color: #f5eee4;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 400;
+}
+.naseer-scent-discovery__visual-mark {
+  color: rgba(230, 208, 177, .55);
+  font-family: var(--serif);
+  font-size: 31px;
+  font-style: italic;
+  line-height: .9;
+}
+.naseer-scent-discovery__particle {
+  position: absolute;
+  z-index: 5;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--scent-accent);
+  opacity: .72;
+  box-shadow: 0 0 16px var(--scent-accent);
+  animation: naseer-discovery-particle 5s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-scent-discovery__particle--one { top: 25%; left: 18%; }
+.naseer-scent-discovery__particle--two { top: 37%; right: 17%; width: 3px; height: 3px; animation-delay: -1.3s; }
+.naseer-scent-discovery__particle--three { right: 25%; bottom: 23%; width: 4px; height: 4px; animation-delay: -2.5s; }
+.naseer-scent-discovery__particle--four { left: 29%; bottom: 28%; width: 3px; height: 3px; animation-delay: -3.6s; }
+@keyframes naseer-discovery-ambient {
+  from { transform: translate3d(0, -3%, 0) scale(.94); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+@keyframes naseer-discovery-breathe {
+  0%, 100% { opacity: .1; transform: translate(-50%, -50%) scale(.92); }
+  50% { opacity: .22; transform: translate(-50%, -50%) scale(1.12); }
+}
+@keyframes naseer-discovery-orbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes naseer-discovery-trail {
+  0%, 100% { left: -30%; opacity: .08; }
+  50% { left: 95%; opacity: .26; }
+}
+@keyframes naseer-discovery-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -8px, 0); }
+}
+@keyframes naseer-discovery-particle {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(.8); opacity: .3; }
+  50% { transform: translate3d(0, -15px, 0) scale(1.2); opacity: .9; }
+}
+@media (max-width: 980px) {
+  .naseer-scent-discovery { padding-block: 68px; }
+  .naseer-scent-discovery__layout { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 25px; }
+  .naseer-scent-discovery__copy h2 { font-size: clamp(39px, 5vw, 58px); }
+  .naseer-scent-discovery__visual { min-height: 420px; }
+  .naseer-scent-discovery__moods { gap: 7px; }
+  .naseer-scent-discovery__moods button { min-width: 82px; padding-inline: 12px; }
+}
+@media (max-width: 760px) {
+  .naseer-scent-discovery { padding-block: 62px 58px; }
+  .naseer-scent-discovery__layout { grid-template-columns: 1fr; gap: 36px; }
+  .naseer-scent-discovery__copy { max-width: 620px; }
+  .naseer-scent-discovery__copy h2 { max-width: 580px; font-size: clamp(43px, 8vw, 62px); }
+  .naseer-scent-discovery__intro { max-width: 540px; }
+  .naseer-scent-discovery__visual { min-height: clamp(330px, 76vw, 470px); width: 100%; }
+  .naseer-scent-discovery__image-frame { inset: 7% 13% 11%; }
+}
+@media (max-width: 480px) {
+  .naseer-scent-discovery { padding-block: 48px 45px; }
+  .naseer-scent-discovery__container { width: calc(100% - 30px); }
+  .naseer-scent-discovery__eyebrow { font-size: 7px; letter-spacing: .16em; }
+  .naseer-scent-discovery__copy h2 { margin-top: 16px; font-size: clamp(39px, 10vw, 48px); }
+  .naseer-scent-discovery__intro { margin-top: 14px; font-size: 11px; }
+  .naseer-scent-discovery__choice-heading { margin-top: 24px; font-size: 6px; }
+  .naseer-scent-discovery__moods { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+  .naseer-scent-discovery__moods button { min-width: 0; min-height: 39px; gap: 5px; padding-inline: 7px; font-size: 9px; }
+  .naseer-scent-discovery__moods button svg { width: 13px; height: 13px; }
+  .naseer-scent-discovery__selected-copy { min-height: 92px; margin-top: 15px; }
+  .naseer-scent-discovery__selected-copy > div > span { font-size: 16px; }
+  .naseer-scent-discovery__selected-copy p { font-size: 9px; }
+  .naseer-scent-discovery__cta { min-height: 45px; min-width: 188px; margin-top: 11px; }
+  .naseer-scent-discovery__visual { min-height: 320px; border-radius: 16px; }
+  .naseer-scent-discovery__visual::before { inset: 8px; border-radius: 11px; }
+  .naseer-scent-discovery__visual-label { top: 20px; left: 20px; font-size: 6px; }
+  .naseer-scent-discovery__visual-caption { right: 18px; bottom: 18px; left: 19px; }
+  .naseer-scent-discovery__visual-caption > div strong { font-size: 20px; }
+  .naseer-scent-discovery__image-frame { inset: 11% 7% 14%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naseer-scent-discovery,
+  .naseer-scent-discovery *,
+  .naseer-scent-discovery *::before,
+  .naseer-scent-discovery *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
