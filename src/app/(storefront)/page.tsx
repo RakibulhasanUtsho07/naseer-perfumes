@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import HeroSection from "@/components/home/HeroSection";
 import FragranceEditSection from "@/components/home/FragranceEditSection";
-import TrustStrip from "@/components/home/TrustStrip";
 import FeaturedProducts from "@/components/home/FeaturedProducts";
 import ExperienceSection from "@/components/home/ExperienceSection";
 import DiscoveryGiftSection from "@/components/home/DiscoveryGiftSection";
@@ -21,7 +20,6 @@ export default function Home() {
   return (
     <main id="top">
       <HeroSection />
-      <TrustStrip />
       <FeaturedProducts />
       <FragranceEditSection />
       <ExperienceSection />
