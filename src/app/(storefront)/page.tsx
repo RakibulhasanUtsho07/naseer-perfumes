@@ -21,8 +21,8 @@ export default function Home() {
       <HeroSection />
       <FeaturedProducts />
       <InteractiveScentFinderSection />
-      <DiscoveryGiftSection />
       <BrandStory />
+      <DiscoveryGiftSection />
       <SignatureCTA />
       <ReviewsSection />
       <SocialHubSection />
