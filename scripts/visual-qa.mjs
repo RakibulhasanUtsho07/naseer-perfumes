@@ -502,6 +502,11 @@ try {
       animations: "disabled",
     });
     
+    // The new scent finder replaces the old duplicate fragrance-direction and experience blocks.
+    assert(await page.locator(".naseer-fragrance-edit").count() === 0, "Obsolete fragrance-direction block is still rendered after the new scent finder");
+    assert(await page.locator(".naseer-experiences").count() === 0, "Obsolete experience-directory block is still rendered on the homepage");
+    assert(await page.locator(".naseer-trust-strip").count() === 0, "Obsolete numbered trust strip is still rendered on the homepage");
+
     // Cinematic scent finder: reference composition, responsive layout, mood selection and quiz hand-off.
     const discoverySection = page.locator(".naseer-scent-reference");
     await discoverySection.scrollIntoViewIfNeeded();
