@@ -13394,3 +13394,649 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   NASEER — Signature brand story / cinematic bottle composition
+   ========================================================================== */
+.naseer-brand-signature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(38px, 4.2vw, 62px) 0 clamp(24px, 2.8vw, 38px);
+  color: #f6eee2;
+  background:
+    radial-gradient(ellipse 34% 56% at 77% 43%, rgba(167, 91, 36, .22), transparent 75%),
+    radial-gradient(ellipse 31% 65% at 2% 73%, rgba(119, 61, 35, .14), transparent 74%),
+    radial-gradient(ellipse 30% 48% at 100% 4%, rgba(121, 76, 57, .15), transparent 73%),
+    linear-gradient(112deg, #080706 0%, #100c09 53%, #070707 100%);
+}
+.naseer-brand-signature::before,
+.naseer-brand-signature::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(223, 180, 119, .09);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.naseer-brand-signature::before {
+  top: -23%;
+  right: -15%;
+  width: min(59vw, 800px);
+  aspect-ratio: 1;
+  box-shadow: 0 0 90px rgba(188, 123, 55, .035), inset 0 0 80px rgba(188, 123, 55, .025);
+}
+.naseer-brand-signature::after {
+  bottom: -56%;
+  left: -20%;
+  width: min(48vw, 660px);
+  aspect-ratio: 1;
+}
+.naseer-brand-signature__container {
+  position: relative;
+  z-index: 1;
+  width: min(1320px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.naseer-brand-signature__ambient {
+  position: absolute;
+  z-index: -1;
+  width: clamp(250px, 36vw, 540px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: .2;
+  pointer-events: none;
+  animation: naseer-brand-ambient 17s ease-in-out infinite alternate;
+}
+.naseer-brand-signature__ambient--gold {
+  top: 18%;
+  right: 8%;
+  background: #a65d29;
+}
+.naseer-brand-signature__ambient--rose {
+  right: -18%;
+  bottom: -6%;
+  background: #65323d;
+  animation-delay: -8s;
+}
+.naseer-brand-signature__silk {
+  position: absolute;
+  z-index: -1;
+  width: 65%;
+  height: 27%;
+  border: 1px solid rgba(219, 161, 90, .22);
+  border-color: rgba(219, 161, 90, .27) transparent transparent;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 9px rgba(213, 149, 73, .14));
+  pointer-events: none;
+}
+.naseer-brand-signature__silk--left {
+  bottom: 1%;
+  left: -13%;
+  transform: rotate(13deg);
+}
+.naseer-brand-signature__silk--right {
+  right: -18%;
+  bottom: 2%;
+  transform: rotate(-11deg);
+}
+.naseer-brand-signature__grain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .075;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.19'/%3E%3C/svg%3E");
+}
+.naseer-brand-signature__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: rgba(228, 202, 164, .64);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .24em;
+}
+.naseer-brand-signature__topline > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #d7b47b;
+}
+.naseer-brand-signature__topline i {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d7b47b);
+}
+.naseer-brand-signature__topline > span:last-child {
+  text-align: right;
+}
+.naseer-brand-signature__main {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(15px, 3vw, 44px);
+  min-height: clamp(390px, 39vw, 525px);
+  margin-top: 4px;
+}
+.naseer-brand-signature__copy {
+  position: relative;
+  z-index: 2;
+  max-width: 580px;
+  padding: 30px 0 35px;
+}
+.naseer-brand-signature__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(225, 192, 141, .8);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .22em;
+}
+.naseer-brand-signature__eyebrow i {
+  width: 17px;
+  height: 1px;
+  background: rgba(221, 181, 119, .58);
+}
+.naseer-brand-signature__copy h2 {
+  margin: 21px 0 0;
+  color: #f8f1e7;
+  font-family: var(--serif);
+  font-size: clamp(47px, 5.7vw, 82px);
+  font-weight: 400;
+  letter-spacing: -.065em;
+  line-height: .96;
+  text-wrap: balance;
+}
+.naseer-brand-signature__copy h2 em {
+  color: #deb875;
+  font-weight: 400;
+  font-style: italic;
+}
+.naseer-brand-signature__description {
+  max-width: 430px;
+  margin: 22px 0 0;
+  color: rgba(241, 231, 216, .69);
+  font-size: 11px;
+  line-height: 1.9;
+}
+.naseer-brand-signature__cta {
+  display: inline-flex;
+  min-width: 178px;
+  min-height: 43px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 26px;
+  padding: 0 8px 0 17px;
+  border: 1px solid rgba(244, 207, 145, .72);
+  border-radius: 999px;
+  background: linear-gradient(105deg, #f2d39c, #c79855 55%, #ebc887);
+  color: #26190e;
+  box-shadow: 0 6px 21px rgba(181, 119, 49, .2), inset 0 1px 0 rgba(255,255,255,.6);
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-decoration: none;
+  transition: transform .28s ease, box-shadow .28s ease, filter .28s ease;
+}
+.naseer-brand-signature__cta > span {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(69, 43, 18, .12);
+  transition: transform .28s ease;
+}
+.naseer-brand-signature__cta:hover {
+  filter: brightness(1.07);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(198, 139, 67, .3), inset 0 1px 0 rgba(255,255,255,.68);
+}
+.naseer-brand-signature__cta:hover > span { transform: translateX(3px); }
+.naseer-brand-signature__cta:focus-visible,
+.naseer-brand-signature__feature-link:focus-visible {
+  outline: 2px solid #f1d39e;
+  outline-offset: 4px;
+}
+.naseer-brand-signature__stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: clamp(385px, 40vw, 525px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 50% 58% at 52% 55%, rgba(219, 143, 58, .21), transparent 72%),
+    radial-gradient(ellipse 46% 55% at 52% 100%, rgba(105, 57, 28, .19), transparent 74%);
+}
+.naseer-brand-signature__arch {
+  position: absolute;
+  z-index: 0;
+  top: 4%;
+  left: 50%;
+  width: min(69%, 420px);
+  height: 86%;
+  border: 1px solid rgba(232, 179, 107, .6);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 0 25px rgba(204, 128, 48, .14), inset 0 0 24px rgba(226, 165, 91, .07);
+  transform: translateX(-50%);
+}
+.naseer-brand-signature__arch::before {
+  position: absolute;
+  inset: 9px 9px 0;
+  border: 1px solid rgba(227, 185, 133, .16);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0;
+  content: "";
+}
+.naseer-brand-signature__halo {
+  position: absolute;
+  z-index: 0;
+  top: 20%;
+  left: 50%;
+  width: 56%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 164, 82, .2), rgba(219, 138, 54, .075) 38%, transparent 70%);
+  filter: blur(6px);
+  transform: translateX(-50%);
+  animation: naseer-brand-halo 7.5s ease-in-out infinite;
+}
+.naseer-brand-signature__orbit {
+  position: absolute;
+  z-index: 2;
+  top: 53%;
+  left: 50%;
+  width: 108%;
+  height: 28%;
+  border: 1px solid rgba(236, 179, 104, .68);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(215, 148, 66, .17);
+  pointer-events: none;
+}
+.naseer-brand-signature__orbit--one {
+  transform: translate(-50%, -50%) rotate(-17deg);
+  animation: naseer-brand-orbit 24s linear infinite;
+}
+.naseer-brand-signature__orbit--two {
+  top: 50%;
+  width: 116%;
+  height: 39%;
+  border-color: rgba(238, 202, 154, .22);
+  border-style: dashed;
+  transform: translate(-50%, -50%) rotate(19deg);
+  animation: naseer-brand-orbit 34s linear infinite reverse;
+}
+.naseer-brand-signature__light-trail {
+  position: absolute;
+  z-index: 1;
+  top: 13%;
+  left: -23%;
+  width: 34%;
+  height: 72%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(250, 205, 137, .45), transparent);
+  filter: blur(20px);
+  opacity: .32;
+  transform: rotate(25deg);
+  animation: naseer-brand-trail 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-brand-signature__bottle {
+  position: absolute;
+  z-index: 3;
+  inset: 2% 5% 9%;
+}
+.naseer-brand-signature__bottle-image {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 0 8% 1%;
+  filter: contrast(1.04) saturate(1.15) drop-shadow(0 25px 25px rgba(0,0,0,.52));
+  mix-blend-mode: screen;
+}
+.naseer-brand-signature__stone {
+  position: absolute;
+  z-index: 4;
+  right: -4%;
+  bottom: 3%;
+  left: -4%;
+  height: 16%;
+  border: 1px solid rgba(218, 166, 105, .42);
+  border-radius: 10px 10px 19px 17px;
+  background:
+    linear-gradient(170deg, rgba(87, 67, 49, .98), rgba(37, 29, 24, .98) 48%, #0d0a08 100%);
+  box-shadow: 0 17px 28px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.12);
+  clip-path: polygon(3% 0, 98% 1%, 100% 73%, 93% 100%, 0 86%);
+}
+.naseer-brand-signature__stone::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 17%, rgba(236, 187, 122, .2) 49%, transparent 68%);
+  content: "";
+}
+.naseer-brand-signature__flower {
+  position: absolute;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 12%, #f7e6c9 0 15%, transparent 16%),
+    radial-gradient(ellipse at 88% 35%, #e5c79e 0 15%, transparent 16%),
+    radial-gradient(ellipse at 77% 82%, #f3dfbd 0 15%, transparent 16%),
+    radial-gradient(ellipse at 23% 82%, #e7c79c 0 15%, transparent 16%),
+    radial-gradient(ellipse at 12% 35%, #f7e7cc 0 15%, transparent 16%);
+  filter: drop-shadow(0 0 10px rgba(243, 195, 131, .18));
+  animation: naseer-brand-flower 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-brand-signature__flower::after {
+  position: absolute;
+  top: 45%;
+  left: 45%;
+  width: 10%;
+  height: 10%;
+  border-radius: 50%;
+  background: #d5a65e;
+  box-shadow: 0 0 5px rgba(247, 203, 128, .7);
+  content: "";
+}
+.naseer-brand-signature__flower--one { bottom: 17%; left: 8%; transform: scale(1.1) rotate(-12deg); }
+.naseer-brand-signature__flower--two { right: 8%; bottom: 20%; transform: scale(.88) rotate(17deg); animation-delay: -3.2s; }
+.naseer-brand-signature__petal {
+  position: absolute;
+  z-index: 5;
+  width: 16px;
+  height: 9px;
+  border: 1px solid rgba(250, 218, 183, .24);
+  border-radius: 100% 4% 100% 4%;
+  background: linear-gradient(140deg, #f6dec1, #b87769 70%, rgba(89, 39, 37, .8));
+  box-shadow: 0 0 12px rgba(237, 158, 122, .18);
+  animation: naseer-brand-petal 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-brand-signature__petal--one { top: 18%; left: 10%; }
+.naseer-brand-signature__petal--two { top: 35%; right: 8%; width: 12px; height: 7px; animation-delay: -2.4s; }
+.naseer-brand-signature__petal--three { top: 10%; right: 24%; width: 11px; height: 7px; animation-delay: -5.1s; }
+.naseer-brand-signature__spark {
+  position: absolute;
+  z-index: 5;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe0a8;
+  box-shadow: 0 0 13px 3px rgba(240, 178, 95, .55);
+  animation: naseer-brand-spark 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.naseer-brand-signature__spark--one { top: 26%; left: 21%; }
+.naseer-brand-signature__spark--two { top: 44%; right: 17%; width: 3px; height: 3px; animation-delay: -2.1s; }
+.naseer-brand-signature__stage-mark {
+  position: absolute;
+  z-index: 6;
+  right: 9%;
+  bottom: 20%;
+  color: rgba(246, 218, 174, .65);
+  font-family: var(--serif);
+  font-size: 27px;
+  font-style: italic;
+  text-shadow: 0 0 14px rgba(218, 167, 103, .3);
+}
+.naseer-brand-signature__features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: clamp(8px, 1.4vw, 18px);
+}
+.naseer-brand-signature__feature {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(217, 171, 108, .27);
+  border-radius: 12px;
+  background:
+    linear-gradient(140deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 58%, rgba(179,111,48,.045)),
+    rgba(16, 12, 9, .77);
+  box-shadow: 0 9px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
+  transition: border-color .32s ease, box-shadow .32s ease, background .32s ease;
+}
+.naseer-brand-signature__feature:hover {
+  border-color: rgba(233, 188, 123, .64);
+  background:
+    linear-gradient(140deg, rgba(255,255,255,.085), rgba(255,255,255,.02) 58%, rgba(179,111,48,.09)),
+    rgba(22, 15, 10, .9);
+  box-shadow: 0 15px 32px rgba(0,0,0,.32), 0 0 22px rgba(212, 153, 76, .1), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.naseer-brand-signature__feature-link {
+  position: relative;
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.naseer-brand-signature__feature-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border: 1px solid rgba(221, 177, 117, .36);
+  border-radius: 50%;
+  color: #e0bb7e;
+  background: rgba(213, 165, 93, .045);
+  box-shadow: 0 0 15px rgba(215, 164, 91, .075);
+  transition: color .28s ease, background .28s ease, box-shadow .28s ease, transform .28s ease;
+}
+.naseer-brand-signature__feature:hover .naseer-brand-signature__feature-icon {
+  color: #171008;
+  background: #d9b474;
+  box-shadow: 0 0 20px rgba(226, 176, 101, .24);
+  transform: rotate(-8deg) scale(1.04);
+}
+.naseer-brand-signature__feature-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+.naseer-brand-signature__feature-copy strong {
+  color: #f4ebdc;
+  font-family: var(--serif);
+  font-size: clamp(12px, 1.05vw, 15px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.naseer-brand-signature__feature-copy small {
+  color: rgba(236, 224, 205, .57);
+  font-size: 8px;
+  line-height: 1.45;
+}
+.naseer-brand-signature__feature-arrow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 1px solid rgba(229, 192, 136, .24);
+  border-radius: 50%;
+  color: #e4c38f;
+  transition: color .25s ease, background .25s ease, transform .25s ease;
+}
+.naseer-brand-signature__feature:hover .naseer-brand-signature__feature-arrow {
+  color: #1a1209;
+  background: #e1bf83;
+  transform: translate(2px, -2px);
+}
+.naseer-brand-signature__feature-sweep {
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -50%;
+  width: 24%;
+  background: linear-gradient(90deg, transparent, rgba(255, 225, 176, .14), transparent);
+  transform: skewX(-18deg);
+  transition: left .7s ease;
+  pointer-events: none;
+}
+.naseer-brand-signature__feature:hover .naseer-brand-signature__feature-sweep { left: 130%; }
+.naseer-brand-signature__signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 38px);
+  margin-top: clamp(20px, 2.1vw, 28px);
+}
+.naseer-brand-signature__signature > i {
+  width: min(18vw, 185px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(211, 170, 111, .72));
+}
+.naseer-brand-signature__signature > i:last-child {
+  transform: rotate(180deg);
+}
+.naseer-brand-signature__signature > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.naseer-brand-signature__signature span {
+  color: #d5b27a;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .4em;
+}
+.naseer-brand-signature__signature small {
+  color: rgba(231, 214, 188, .62);
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: .32em;
+}
+@keyframes naseer-brand-ambient {
+  from { transform: translate3d(0, -3%, 0) scale(.94); }
+  to { transform: translate3d(7%, 6%, 0) scale(1.08); }
+}
+@keyframes naseer-brand-halo {
+  0%, 100% { opacity: .56; scale: .94; }
+  50% { opacity: 1; scale: 1.06; }
+}
+@keyframes naseer-brand-orbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes naseer-brand-trail {
+  0%, 100% { left: -27%; opacity: .06; }
+  50% { left: 95%; opacity: .33; }
+}
+@keyframes naseer-brand-flower {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@keyframes naseer-brand-petal {
+  0%, 100% { translate: 0 0; rotate: 0deg; opacity: .46; }
+  50% { translate: 10px -16px; rotate: 26deg; opacity: .93; }
+}
+@keyframes naseer-brand-spark {
+  0%, 100% { opacity: .3; scale: .7; }
+  50% { opacity: 1; scale: 1.35; }
+}
+@media (max-width: 1080px) {
+  .naseer-brand-signature__container { width: min(100% - 48px, 960px); }
+  .naseer-brand-signature__main {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    min-height: 420px;
+    gap: 15px;
+  }
+  .naseer-brand-signature__copy h2 { font-size: clamp(45px, 5.7vw, 64px); }
+  .naseer-brand-signature__stage { height: 425px; }
+  .naseer-brand-signature__feature-link { min-height: 105px; gap: 8px; padding-inline: 10px; }
+  .naseer-brand-signature__feature-icon { width: 34px; height: 34px; flex-basis: 34px; }
+  .naseer-brand-signature__feature-arrow { width: 21px; height: 21px; flex-basis: 21px; }
+}
+@media (max-width: 760px) {
+  .naseer-brand-signature { padding-block: 40px 25px; }
+  .naseer-brand-signature__container { width: calc(100% - 36px); }
+  .naseer-brand-signature__topline { font-size: 6px; letter-spacing: .16em; }
+  .naseer-brand-signature__topline > span:last-child { max-width: 45%; }
+  .naseer-brand-signature__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 20px;
+  }
+  .naseer-brand-signature__copy {
+    max-width: 620px;
+    padding: 8px 0 0;
+    text-align: center;
+    justify-self: center;
+  }
+  .naseer-brand-signature__copy h2 {
+    margin-top: 15px;
+    font-size: clamp(46px, 9.2vw, 66px);
+  }
+  .naseer-brand-signature__description {
+    max-width: 480px;
+    margin: 15px auto 0;
+    font-size: 10px;
+  }
+  .naseer-brand-signature__cta { margin-top: 19px; }
+  .naseer-brand-signature__stage {
+    width: min(100%, 590px);
+    height: clamp(300px, 70vw, 420px);
+    justify-self: center;
+    margin-top: 4px;
+  }
+  .naseer-brand-signature__arch { width: min(68%, 370px); height: 91%; }
+  .naseer-brand-signature__bottle { inset: 0 8% 8%; }
+  .naseer-brand-signature__features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .naseer-brand-signature__feature-link {
+    min-height: 100px;
+    padding: 13px 10px;
+  }
+  .naseer-brand-signature__feature-copy strong { font-size: 12px; }
+  .naseer-brand-signature__feature-copy small { font-size: 7px; }
+  .naseer-brand-signature__signature { margin-top: 20px; }
+}
+@media (max-width: 420px) {
+  .naseer-brand-signature__container { width: calc(100% - 28px); }
+  .naseer-brand-signature__topline > span:last-child { display: none; }
+  .naseer-brand-signature__copy h2 { font-size: clamp(42px, 10.6vw, 50px); }
+  .naseer-brand-signature__stage { height: 300px; }
+  .naseer-brand-signature__flower { width: 35px; height: 35px; }
+  .naseer-brand-signature__features { gap: 7px; }
+  .naseer-brand-signature__feature-link { min-height: 104px; gap: 7px; padding: 10px 8px; }
+  .naseer-brand-signature__feature-icon { width: 30px; height: 30px; flex-basis: 30px; }
+  .naseer-brand-signature__feature-icon svg { width: 18px; height: 18px; }
+  .naseer-brand-signature__feature-copy strong { font-size: 11px; }
+  .naseer-brand-signature__feature-arrow { display: none; }
+  .naseer-brand-signature__signature span { font-size: 7px; letter-spacing: .27em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naseer-brand-signature,
+  .naseer-brand-signature *,
+  .naseer-brand-signature *::before,
+  .naseer-brand-signature *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
