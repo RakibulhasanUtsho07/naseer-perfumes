@@ -234,7 +234,7 @@ try {
 
         const fragranceEdit = page.locator(".naseer-fragrance-edit");
         assert(await fragranceEdit.count() === 1, `Fragrance Edit section is missing at ${viewport.name}`);
-        assert(await page.locator(".glass-products").count() === 1, `Featured Products section is missing at ${viewport.name}`);
+        assert(await page.locator(".reference-products").count() === 1, `Featured Products section is missing at ${viewport.name}`);
         const fragranceCards = fragranceEdit.locator(".naseer-fragrance-card");
         assert(await fragranceCards.count() === 3, `Fragrance Edit should show three collection cards at ${viewport.name}`);
         const fragranceText = await fragranceEdit.innerText();
@@ -460,10 +460,20 @@ try {
     assert(Math.abs(referenceLayout.filterCenter - referenceLayout.sectionCenter) < 3, "Reference filter pills are not centered");
     for (let index = 0; index < 3; index += 1) {
       const card = page.locator(".reference-product-card").nth(index);
-      assert(await card.locator(".reference-product-card__visual").isVisible(), `Glass product image stage ${index + 1} is not visible`);
-      assert(await card.locator(".reference-product-card__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
+      const image = card.locator(".reference-product-card__image--front");
+      assert(await card.locator(".reference-product-card__visual").isVisible(), `Reference product image stage ${index + 1} is not visible`);
+      await image.scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        (imageIndex) => {
+          const target = document.querySelectorAll(".reference-product-card__image--front")[imageIndex];
+          return Boolean(target instanceof HTMLImageElement && target.complete && target.naturalWidth > 0);
+        },
+        index,
+        { timeout: 12000 },
+      );
+      assert(await image.evaluate((element) => element.complete && element.naturalWidth > 0), `Product image ${index + 1} failed to load`);
       assert(await card.locator(".reference-product-card__details h3").isVisible(), `Product title ${index + 1} is missing`);
-      assert(await card.locator(".reference-product-card__image-link").isVisible(), `Product details action ${index + 1} is missing`);
+      assert(await card.locator(".reference-product-card__image-link").isVisible(), `Product details link ${index + 1} is missing`);
       assert(await card.locator(".reference-product-card__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
     }
     const allFilter = page.getByRole("button", { name: "All", exact: true });
