@@ -502,31 +502,80 @@ try {
       animations: "disabled",
     });
     
-    // Interactive scent discovery: mood selection, responsive visual and quiz hand-off.
-    const discoverySection = page.locator(".naseer-scent-discovery");
+    // Cinematic scent finder: reference composition, responsive layout, mood selection and quiz hand-off.
+    const discoverySection = page.locator(".naseer-scent-reference");
     await discoverySection.scrollIntoViewIfNeeded();
-    assert(await discoverySection.getByRole("heading", { name: /Find the scent that feels like you/i }).isVisible(), "Interactive scent discovery heading is missing");
-    assert(await page.locator(".naseer-scent-discovery__moods button").count() === 3, "Scent discovery should expose three mood choices");
-    assert(await discoverySection.locator(".naseer-scent-discovery__moods button[aria-pressed='true']").count() === 1, "Scent discovery must have exactly one active mood");
-    const freshMood = discoverySection.getByRole("button", { name: "Fresh", exact: true });
+    assert(await discoverySection.getByRole("heading", { name: /Find Your Perfect Scent/i }).isVisible(), "Cinematic scent finder heading is missing");
+    assert(await discoverySection.locator(".naseer-scent-reference__bottle-stage").isVisible(), "Large amber bottle stage is missing");
+    assert(await discoverySection.locator(".naseer-scent-reference__preview").isVisible(), "Right-side fragrance preview card is missing");
+    assert(await discoverySection.locator(".naseer-scent-reference__benefit").count() === 4, "The bottom scent-discovery benefit strip must contain four items");
+    assert(await discoverySection.locator(".naseer-scent-reference__moods button").count() === 3, "Scent finder should expose three mood choices");
+    assert(await discoverySection.locator(".naseer-scent-reference__moods button[aria-pressed='true']").count() === 1, "Scent finder must have exactly one active mood");
+
+    const imageChecks = [
+      ".naseer-scent-reference__bottle-image",
+      ".naseer-scent-reference__preview-bottle",
+    ];
+    for (const selector of imageChecks) {
+      await page.waitForFunction((imageSelector) => {
+        const image = document.querySelector(imageSelector);
+        return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+      }, selector, { timeout: 12000 });
+    }
+
+    const freshMood = discoverySection.locator('button[data-mood="aquatic"]');
     await freshMood.click();
     assert(await freshMood.getAttribute("aria-pressed") === "true", "Fresh mood did not become active");
-    assert(await discoverySection.getAttribute("data-active-mood") === "aquatic", "Selecting Fresh did not update the visual mood");
+    assert(await discoverySection.getAttribute("data-active-mood") === "aquatic", "Selecting Fresh did not update the mood state");
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".naseer-scent-reference__preview-bottle");
+      return image instanceof HTMLImageElement && image.alt.toLowerCase().includes("fresh aquatic");
+    });
+    assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Fresh & Aquatic"), "Fresh mood did not update the preview title");
     const discoveryCta = discoverySection.getByRole("link", { name: /Find my fragrance/i });
     assert(await discoveryCta.getAttribute("href") === "/find-your-scent?mood=aquatic", "Scent finder CTA did not carry the selected mood");
-    const floralMood = discoverySection.getByRole("button", { name: "Floral", exact: true });
+
+    const floralMood = discoverySection.locator('button[data-mood="floral-woody"]');
     await floralMood.click();
     assert(await floralMood.getAttribute("aria-pressed") === "true", "Floral mood did not become active");
-    assert(await discoverySection.getAttribute("data-active-mood") === "floral-woody", "Selecting Floral did not update the visual mood");
-    const warmMood = discoverySection.getByRole("button", { name: "Warm", exact: true });
+    assert(await discoverySection.getAttribute("data-active-mood") === "floral-woody", "Selecting Floral did not update the mood state");
+    assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Floral & Woody"), "Floral mood did not update the preview title");
+
+    const warmMood = discoverySection.locator('button[data-mood="amber"]');
     await warmMood.click();
     assert(await warmMood.getAttribute("aria-pressed") === "true", "Warm mood did not become active");
-    assert(await discoverySection.getAttribute("data-active-mood") === "amber", "Selecting Warm did not update the visual mood");
+    assert(await discoverySection.getAttribute("data-active-mood") === "amber", "Selecting Warm did not update the mood state");
+    assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Warm & Amber"), "Warm mood did not update the preview title");
+
+    const composition = await discoverySection.evaluate((section) => {
+      const rect = (selector) => {
+        const element = section.querySelector(selector);
+        if (!element) return null;
+        const bounds = element.getBoundingClientRect();
+        return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom, width: bounds.width, height: bounds.height };
+      };
+      return {
+        bottle: rect(".naseer-scent-reference__bottle-stage"),
+        finder: rect(".naseer-scent-reference__finder"),
+        preview: rect(".naseer-scent-reference__preview"),
+        benefits: rect(".naseer-scent-reference__benefits"),
+      };
+    });
+    for (const [name, bounds] of Object.entries(composition)) {
+      assert(Boolean(bounds && bounds.width > 0 && bounds.height > 0), `Scent finder ${name} region is not visibly rendered`);
+    }
+    if (viewport.width > 1040) {
+      assert(composition.bottle.right <= composition.finder.left + 3, `Bottle and mood selector overlap at ${viewport.name}`);
+      assert(composition.finder.right <= composition.preview.left + 3, `Mood selector and preview overlap at ${viewport.name}`);
+    } else if (viewport.width > 680) {
+      assert(composition.bottle.bottom <= composition.finder.top + 3, `Tablet scent finder row overlaps at ${viewport.name}`);
+      assert(composition.preview.bottom <= composition.finder.top + 3, `Tablet preview row overlaps at ${viewport.name}`);
+    }
+
     await discoverySection.screenshot({
       path: path.join(outputDir, `home-scent-discovery--${viewport.name}.png`),
       animations: "disabled",
     });
-
 
     // Complete the four-step scent quiz and validate both recommendation paths.
     await page.goto(new URL("/find-your-scent?mood=aquatic", baseUrl).toString(), { waitUntil: "domcontentloaded" });
