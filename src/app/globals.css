@@ -12694,3 +12694,703 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   NASEER — Cinematic Scent Finder (reference-matched composition)
+   ========================================================================== */
+.naseer-scent-reference {
+  --scent-reference-accent: #e5ae62;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(54px, 5vw, 74px) 0 38px;
+  color: #f7efe4;
+  background:
+    radial-gradient(ellipse 34% 72% at 11% 58%, rgba(176, 96, 35, .24), transparent 76%),
+    radial-gradient(ellipse 27% 68% at 93% 55%, rgba(124, 59, 78, .2), transparent 74%),
+    radial-gradient(ellipse 52% 50% at 50% 100%, rgba(141, 91, 44, .12), transparent 76%),
+    linear-gradient(112deg, #080706 0%, #100d0b 46%, #080708 100%);
+}
+.naseer-scent-reference::before,
+.naseer-scent-reference::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(225, 190, 136, .09);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+.naseer-scent-reference::before {
+  top: 4%;
+  left: -15%;
+  width: min(48vw, 650px);
+  aspect-ratio: 1;
+  box-shadow: 0 0 80px rgba(204, 134, 67, .035), inset 0 0 70px rgba(204, 134, 67, .025);
+}
+.naseer-scent-reference::after {
+  right: -13%;
+  bottom: -26%;
+  width: min(42vw, 560px);
+  aspect-ratio: 1;
+}
+.naseer-scent-reference__container {
+  position: relative;
+  z-index: 1;
+  width: min(1280px, calc(100% - 52px));
+  margin-inline: auto;
+}
+.naseer-scent-reference__ambient {
+  position: absolute;
+  z-index: -1;
+  width: clamp(240px, 35vw, 500px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(92px);
+  opacity: .22;
+  pointer-events: none;
+  animation: naseer-reference-ambient 16s ease-in-out infinite alternate;
+}
+.naseer-scent-reference__ambient--gold {
+  top: 12%;
+  left: -15%;
+  background: #a96028;
+}
+.naseer-scent-reference__ambient--rose {
+  right: -17%;
+  bottom: 5%;
+  background: #7c3656;
+  animation-delay: -7s;
+}
+.naseer-scent-reference__grain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .085;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+}
+.naseer-scent-reference__vignette {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 42%, transparent 34%, rgba(0,0,0,.46) 100%);
+  pointer-events: none;
+}
+.naseer-scent-reference__header {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.naseer-scent-reference__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #d5b47d;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .28em;
+  line-height: 1.5;
+}
+.naseer-scent-reference__eyebrow i {
+  width: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(215, 183, 130, .8));
+}
+.naseer-scent-reference__eyebrow i:last-child { transform: rotate(180deg); }
+.naseer-scent-reference__header h2 {
+  margin: 10px 0 0;
+  color: #fbf2e7;
+  font-family: var(--serif);
+  font-size: clamp(38px, 4.5vw, 61px);
+  font-weight: 400;
+  letter-spacing: -.055em;
+  line-height: .98;
+  text-wrap: balance;
+}
+.naseer-scent-reference__header h2 em {
+  color: #e1c28f;
+  font-weight: 400;
+}
+.naseer-scent-reference__header > p {
+  margin: 12px 0 0;
+  color: rgba(244, 233, 217, .67);
+  font-size: clamp(10px, .9vw, 12px);
+  font-weight: 400;
+  line-height: 1.65;
+}
+.naseer-scent-reference__composition {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.42fr) minmax(168px, .68fr);
+  align-items: center;
+  gap: clamp(16px, 2.1vw, 32px);
+  margin: clamp(22px, 2.3vw, 32px) auto 0;
+  max-width: 1190px;
+}
+.naseer-scent-reference__bottle-stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  height: clamp(285px, 29vw, 370px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 62% 54% at 48% 62%, rgba(202, 127, 53, .24), transparent 74%),
+    radial-gradient(ellipse 46% 67% at 50% 100%, rgba(104, 56, 25, .2), transparent 72%);
+}
+.naseer-scent-reference__stage-halo {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 77%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(237, 185, 114, .38);
+  border-radius: 50%;
+  box-shadow: 0 0 28px rgba(218, 151, 75, .14), inset 0 0 32px rgba(218, 151, 75, .06);
+  transform: translateX(-50%);
+  animation: naseer-reference-halo 7s ease-in-out infinite;
+}
+.naseer-scent-reference__stage-orbit {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: 108%;
+  height: 26%;
+  border: 1px solid rgba(226, 175, 111, .55);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-17deg);
+  pointer-events: none;
+}
+.naseer-scent-reference__stage-orbit--one {
+  box-shadow: 0 0 13px rgba(224, 167, 91, .25);
+  animation: naseer-reference-orbit 22s linear infinite;
+}
+.naseer-scent-reference__stage-orbit--two {
+  top: 46%;
+  width: 120%;
+  height: 38%;
+  border-color: rgba(231, 195, 142, .2);
+  border-style: dashed;
+  transform: translate(-50%, -50%) rotate(17deg);
+  animation: naseer-reference-orbit 31s linear infinite reverse;
+}
+.naseer-scent-reference__bottle-wrap {
+  position: absolute;
+  z-index: 3;
+  inset: 2% 3% 7%;
+}
+.naseer-scent-reference__bottle-image {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 0 3% 0;
+  filter: contrast(1.04) saturate(1.12) drop-shadow(0 22px 24px rgba(0,0,0,.45));
+  mix-blend-mode: screen;
+}
+.naseer-scent-reference__stone {
+  position: absolute;
+  z-index: 2;
+  right: -4%;
+  bottom: 1%;
+  left: -5%;
+  height: 17%;
+  border: 1px solid rgba(224, 185, 132, .33);
+  border-radius: 8px 8px 18px 18px;
+  background:
+    linear-gradient(178deg, rgba(91, 67, 48, .98), rgba(35, 27, 22, .98) 46%, #100d0b 100%);
+  box-shadow: 0 13px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+  clip-path: polygon(4% 0, 96% 0, 100% 76%, 91% 100%, 0 83%);
+}
+.naseer-scent-reference__stone::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 10%, rgba(235, 188, 119, .17), transparent 52%);
+  content: "";
+}
+.naseer-scent-reference__stage-glint {
+  position: absolute;
+  z-index: 4;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f6d49b;
+  box-shadow: 0 0 13px 3px rgba(245, 188, 104, .62);
+  animation: naseer-reference-glint 4.6s ease-in-out infinite;
+}
+.naseer-scent-reference__stage-glint--one { top: 22%; left: 16%; }
+.naseer-scent-reference__stage-glint--two { top: 47%; right: 14%; width: 3px; height: 3px; animation-delay: -2.1s; }
+.naseer-scent-reference__petal {
+  position: absolute;
+  z-index: 4;
+  width: 17px;
+  height: 9px;
+  border: 1px solid rgba(255, 222, 197, .22);
+  border-radius: 100% 8% 100% 8%;
+  background: linear-gradient(135deg, #fae0c7, #b77d72 64%, rgba(105, 45, 50, .7));
+  box-shadow: 0 0 12px rgba(227, 153, 134, .2);
+  animation: naseer-reference-petal 8s ease-in-out infinite;
+}
+.naseer-scent-reference__petal--one { top: 15%; left: 8%; transform: rotate(25deg); }
+.naseer-scent-reference__petal--two { top: 27%; right: 9%; width: 12px; height: 7px; animation-delay: -3s; }
+.naseer-scent-reference__petal--three { top: 8%; right: 26%; width: 10px; height: 6px; animation-delay: -5s; }
+.naseer-scent-reference__stage-signature {
+  position: absolute;
+  z-index: 5;
+  right: 8%;
+  bottom: 20%;
+  color: rgba(249, 222, 180, .58);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(218, 167, 103, .35);
+}
+.naseer-scent-reference__finder {
+  min-width: 0;
+  padding: 10px 0 5px;
+}
+.naseer-scent-reference__choice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+  color: rgba(232, 211, 180, .76);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.naseer-scent-reference__choice-heading > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(226, 201, 164, .54);
+  font-size: 8px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.naseer-scent-reference__choice-heading i {
+  width: 17px;
+  height: 1px;
+  background: rgba(225, 190, 136, .42);
+}
+.naseer-scent-reference__moods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, .85vw, 12px);
+}
+.naseer-scent-reference__moods button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: clamp(91px, 8.3vw, 108px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  padding: 12px 7px 10px;
+  border: 1px solid rgba(235, 221, 203, .14);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.014));
+  color: rgba(250, 243, 232, .83);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  text-align: center;
+  transition: border-color .28s ease, background .28s ease, box-shadow .28s ease, color .28s ease;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.naseer-scent-reference__moods button > svg {
+  position: relative;
+  z-index: 1;
+  color: var(--mood-accent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--mood-accent) 32%, transparent));
+}
+.naseer-scent-reference__moods button strong {
+  position: relative;
+  z-index: 1;
+  font-family: var(--serif);
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 500;
+  line-height: 1;
+}
+.naseer-scent-reference__moods button small {
+  position: relative;
+  z-index: 1;
+  color: rgba(244, 233, 216, .61);
+  font-size: clamp(6px, .62vw, 8px);
+  font-weight: 500;
+  letter-spacing: .02em;
+  line-height: 1.35;
+}
+.naseer-scent-reference__moods button:hover {
+  border-color: color-mix(in srgb, var(--mood-accent) 62%, white 8%);
+  color: #fff8ed;
+  box-shadow: 0 7px 24px rgba(0,0,0,.19), 0 0 18px color-mix(in srgb, var(--mood-accent) 13%, transparent);
+}
+.naseer-scent-reference__moods button.is-selected {
+  border-color: color-mix(in srgb, var(--mood-accent) 72%, white 13%);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--mood-accent) 15%, rgba(34,25,18,.88)), rgba(14,13,12,.86));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mood-accent) 18%, transparent), 0 0 27px color-mix(in srgb, var(--mood-accent) 18%, transparent), inset 0 1px 0 rgba(255,255,255,.09);
+}
+.naseer-scent-reference__mood-active {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--mood-accent) 19%, transparent), transparent 75%);
+  pointer-events: none;
+}
+.naseer-scent-reference__mood-check {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 8px;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9ca91;
+  color: #24170d;
+  font-size: 9px;
+  font-weight: 800;
+  opacity: 0;
+  transform: scale(.55);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.naseer-scent-reference__moods button.is-selected .naseer-scent-reference__mood-check {
+  opacity: 1;
+  transform: scale(1);
+}
+.naseer-scent-reference__moods button:focus-visible,
+.naseer-scent-reference__cta:focus-visible,
+.naseer-scent-reference__preview-copy a:focus-visible {
+  outline: 2px solid #f2d39e;
+  outline-offset: 4px;
+}
+.naseer-scent-reference__selected-copy {
+  min-height: 62px;
+  margin-top: 15px;
+}
+.naseer-scent-reference__selected-copy > div > span {
+  color: var(--scent-reference-accent);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .19em;
+}
+.naseer-scent-reference__selected-copy p {
+  max-width: 470px;
+  margin: 6px 0 0;
+  color: rgba(243, 233, 218, .68);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.naseer-scent-reference__cta {
+  display: inline-flex;
+  min-width: 190px;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 5px;
+  padding: 0 16px 0 18px;
+  border: 1px solid rgba(255, 224, 173, .62);
+  border-radius: 999px;
+  background: linear-gradient(115deg, #f5dcac 0%, #d7ad6a 52%, #f2d59d 100%);
+  color: #24190f;
+  box-shadow: 0 7px 22px rgba(187, 126, 56, .22), inset 0 1px 0 rgba(255,255,255,.62);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-decoration: none;
+  transition: transform .28s ease, box-shadow .28s ease, filter .28s ease;
+}
+.naseer-scent-reference__cta > span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: rgba(79, 47, 19, .1);
+}
+.naseer-scent-reference__cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(190, 133, 66, .32), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.naseer-scent-reference__preview {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 215px;
+  min-width: 0;
+  min-height: clamp(238px, 24vw, 306px);
+  justify-self: end;
+  overflow: hidden;
+  border: 1px solid rgba(237, 194, 150, .46);
+  border-radius: 13px;
+  background:
+    radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--scent-reference-accent) 24%, transparent), transparent 68%),
+    linear-gradient(150deg, rgba(83, 46, 46, .87), rgba(23, 15, 18, .95) 76%);
+  box-shadow: 0 18px 40px rgba(0,0,0,.42), 0 0 25px color-mix(in srgb, var(--scent-reference-accent) 12%, transparent), inset 0 1px 0 rgba(255,255,255,.12);
+  transform: rotate(3deg);
+  transform-origin: center;
+  transition: border-color .35s ease, box-shadow .35s ease, background .35s ease;
+}
+.naseer-scent-reference__preview--aquatic {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(92, 183, 203, .25), transparent 68%),
+    linear-gradient(150deg, rgba(28, 67, 78, .87), rgba(10, 19, 24, .96) 76%);
+}
+.naseer-scent-reference__preview--floral-woody {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(197, 108, 143, .27), transparent 68%),
+    linear-gradient(150deg, rgba(93, 43, 63, .87), rgba(25, 14, 22, .96) 76%);
+}
+.naseer-scent-reference__preview-glow {
+  position: absolute;
+  z-index: 0;
+  top: 15%;
+  left: 50%;
+  width: 84%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--scent-reference-accent) 37%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--scent-reference-accent) 15%, transparent), inset 0 0 28px rgba(255,255,255,.035);
+  transform: translateX(-50%);
+  animation: naseer-reference-halo 8s ease-in-out infinite;
+}
+.naseer-scent-reference__preview-orbit {
+  position: absolute;
+  z-index: 1;
+  top: 46%;
+  left: 50%;
+  width: 124%;
+  height: 28%;
+  border: 1px solid color-mix(in srgb, var(--scent-reference-accent) 56%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  animation: naseer-reference-orbit 23s linear infinite;
+  pointer-events: none;
+}
+.naseer-scent-reference__preview-image {
+  position: absolute;
+  z-index: 2;
+  inset: 6% 7% 27%;
+  overflow: hidden;
+}
+.naseer-scent-reference__preview-image-layer {
+  position: absolute;
+  inset: 0;
+  animation: naseer-reference-bottle-float 6s ease-in-out infinite;
+}
+.naseer-scent-reference__preview-bottle {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 1% 5% 0;
+  filter: drop-shadow(0 15px 16px rgba(0,0,0,.42));
+}
+.naseer-scent-reference__preview--amber .naseer-scent-reference__preview-bottle { mix-blend-mode: screen; }
+.naseer-scent-reference__preview--aquatic .naseer-scent-reference__preview-bottle,
+.naseer-scent-reference__preview--floral-woody .naseer-scent-reference__preview-bottle { mix-blend-mode: screen; }
+.naseer-scent-reference__preview-copy {
+  position: absolute;
+  z-index: 4;
+  right: 13px;
+  bottom: 13px;
+  left: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(247, 224, 200, .24);
+  text-align: center;
+}
+.naseer-scent-reference__preview-copy > span {
+  color: rgba(247, 220, 185, .7);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.naseer-scent-reference__preview-copy strong {
+  min-height: 22px;
+  color: #fff1e6;
+  font-family: var(--serif);
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.naseer-scent-reference__preview-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #e9c48d;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-decoration: none;
+}
+.naseer-scent-reference__preview-copy a:hover { color: #fff1d8; }
+.naseer-scent-reference__preview-corner {
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: 11px;
+  color: rgba(255, 224, 193, .62);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-style: italic;
+}
+.naseer-scent-reference__benefits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(22px, 2.6vw, 34px) auto 0;
+  overflow: hidden;
+  border: 1px solid rgba(215, 177, 124, .23);
+  border-radius: 13px;
+  background: linear-gradient(110deg, rgba(27, 22, 18, .88), rgba(21, 18, 18, .82));
+  box-shadow: 0 12px 34px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.055);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.naseer-scent-reference__benefit {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 17px 12px 16px;
+  text-align: center;
+}
+.naseer-scent-reference__benefit > svg {
+  color: #d8b16f;
+  filter: drop-shadow(0 0 8px rgba(223, 176, 104, .2));
+}
+.naseer-scent-reference__benefit > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.naseer-scent-reference__benefit strong {
+  color: #f6ecde;
+  font-family: var(--serif);
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+.naseer-scent-reference__benefit span {
+  color: rgba(237, 225, 207, .55);
+  font-size: 8px;
+  line-height: 1.4;
+}
+.naseer-scent-reference__benefit > i {
+  position: absolute;
+  top: 23%;
+  right: 0;
+  bottom: 23%;
+  width: 1px;
+  background: linear-gradient(transparent, rgba(216, 177, 111, .31), transparent);
+}
+@keyframes naseer-reference-ambient {
+  from { transform: translate3d(0, -3%, 0) scale(.94); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+@keyframes naseer-reference-halo {
+  0%, 100% { opacity: .58; scale: .96; }
+  50% { opacity: 1; scale: 1.04; }
+}
+@keyframes naseer-reference-orbit {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes naseer-reference-glint {
+  0%, 100% { opacity: .28; transform: translateY(0) scale(.8); }
+  50% { opacity: 1; transform: translateY(-11px) scale(1.25); }
+}
+@keyframes naseer-reference-petal {
+  0%, 100% { translate: 0 0; rotate: 0deg; opacity: .58; }
+  50% { translate: 9px -13px; rotate: 24deg; opacity: .96; }
+}
+@keyframes naseer-reference-bottle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@media (max-width: 1040px) {
+  .naseer-scent-reference { padding-block: 58px 32px; }
+  .naseer-scent-reference__composition {
+    grid-template-columns: minmax(0, .9fr) minmax(0, .72fr);
+    grid-template-areas: "bottle preview" "finder finder";
+    gap: 16px 26px;
+    max-width: 800px;
+  }
+  .naseer-scent-reference__bottle-stage { grid-area: bottle; height: clamp(265px, 34vw, 340px); }
+  .naseer-scent-reference__finder { grid-area: finder; width: min(100%, 650px); justify-self: center; padding-top: 8px; }
+  .naseer-scent-reference__preview { grid-area: preview; width: min(100%, 240px); min-height: 290px; justify-self: center; }
+  .naseer-scent-reference__moods button { min-height: 96px; }
+  .naseer-scent-reference__benefits { margin-top: 25px; }
+}
+@media (max-width: 680px) {
+  .naseer-scent-reference { padding-block: 48px 28px; }
+  .naseer-scent-reference__container { width: calc(100% - 32px); }
+  .naseer-scent-reference__header h2 { font-size: clamp(35px, 8.4vw, 48px); }
+  .naseer-scent-reference__header > p { max-width: 360px; font-size: 10px; }
+  .naseer-scent-reference__desktop-break { display: none; }
+  .naseer-scent-reference__composition {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bottle" "finder" "preview";
+    gap: 15px;
+    margin-top: 18px;
+    max-width: 460px;
+  }
+  .naseer-scent-reference__bottle-stage { width: min(100%, 340px); height: 245px; justify-self: center; }
+  .naseer-scent-reference__bottle-wrap { inset: -1% 7% 6%; }
+  .naseer-scent-reference__stage-halo { top: 8%; width: 64%; }
+  .naseer-scent-reference__stage-orbit { top: 44%; }
+  .naseer-scent-reference__finder { width: 100%; padding-top: 0; }
+  .naseer-scent-reference__choice-heading { font-size: 6px; letter-spacing: .13em; }
+  .naseer-scent-reference__moods { gap: 7px; }
+  .naseer-scent-reference__moods button { min-height: 88px; padding: 10px 5px 8px; }
+  .naseer-scent-reference__moods button strong { font-size: 17px; }
+  .naseer-scent-reference__moods button small { font-size: 7px; }
+  .naseer-scent-reference__selected-copy { min-height: 57px; margin-top: 11px; }
+  .naseer-scent-reference__selected-copy p { font-size: 9px; }
+  .naseer-scent-reference__cta { min-height: 43px; }
+  .naseer-scent-reference__preview { width: 205px; min-height: 250px; justify-self: center; }
+  .naseer-scent-reference__benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 18px; }
+  .naseer-scent-reference__benefit { min-height: 105px; padding: 13px 8px; }
+  .naseer-scent-reference__benefit:nth-child(2) > i { display: none; }
+  .naseer-scent-reference__benefit:nth-child(1)::after,
+  .naseer-scent-reference__benefit:nth-child(2)::after {
+    position: absolute;
+    right: 13%;
+    bottom: 0;
+    left: 13%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(216,177,111,.28), transparent);
+    content: "";
+  }
+  .naseer-scent-reference__benefit > i { top: 18%; bottom: 18%; }
+  .naseer-scent-reference__benefit strong { font-size: 13px; }
+  .naseer-scent-reference__benefit span { font-size: 7px; }
+}
+@media (max-width: 380px) {
+  .naseer-scent-reference__container { width: calc(100% - 26px); }
+  .naseer-scent-reference__moods { gap: 5px; }
+  .naseer-scent-reference__moods button { min-height: 82px; padding-inline: 3px; }
+  .naseer-scent-reference__moods button small { font-size: 6px; }
+  .naseer-scent-reference__choice-heading { gap: 6px; font-size: 5.5px; }
+  .naseer-scent-reference__benefit { padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naseer-scent-reference,
+  .naseer-scent-reference *,
+  .naseer-scent-reference *::before,
+  .naseer-scent-reference *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
