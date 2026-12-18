@@ -275,7 +275,7 @@ export default function InteractiveScentFinderSection() {
           <motion.div
             className={"naseer-scent-reference__preview naseer-scent-reference__preview--" + selectedMood.value}
             initial={reduceMotion ? false : { opacity: 0, x: 26, rotate: 3, scale: 0.94 }}
-            whileInView={{ opacity: 1, x: 0, rotate: 0, scale: 1 }}
+            whileInView={{ opacity: 1, x: 0, rotate: 3, scale: 1 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.9, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
             whileHover={reduceMotion ? undefined : { y: -7, rotate: -1, transition: { duration: 0.32 } }}
