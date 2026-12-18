@@ -240,9 +240,20 @@ try {
         const fragranceText = await fragranceEdit.innerText();
         assert(/Warm & Amber/.test(fragranceText) && /Fresh & Aquatic/.test(fragranceText) && /Floral & Woody/.test(fragranceText), `Fragrance Edit is missing a direction at ${viewport.name}`);
         assert(!/\\bTODO\\b|\\[FILL\\]/i.test(fragranceText), `Fragrance Edit exposes an unfinished placeholder at ${viewport.name}`);
+        await fragranceEdit.scrollIntoViewIfNeeded();
         for (let index = 0; index < 3; index += 1) {
           const card = fragranceCards.nth(index);
-          assert(await card.locator("img").evaluate((image) => image.complete && image.naturalWidth > 0), `Fragrance image ${index + 1} failed to load at ${viewport.name}`);
+          const image = card.locator("img");
+          await image.scrollIntoViewIfNeeded();
+          await page.waitForFunction(
+            ({ selector, imageIndex }) => {
+              const target = document.querySelectorAll(selector)[imageIndex];
+              return Boolean(target instanceof HTMLImageElement && target.complete && target.naturalWidth > 0);
+            },
+            { selector: ".naseer-fragrance-card img", imageIndex: index },
+            { timeout: 12000 },
+          );
+          assert(await image.evaluate((element) => element.complete && element.naturalWidth > 0), `Fragrance image ${index + 1} failed to load at ${viewport.name}`);
           assert(await card.getByRole("link").getAttribute("href") === "/collection", `Fragrance card ${index + 1} does not link to collections at ${viewport.name}`);
         }
         await fragranceEdit.evaluate((element) => {
@@ -426,27 +437,55 @@ try {
 
     // Featured products section: card composition, images, actions and animated filters.
     await page.goto(new URL("/", baseUrl).toString(), { waitUntil: "domcontentloaded" });
-    const featuredSection = page.locator(".glass-products");
+    const featuredSection = page.locator(".reference-products");
     await featuredSection.scrollIntoViewIfNeeded();
-    assert(await featuredSection.getByRole("heading", { name: /Shop by Fragrance/i }).isVisible(), "Design D featured products heading is missing");
-    assert(await page.locator(".glass-product-card").count() === 3, "Featured products should show all three glass fragrance cards");
+    assert(await featuredSection.getByRole("heading", { name: /Shop by Fragrance/i }).isVisible(), "Reference-style featured products heading is missing");
+    assert(await page.locator(".glass-products").count() === 0, "Obsolete glass showcase styles are still in the rendered page");
+    assert(await page.locator(".reference-product-card").count() === 3, "Featured products should show all three reference-style fragrance cards");
+    const referenceLayout = await featuredSection.evaluate((section) => {
+      const cards = [...section.querySelectorAll(".reference-product-card")];
+      const filters = section.querySelector(".reference-products__filters");
+      const sectionRect = section.getBoundingClientRect();
+      const filterRect = filters?.getBoundingClientRect();
+      const widths = cards.map((card) => card.getBoundingClientRect().width);
+      return {
+        columns: getComputedStyle(section.querySelector(".reference-products__grid")).gridTemplateColumns,
+        widths,
+        filterCenter: filterRect ? filterRect.left + filterRect.width / 2 : 0,
+        sectionCenter: sectionRect.left + sectionRect.width / 2,
+      };
+    });
+    assert(referenceLayout.widths.length === 3 && Math.min(...referenceLayout.widths) > 0, "Three reference cards do not have visible widths");
+    assert(Math.max(...referenceLayout.widths) - Math.min(...referenceLayout.widths) < 2, "Reference cards are not equal width");
+    assert(Math.abs(referenceLayout.filterCenter - referenceLayout.sectionCenter) < 3, "Reference filter pills are not centered");
     for (let index = 0; index < 3; index += 1) {
-      const card = page.locator(".glass-product-card").nth(index);
-      assert(await card.locator(".glass-product-card__visual").isVisible(), `Glass product image stage ${index + 1} is not visible`);
-      assert(await card.locator(".glass-product-card__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
-      assert(await card.locator(".glass-product-card__details h3").isVisible(), `Product title ${index + 1} is missing`);
-      assert(await card.locator(".glass-product-card__details-link").isVisible(), `Product details action ${index + 1} is missing`);
-      assert(await card.locator(".glass-product-card__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
+      const card = page.locator(".reference-product-card").nth(index);
+      assert(await card.locator(".reference-product-card__visual").isVisible(), `Glass product image stage ${index + 1} is not visible`);
+      assert(await card.locator(".reference-product-card__image--front").evaluate((image) => image.complete && image.naturalWidth > 0), `Product image ${index + 1} failed to load`);
+      assert(await card.locator(".reference-product-card__details h3").isVisible(), `Product title ${index + 1} is missing`);
+      assert(await card.locator(".reference-product-card__image-link").isVisible(), `Product details action ${index + 1} is missing`);
+      assert(await card.locator(".reference-product-card__actions .add-to-cart-button").isVisible(), `Add-to-bag action ${index + 1} is missing`);
     }
     const allFilter = page.getByRole("button", { name: "All", exact: true });
     assert(await allFilter.getAttribute("aria-pressed") === "true", "All fragrances filter should be initially active");
     const warmFilter = page.getByRole("button", { name: "Amber", exact: true });
     await warmFilter.click();
-    await page.waitForFunction(() => document.querySelectorAll(".glass-product-card").length === 1);
-    assert(await page.locator(".glass-product-card").count() === 1, "Amber filter did not reduce the grid to one card");
+    await page.waitForFunction(() => document.querySelectorAll(".reference-product-card").length === 1);
+    assert(await page.locator(".reference-product-card").count() === 1, "Amber filter did not reduce the grid to one card");
     assert(await warmFilter.getAttribute("aria-pressed") === "true", "Amber filter did not expose its active state");
     await allFilter.click();
-    await page.waitForFunction(() => document.querySelectorAll(".glass-product-card").length === 3);
+    await page.waitForFunction(() => document.querySelectorAll(".reference-product-card").length === 3);
+    const woodyFilter = page.getByRole("button", { name: "Woody", exact: true });
+    await woodyFilter.click();
+    await page.waitForFunction(() => document.querySelectorAll(".reference-product-card").length === 1);
+    assert(await woodyFilter.getAttribute("aria-pressed") === "true", "Woody filter did not expose its active state");
+    await allFilter.click();
+    await page.waitForFunction(() => document.querySelectorAll(".reference-product-card").length === 3);
+    const favorite = page.locator(".reference-product-card__favorite").first();
+    await favorite.click();
+    assert(await favorite.getAttribute("aria-pressed") === "true", "Session favorite did not toggle on");
+    await favorite.click();
+    assert(await favorite.getAttribute("aria-pressed") === "false", "Session favorite did not toggle off");
     await featuredSection.screenshot({
       path: path.join(outputDir, `home-featured-products--${viewport.name}.png`),
       animations: "disabled",
