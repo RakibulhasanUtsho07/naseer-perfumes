@@ -10,50 +10,58 @@ import {
   type Variants,
 } from "framer-motion";
 import {
-  ArrowUpRight,
   Droplets,
   Flame,
   Flower2,
+  Heart,
+  Leaf,
   Sparkles,
 } from "lucide-react";
 
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import { products } from "@/data/products";
-import type { CollectionName, FragranceMood } from "@/data/products";
+import type { FragranceMood } from "@/data/products";
 
-type FilterValue = "ALL" | CollectionName;
+type FilterKey = "ALL" | "AMBER" | "AQUATIC" | "FLORAL" | "WOODY";
 
 const categories: {
   label: string;
-  value: FilterValue;
+  value: FilterKey;
   icon?: typeof Flame;
 }[] = [
   { label: "All", value: "ALL" },
-  { label: "Amber", value: "Warm & Amber", icon: Flame },
-  { label: "Aquatic", value: "Fresh & Aquatic", icon: Droplets },
-  { label: "Floral", value: "Floral & Woody", icon: Flower2 },
+  { label: "Amber", value: "AMBER", icon: Flame },
+  { label: "Aquatic", value: "AQUATIC", icon: Droplets },
+  { label: "Floral", value: "FLORAL", icon: Flower2 },
+  { label: "Woody", value: "WOODY", icon: Leaf },
 ];
 
 const moodColors: Record<FragranceMood, string> = {
-  amber: "#c58a48",
-  aquatic: "#59b9cf",
-  "floral-woody": "#d27d9d",
+  amber: "#c98b49",
+  aquatic: "#55b9d3",
+  "floral-woody": "#d27a9b",
 };
 
-const moodCopy: Record<FragranceMood, string> = {
-  amber: "A warm, enveloping direction with a quietly confident presence.",
-  aquatic: "A clear, cool direction shaped around freshness and open space.",
-  "floral-woody": "A softer, more expressive direction with a grounded character.",
+const cardTitles: Record<FragranceMood, string> = {
+  amber: "Amber",
+  aquatic: "Aquatic",
+  "floral-woody": "Floral & Woody",
 };
 
-const cardVariants: Variants = {
-  hidden: { opacity: 0, y: 34, scale: 0.975 },
+const cardSubtitles: Record<FragranceMood, string> = {
+  amber: "Warm · Rich · Elegant",
+  aquatic: "Fresh · Clean · Energetic",
+  "floral-woody": "Floral · Woody · Refined",
+};
+
+const cardReveal: Variants = {
+  hidden: { opacity: 0, y: 28, scale: 0.975 },
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      delay: index * 0.11,
+      delay: index * 0.12,
       duration: 0.72,
       ease: [0.22, 1, 0.36, 1],
     },
@@ -61,74 +69,96 @@ const cardVariants: Variants = {
   exit: {
     opacity: 0,
     y: 18,
-    scale: 0.97,
+    scale: 0.975,
     transition: { duration: 0.22, ease: "easeInOut" },
   },
 };
 
 export default function FeaturedProducts() {
-  const [activeCategory, setActiveCategory] = useState<FilterValue>("ALL");
+  const [activeFilter, setActiveFilter] = useState<FilterKey>("ALL");
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const [savedProducts, setSavedProducts] = useState<string[]>([]);
   const reduceMotion = Boolean(useReducedMotion());
 
-  const filteredProducts = useMemo(
-    () =>
-      activeCategory === "ALL"
-        ? products
-        : products.filter((product) => product.collection === activeCategory),
-    [activeCategory],
-  );
+  const filteredProducts = useMemo(() => {
+    if (activeFilter === "ALL") return products;
+
+    const moodByFilter: Record<Exclude<FilterKey, "ALL">, FragranceMood> = {
+      AMBER: "amber",
+      AQUATIC: "aquatic",
+      FLORAL: "floral-woody",
+      WOODY: "floral-woody",
+    };
+
+    return products.filter((product) => product.mood === moodByFilter[activeFilter]);
+  }, [activeFilter]);
 
   const sectionStyle = {
-    "--glass-active-accent":
-      activeCategory === "ALL"
-        ? "#c6a36f"
+    "--reference-active-accent":
+      activeFilter === "ALL"
+        ? "#d0ad77"
         : moodColors[
-            products.find((product) => product.collection === activeCategory)?.mood ??
-              "amber"
+            activeFilter === "AMBER"
+              ? "amber"
+              : activeFilter === "AQUATIC"
+                ? "aquatic"
+                : "floral-woody"
           ],
   } as CSSProperties;
+
+  function toggleSaved(slug: string) {
+    setSavedProducts((current) =>
+      current.includes(slug)
+        ? current.filter((item) => item !== slug)
+        : [...current, slug],
+    );
+  }
 
   return (
     <section
       id="collection"
-      className="glass-products"
-      aria-labelledby="glass-products-heading"
+      className="reference-products"
+      aria-labelledby="reference-products-heading"
       style={sectionStyle}
     >
-      <div className="glass-products__ambient glass-products__ambient--one" aria-hidden="true" />
-      <div className="glass-products__ambient glass-products__ambient--two" aria-hidden="true" />
-      <div className="glass-products__grid-lines" aria-hidden="true" />
+      <div className="reference-products__ambient reference-products__ambient--amber" aria-hidden="true" />
+      <div className="reference-products__ambient reference-products__ambient--violet" aria-hidden="true" />
+      <div className="reference-products__grain" aria-hidden="true" />
 
-      <div className="container-shell glass-products__container">
+      <div className="container-shell reference-products__container">
         <motion.header
-          className="glass-products__header"
-          initial={reduceMotion ? false : { opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.32 }}
+          className="reference-products__header"
+          initial={reduceMotion ? false : { opacity: 0, y: 22, filter: "blur(7px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, amount: 0.35 }}
           transition={reduceMotion ? { duration: 0 } : { duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="glass-products__eyebrow">
+          <span className="reference-products__eyebrow">
             <i aria-hidden="true" />
-            <Sparkles size={12} strokeWidth={1.5} />
-            THE NASEER COLLECTION
+            OUR COLLECTIONS
             <i aria-hidden="true" />
           </span>
 
-          <h2 id="glass-products-heading">
+          <h2 id="reference-products-heading">
             Shop by <em>Fragrance</em>
           </h2>
           <p>Find the scent that matches your mood and style.</p>
         </motion.header>
 
-        <div className="glass-products__toolbar">
+        <motion.div
+          className="reference-products__filters-wrap"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.58, delay: 0.1 }}
+        >
           <div
-            className="glass-products__filters"
+            className="reference-products__filters"
             role="group"
-            aria-label="Filter fragrances by collection"
+            aria-label="Filter fragrances"
           >
             {categories.map((category) => {
-              const active = activeCategory === category.value;
+              const active = activeFilter === category.value;
               const Icon = category.icon;
 
               return (
@@ -136,42 +166,30 @@ export default function FeaturedProducts() {
                   key={category.value}
                   type="button"
                   className={active ? "is-active" : ""}
-                  onClick={() => setActiveCategory(category.value)}
+                  onClick={() => setActiveFilter(category.value)}
                   aria-pressed={active}
                 >
                   {active && (
                     <motion.span
-                      layoutId="glass-products-active-filter"
-                      className="glass-products__filter-pill"
+                      layoutId="reference-products-active-filter"
+                      className="reference-products__filter-pill"
                       transition={
                         reduceMotion
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 360, damping: 30 }
+                          : { type: "spring", stiffness: 390, damping: 31 }
                       }
                     />
                   )}
-                  {Icon && <Icon size={13} strokeWidth={1.7} />}
+                  {Icon && <Icon size={12} strokeWidth={1.75} aria-hidden="true" />}
                   <span>{category.label}</span>
                 </button>
               );
             })}
           </div>
-
-          <motion.span
-            className="glass-products__count"
-            key={filteredProducts.length}
-            initial={reduceMotion ? false : { opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.24 }}
-            aria-live="polite"
-          >
-            <strong>{String(filteredProducts.length).padStart(2, "0")}</strong>
-            <span>FRAGRANCES</span>
-          </motion.span>
-        </div>
+        </motion.div>
 
         <motion.div
-          className="glass-products__grid"
+          className="reference-products__grid"
           layout={!reduceMotion}
           transition={
             reduceMotion
@@ -189,16 +207,22 @@ export default function FeaturedProducts() {
                 product.images.find((image) => image.view === "angle-45") ??
                 front;
               const failed = failedImages.includes(product.slug);
+              const saved = savedProducts.includes(product.slug);
               const accent = moodColors[product.mood];
+              const title = cardTitles[product.mood];
+              const priceLabel =
+                product.priceBDT === null
+                  ? "Price to be confirmed"
+                  : "৳ " + new Intl.NumberFormat("en-BD").format(product.priceBDT);
 
               return (
                 <motion.article
                   key={product.slug}
                   layout={!reduceMotion}
                   custom={index}
-                  className={"glass-product-card glass-product-card--" + product.mood}
-                  style={{ "--glass-card-accent": accent } as CSSProperties}
-                  variants={cardVariants}
+                  className={"reference-product-card reference-product-card--" + product.mood}
+                  style={{ "--reference-card-accent": accent } as CSSProperties}
+                  variants={cardReveal}
                   initial={reduceMotion ? false : "hidden"}
                   whileInView="visible"
                   viewport={{ once: true, amount: 0.12 }}
@@ -207,45 +231,36 @@ export default function FeaturedProducts() {
                     reduceMotion
                       ? undefined
                       : {
-                          y: -10,
-                          rotateX: 1.05,
-                          rotateY: index === 1 ? -0.8 : 0.8,
+                          y: -8,
+                          rotateX: 1.1,
+                          rotateY: index === 1 ? -0.7 : 0.7,
                           transition: {
-                            duration: 0.38,
+                            duration: 0.4,
                             ease: [0.22, 1, 0.36, 1],
                           },
                         }
                   }
                   whileTap={reduceMotion ? undefined : { scale: 0.994 }}
                 >
-                  <div className="glass-product-card__visual">
-                    <span className="glass-product-card__aura" aria-hidden="true" />
-                    <span className="glass-product-card__aura glass-product-card__aura--secondary" aria-hidden="true" />
-                    <span className="glass-product-card__orbit glass-product-card__orbit--one" aria-hidden="true" />
-                    <span className="glass-product-card__orbit glass-product-card__orbit--two" aria-hidden="true" />
-                    <span className="glass-product-card__light-sweep" aria-hidden="true" />
-
-                    <span className="glass-product-card__index">
-                      N° {product.number}
-                    </span>
-                    <span className="glass-product-card__mood">
-                      <i aria-hidden="true" />
-                      {product.collection}
-                    </span>
+                  <div className="reference-product-card__visual">
+                    <span className="reference-product-card__glow" aria-hidden="true" />
+                    <span className="reference-product-card__orbit reference-product-card__orbit--outer" aria-hidden="true" />
+                    <span className="reference-product-card__orbit reference-product-card__orbit--inner" aria-hidden="true" />
+                    <span className="reference-product-card__light-sweep" aria-hidden="true" />
 
                     <Link
                       href={"/products/" + product.slug}
-                      className="glass-product-card__image-link"
-                      aria-label={"View " + product.name}
+                      className="reference-product-card__image-link"
+                      aria-label={"View " + title + " fragrance details"}
                     >
                       {!failed && front ? (
-                        <div className="glass-product-card__image-stage">
+                        <div className="reference-product-card__image-stage">
                           <Image
                             src={front.src}
                             alt={front.alt}
                             fill
-                            sizes="(max-width: 680px) 88vw, (max-width: 980px) 44vw, 380px"
-                            className="glass-product-card__image glass-product-card__image--front"
+                            sizes="(max-width: 680px) 30vw, (max-width: 1100px) 30vw, 390px"
+                            className="reference-product-card__image reference-product-card__image--front"
                             onError={() =>
                               setFailedImages((current) =>
                                 current.includes(product.slug)
@@ -259,49 +274,41 @@ export default function FeaturedProducts() {
                               src={angle.src}
                               alt=""
                               fill
-                              sizes="(max-width: 680px) 88vw, (max-width: 980px) 44vw, 380px"
-                              className="glass-product-card__image glass-product-card__image--angle"
+                              sizes="(max-width: 680px) 30vw, (max-width: 1100px) 30vw, 390px"
+                              className="reference-product-card__image reference-product-card__image--angle"
                             />
                           )}
                         </div>
                       ) : (
-                        <span className="glass-product-card__fallback">
+                        <span className="reference-product-card__fallback">
                           NASEER
                           <small>PERFUMES</small>
                         </span>
                       )}
                     </Link>
-
-                    <span className="glass-product-card__visual-footer">
-                      <span>SCENT ARCHIVE</span>
-                      <span className="glass-product-card__visual-line" />
-                      <span>0{index + 1} / 03</span>
-                    </span>
                   </div>
 
-                  <div className="glass-product-card__details">
-                    <div className="glass-product-card__collection">
-                      <span>{product.collection.toUpperCase()}</span>
-                      <span className="glass-product-card__collection-dot" />
+                  <div className="reference-product-card__details">
+                    <div className="reference-product-card__heading">
+                      <h3>{title}</h3>
+                      <p>{cardSubtitles[product.mood]}</p>
                     </div>
 
-                    <div className="glass-product-card__title-row">
-                      <h3>{product.name}</h3>
-                      <span className="glass-product-card__number">{product.number}</span>
-                    </div>
-
-                    <p>{moodCopy[product.mood]}</p>
-
-                    <div className="glass-product-card__actions">
-                      <AddToCartButton product={product} />
-                      <Link
-                        href={"/products/" + product.slug}
-                        className="glass-product-card__details-link"
-                        aria-label={"View details for " + product.name}
-                      >
-                        DETAILS
-                        <ArrowUpRight size={15} strokeWidth={1.6} />
-                      </Link>
+                    <div className="reference-product-card__purchase">
+                      <span className="reference-product-card__price">{priceLabel}</span>
+                      <div className="reference-product-card__actions">
+                        <AddToCartButton product={product} iconOnly />
+                        <button
+                          type="button"
+                          className={"reference-product-card__favorite" + (saved ? " is-saved" : "")}
+                          onClick={() => toggleSaved(product.slug)}
+                          aria-label={saved ? "Remove " + title + " from saved items" : "Save " + title + " for this visit"}
+                          aria-pressed={saved}
+                          title={saved ? "Saved for this visit" : "Save for this visit"}
+                        >
+                          <Heart size={13} strokeWidth={1.7} fill={saved ? "currentColor" : "none"} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </motion.article>
@@ -309,24 +316,6 @@ export default function FeaturedProducts() {
             })}
           </AnimatePresence>
         </motion.div>
-
-        <motion.footer
-          className="glass-products__footer"
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.6, delay: 0.12 }}
-        >
-          <span className="glass-products__footer-mark">N.</span>
-          <span className="glass-products__footer-copy">
-            <strong>Find your signature.</strong>
-            <small>THREE DIRECTIONS · ONE PERSONAL EXPRESSION</small>
-          </span>
-          <Link href="/collection">
-            EXPLORE ALL
-            <ArrowUpRight size={15} strokeWidth={1.6} />
-          </Link>
-        </motion.footer>
       </div>
     </section>
   );
