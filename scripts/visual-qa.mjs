@@ -643,17 +643,23 @@ try {
       const cardGrid = section.querySelector(".naseer-discovery-gifting__grid");
       const firstCard = section.querySelector(".naseer-discovery-card");
       const visual = section.querySelector(".naseer-discovery-card__visual");
+      const glow = visual?.querySelector(".naseer-discovery-card__visual-glow");
+      const orbit = visual?.querySelector(".naseer-discovery-card__visual-orbit");
       return {
         backgroundImage: getComputedStyle(section).backgroundImage,
         gridDisplay: cardGrid ? getComputedStyle(cardGrid).display : "missing",
         gridColumns: cardGrid ? getComputedStyle(cardGrid).gridTemplateColumns.split(" ").length : 0,
         cardColumns: firstCard ? getComputedStyle(firstCard).gridTemplateColumns.split(" ").length : 0,
         visualHeight: visual ? getComputedStyle(visual).height : "0px",
+        glowPosition: glow ? getComputedStyle(glow).position : "missing",
+        orbitPosition: orbit ? getComputedStyle(orbit).position : "missing",
       };
     });
     assert(giftingStyles.backgroundImage !== "none", `Discovery & Gifting cinematic background CSS did not load at ${viewport.name}`);
     assert(giftingStyles.gridDisplay === "grid", `Discovery & Gifting layout CSS did not load at ${viewport.name}`);
     assert(giftingStyles.visualHeight !== "0px", `Discovery Set visual stage has no computed height at ${viewport.name}`);
+    assert(giftingStyles.glowPosition === "absolute", `Discovery Set glow layer positioning was overridden at ${viewport.name}`);
+    assert(giftingStyles.orbitPosition === "absolute", `Discovery Set orbit layer positioning was overridden at ${viewport.name}`);
     if (viewport.width > 1040) {
       assert(giftingStyles.gridColumns === 2, `Discovery & Gifting should show two side-by-side showcase cards at ${viewport.name}`);
       assert(giftingStyles.cardColumns === 2, `Discovery Set card should split visual and copy columns at ${viewport.name}`);
