@@ -531,6 +531,7 @@ try {
       const image = document.querySelector(".naseer-scent-reference__preview-bottle");
       return image instanceof HTMLImageElement && image.alt.toLowerCase().includes("fresh aquatic");
     });
+    await page.waitForFunction(() => document.querySelector(".naseer-scent-reference__preview-copy strong")?.textContent?.includes("Fresh & Aquatic"));
     assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Fresh & Aquatic"), "Fresh mood did not update the preview title");
     const discoveryCta = discoverySection.getByRole("link", { name: /Find my fragrance/i });
     assert(await discoveryCta.getAttribute("href") === "/find-your-scent?mood=aquatic", "Scent finder CTA did not carry the selected mood");
@@ -539,12 +540,14 @@ try {
     await floralMood.click();
     assert(await floralMood.getAttribute("aria-pressed") === "true", "Floral mood did not become active");
     assert(await discoverySection.getAttribute("data-active-mood") === "floral-woody", "Selecting Floral did not update the mood state");
+    await page.waitForFunction(() => document.querySelector(".naseer-scent-reference__preview-copy strong")?.textContent?.includes("Floral & Woody"));
     assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Floral & Woody"), "Floral mood did not update the preview title");
 
     const warmMood = discoverySection.locator('button[data-mood="amber"]');
     await warmMood.click();
     assert(await warmMood.getAttribute("aria-pressed") === "true", "Warm mood did not become active");
     assert(await discoverySection.getAttribute("data-active-mood") === "amber", "Selecting Warm did not update the mood state");
+    await page.waitForFunction(() => document.querySelector(".naseer-scent-reference__preview-copy strong")?.textContent?.includes("Warm & Amber"));
     assert((await discoverySection.locator(".naseer-scent-reference__preview-copy strong").innerText()).includes("Warm & Amber"), "Warm mood did not update the preview title");
 
     const composition = await discoverySection.evaluate((section) => {
