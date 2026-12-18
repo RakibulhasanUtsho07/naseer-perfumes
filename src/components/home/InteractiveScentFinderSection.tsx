@@ -223,6 +223,7 @@ export default function InteractiveScentFinderSection() {
                     key={mood.value}
                     type="button"
                     className={selected ? "is-selected" : ""}
+                    data-mood={mood.value}
                     onClick={() => setActiveMood(mood.value)}
                     aria-pressed={selected}
                     whileHover={reduceMotion ? undefined : { y: -4, scale: 1.015 }}
