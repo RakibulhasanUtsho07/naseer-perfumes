@@ -233,47 +233,10 @@ try {
         assert(await page.locator(".aura-hero__actions a").count() === 2, `Hero should show collection and scent-finder actions at ${viewport.name}`);
         assert(await page.locator(".naseer-trust-strip").count() === 0, `Removed feature-count strip should not appear at ${viewport.name}`);
 
-        const fragranceEdit = page.locator(".naseer-fragrance-edit");
-        assert(await fragranceEdit.count() === 1, `Fragrance Edit section is missing at ${viewport.name}`);
+        assert(await page.locator(".naseer-fragrance-edit").count() === 0, `Removed Fragrance Edit section reappeared at ${viewport.name}`);
+        assert(await page.locator(".naseer-experiences").count() === 0, `Removed experience directory reappeared at ${viewport.name}`);
+        assert(await page.locator(".naseer-trust-strip").count() === 0, `Removed numbered trust strip reappeared at ${viewport.name}`);
         assert(await page.locator(".reference-products").count() === 1, `Featured Products section is missing at ${viewport.name}`);
-        const fragranceCards = fragranceEdit.locator(".naseer-fragrance-card");
-        assert(await fragranceCards.count() === 3, `Fragrance Edit should show three collection cards at ${viewport.name}`);
-        const fragranceText = await fragranceEdit.innerText();
-        assert(/Warm & Amber/.test(fragranceText) && /Fresh & Aquatic/.test(fragranceText) && /Floral & Woody/.test(fragranceText), `Fragrance Edit is missing a direction at ${viewport.name}`);
-        assert(!/\\bTODO\\b|\\[FILL\\]/i.test(fragranceText), `Fragrance Edit exposes an unfinished placeholder at ${viewport.name}`);
-        await fragranceEdit.scrollIntoViewIfNeeded();
-        for (let index = 0; index < 3; index += 1) {
-          const card = fragranceCards.nth(index);
-          const image = card.locator("img");
-          await image.scrollIntoViewIfNeeded();
-          await page.waitForFunction(
-            ({ selector, imageIndex }) => {
-              const target = document.querySelectorAll(selector)[imageIndex];
-              return Boolean(target instanceof HTMLImageElement && target.complete && target.naturalWidth > 0);
-            },
-            { selector: ".naseer-fragrance-card img", imageIndex: index },
-            { timeout: 12000 },
-          );
-          assert(await image.evaluate((element) => element.complete && element.naturalWidth > 0), `Fragrance image ${index + 1} failed to load at ${viewport.name}`);
-          assert(await card.getByRole("link").getAttribute("href") === "/collection", `Fragrance card ${index + 1} does not link to collections at ${viewport.name}`);
-        }
-        await fragranceEdit.evaluate((element) => {
-          const headerHeight = document.querySelector(".aura-navbar")?.getBoundingClientRect().height ?? 72;
-          const sectionTop = element.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: Math.max(0, sectionTop - headerHeight), behavior: "instant" });
-        });
-        await page.waitForFunction(() => {
-          const section = document.querySelector(".naseer-fragrance-edit");
-          const header = document.querySelector(".aura-navbar");
-          if (!section || !header) return false;
-          const expectedTop = header.getBoundingClientRect().height;
-          return Math.abs(section.getBoundingClientRect().top - expectedTop) < 2;
-        });
-        await page.waitForTimeout(850);
-        const sectionScreenshotPath = path.join(outputDir, `home-fragrance-edit--${viewport.name}.png`);
-        await page.screenshot({ path: sectionScreenshotPath });
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-        await page.waitForFunction(() => window.scrollY === 0);
 
         const headerGeometry = await page.locator(".aura-navbar").evaluate((element) => {
           const rect = element.getBoundingClientRect();
@@ -592,6 +555,23 @@ try {
     assert(await signatureSection.locator(".naseer-brand-signature__stage").isVisible(), "Signature bottle stage is missing");
     assert(await signatureSection.locator(".naseer-brand-signature__feature").count() === 4, "Signature story must render four navigation feature cards");
     assert(await signatureSection.getByRole("link", { name: /Explore Our Story/i }).getAttribute("href") === "/our-story", "Signature story CTA does not point to the story page");
+    const signatureStyles = await signatureSection.evaluate((section) => {
+      const sectionStyle = getComputedStyle(section);
+      const main = section.querySelector(".naseer-brand-signature__main");
+      const stage = section.querySelector(".naseer-brand-signature__stage");
+      const featureGrid = section.querySelector(".naseer-brand-signature__features");
+      return {
+        backgroundImage: sectionStyle.backgroundImage,
+        backgroundColor: sectionStyle.backgroundColor,
+        mainDisplay: main ? getComputedStyle(main).display : "missing",
+        mainColumns: main ? getComputedStyle(main).gridTemplateColumns : "missing",
+        stageHeight: stage ? getComputedStyle(stage).height : "0px",
+        featureColumns: featureGrid ? getComputedStyle(featureGrid).gridTemplateColumns : "missing",
+      };
+    });
+    assert(signatureStyles.backgroundImage !== "none", `Signature story background styling is missing at ${viewport.name}: ${JSON.stringify(signatureStyles)}`);
+    assert(signatureStyles.mainDisplay === "grid", `Signature story composition CSS did not load at ${viewport.name}: ${JSON.stringify(signatureStyles)}`);
+    assert(signatureStyles.stageHeight !== "0px", `Signature bottle stage has no computed height at ${viewport.name}`);
     const signatureBottle = signatureSection.locator(".naseer-brand-signature__bottle-image");
     await page.waitForFunction(() => {
       const image = document.querySelector(".naseer-brand-signature__bottle-image");
