@@ -231,6 +231,7 @@ try {
         assert(await page.locator(".aura-hero__bottle").isVisible(), `Hero bottle is missing at ${viewport.name}`);
         assert(await page.locator(".aura-hero__orbit--outer").count() === 1, `Hero orbit animation layer is missing at ${viewport.name}`);
         assert(await page.locator(".aura-hero__actions a").count() === 2, `Hero should show collection and scent-finder actions at ${viewport.name}`);
+        assert(await page.locator(".naseer-trust-strip").count() === 0, `Removed feature-count strip should not appear at ${viewport.name}`);
 
         const fragranceEdit = page.locator(".naseer-fragrance-edit");
         assert(await fragranceEdit.count() === 1, `Fragrance Edit section is missing at ${viewport.name}`);
