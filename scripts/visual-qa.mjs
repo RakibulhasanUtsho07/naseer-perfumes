@@ -620,6 +620,52 @@ try {
       animations: "disabled",
     });
 
+    // Cinematic Discovery Set & Gifting showcase: exact content, links, images and layout.
+    const giftingSection = page.locator(".naseer-discovery-gifting");
+    await giftingSection.scrollIntoViewIfNeeded();
+    assert(await giftingSection.getByRole("heading", { name: /Discover something worth remembering/i }).isVisible(), "Discovery & Gifting heading is missing");
+    assert(await giftingSection.locator(".naseer-discovery-card").count() === 1, "Discovery Set concept card is missing");
+    assert(await giftingSection.locator(".naseer-gifting-card").count() === 1, "Gifting concept card is missing");
+    assert(await giftingSection.locator(".naseer-discovery-gifting__benefit").count() === 4, "Discovery & Gifting benefit strip must contain four items");
+    assert((await giftingSection.locator(".naseer-discovery-card__status").innerText()).includes("IN DEVELOPMENT"), "Discovery Set availability must remain clearly marked as pending");
+    assert((await giftingSection.locator(".naseer-gifting-card__status").innerText()).includes("ENQUIRE"), "Gifting options must not imply confirmed availability");
+    assert(await giftingSection.locator(".naseer-discovery-card__link").getAttribute("href") === "/contact", "Discovery Set enquiry should link to contact");
+    assert(await giftingSection.locator(".naseer-gifting-card__link").getAttribute("href") === "/contact", "Gifting enquiry should link to contact");
+
+    const giftBottle = giftingSection.locator(".naseer-gifting-card__bottle-image");
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".naseer-gifting-card__bottle-image");
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+    }, null, { timeout: 12000 });
+    assert(await giftBottle.evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0), "Gifting bottle image failed to load");
+
+    const giftingStyles = await giftingSection.evaluate((section) => {
+      const cardGrid = section.querySelector(".naseer-discovery-gifting__grid");
+      const firstCard = section.querySelector(".naseer-discovery-card");
+      const visual = section.querySelector(".naseer-discovery-card__visual");
+      return {
+        backgroundImage: getComputedStyle(section).backgroundImage,
+        gridDisplay: cardGrid ? getComputedStyle(cardGrid).display : "missing",
+        gridColumns: cardGrid ? getComputedStyle(cardGrid).gridTemplateColumns.split(" ").length : 0,
+        cardColumns: firstCard ? getComputedStyle(firstCard).gridTemplateColumns.split(" ").length : 0,
+        visualHeight: visual ? getComputedStyle(visual).height : "0px",
+      };
+    });
+    assert(giftingStyles.backgroundImage !== "none", `Discovery & Gifting cinematic background CSS did not load at ${viewport.name}`);
+    assert(giftingStyles.gridDisplay === "grid", `Discovery & Gifting layout CSS did not load at ${viewport.name}`);
+    assert(giftingStyles.visualHeight !== "0px", `Discovery Set visual stage has no computed height at ${viewport.name}`);
+    if (viewport.width > 1040) {
+      assert(giftingStyles.gridColumns === 2, `Discovery & Gifting should show two side-by-side showcase cards at ${viewport.name}`);
+      assert(giftingStyles.cardColumns === 2, `Discovery Set card should split visual and copy columns at ${viewport.name}`);
+    }
+    if (viewport.width <= 620) {
+      assert(giftingStyles.cardColumns === 1, `Discovery & Gifting cards should stack vertically on mobile at ${viewport.name}`);
+    }
+    await giftingSection.screenshot({
+      path: path.join(outputDir, `home-discovery-gifting--${viewport.name}.png`),
+      animations: "disabled",
+    });
+
     // Complete the four-step scent quiz and validate both recommendation paths.
     await page.goto(new URL("/find-your-scent?mood=aquatic", baseUrl).toString(), { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Everyday" }).click();
