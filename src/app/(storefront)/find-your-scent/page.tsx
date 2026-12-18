@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import FindScentQuiz from "@/components/quiz/FindScentQuiz";
@@ -13,7 +14,7 @@ type FindYourScentPageProps = {
   searchParams: Promise<{ mood?: string | string[] }>;
 };
 
-export default async function FindYourScentPage({ searchParams }: FindYourScentPageProps) {
+async function FindScentQuizWithMood({ searchParams }: FindYourScentPageProps) {
   const params = await searchParams;
   const requestedMood = Array.isArray(params.mood) ? params.mood[0] : params.mood;
   const initialMood: FragranceMood | undefined =
@@ -22,4 +23,26 @@ export default async function FindYourScentPage({ searchParams }: FindYourScentP
       : undefined;
 
   return <FindScentQuiz initialMood={initialMood} />;
+}
+
+function FindScentLoading() {
+  return (
+    <main className="scent-quiz-page">
+      <div className="scent-quiz-shell">
+        <div className="scent-quiz-heading">
+          <span>THE NASEER SCENT FINDER</span>
+          <h1>Find the scent<br /><em>that feels like you.</em></h1>
+          <p>Preparing your fragrance discovery…</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function FindYourScentPage({ searchParams }: FindYourScentPageProps) {
+  return (
+    <Suspense fallback={<FindScentLoading />}>
+      <FindScentQuizWithMood searchParams={searchParams} />
+    </Suspense>
+  );
 }
