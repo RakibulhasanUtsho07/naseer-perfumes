@@ -501,13 +501,40 @@ try {
       path: path.join(outputDir, `home-featured-products--${viewport.name}.png`),
       animations: "disabled",
     });
+    
+    // Interactive scent discovery: mood selection, responsive visual and quiz hand-off.
+    const discoverySection = page.locator(".naseer-scent-discovery");
+    await discoverySection.scrollIntoViewIfNeeded();
+    assert(await discoverySection.getByRole("heading", { name: /Find the scent that feels like you/i }).isVisible(), "Interactive scent discovery heading is missing");
+    assert(await page.locator(".naseer-scent-discovery__moods button").count() === 3, "Scent discovery should expose three mood choices");
+    assert(await discoverySection.locator(".naseer-scent-discovery__moods button[aria-pressed='true']").count() === 1, "Scent discovery must have exactly one active mood");
+    const freshMood = discoverySection.getByRole("button", { name: "Fresh", exact: true });
+    await freshMood.click();
+    assert(await freshMood.getAttribute("aria-pressed") === "true", "Fresh mood did not become active");
+    assert(await discoverySection.getAttribute("data-active-mood") === "aquatic", "Selecting Fresh did not update the visual mood");
+    const discoveryCta = discoverySection.getByRole("link", { name: /Find my fragrance/i });
+    assert(await discoveryCta.getAttribute("href") === "/find-your-scent?mood=aquatic", "Scent finder CTA did not carry the selected mood");
+    const floralMood = discoverySection.getByRole("button", { name: "Floral", exact: true });
+    await floralMood.click();
+    assert(await floralMood.getAttribute("aria-pressed") === "true", "Floral mood did not become active");
+    assert(await discoverySection.getAttribute("data-active-mood") === "floral-woody", "Selecting Floral did not update the visual mood");
+    const warmMood = discoverySection.getByRole("button", { name: "Warm", exact: true });
+    await warmMood.click();
+    assert(await warmMood.getAttribute("aria-pressed") === "true", "Warm mood did not become active");
+    assert(await discoverySection.getAttribute("data-active-mood") === "amber", "Selecting Warm did not update the visual mood");
+    await discoverySection.screenshot({
+      path: path.join(outputDir, `home-scent-discovery--${viewport.name}.png`),
+      animations: "disabled",
+    });
+
 
     // Complete the four-step scent quiz and validate both recommendation paths.
-    await page.goto(new URL("/find-your-scent", baseUrl).toString(), { waitUntil: "domcontentloaded" });
+    await page.goto(new URL("/find-your-scent?mood=aquatic", baseUrl).toString(), { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Everyday" }).click();
     await page.getByRole("button", { name: "CONTINUE" }).click();
     await page.getByRole("button", { name: "Summer" }).click();
     await page.getByRole("button", { name: "CONTINUE" }).click();
+    assert(await page.getByRole("button", { name: "Fresh & Aquatic" }).getAttribute("aria-pressed") === "true", "Selected mood from the homepage was not prefilled in the quiz");
     await page.getByRole("button", { name: "Warm & Amber" }).click();
     await page.getByRole("button", { name: "CONTINUE" }).click();
     await page.getByRole("button", { name: "Soft" }).click();
