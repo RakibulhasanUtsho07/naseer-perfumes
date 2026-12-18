@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -95,6 +95,17 @@ export default function FindScentQuiz() {
   const [answers, setAnswers] = useState<ScentQuizAnswers>(initialAnswers);
   const [showResults, setShowResults] = useState(false);
   const reduceMotion = Boolean(useReducedMotion());
+
+  useEffect(() => {
+    const requestedMood = new URLSearchParams(window.location.search).get("mood");
+    if (
+      requestedMood === "amber" ||
+      requestedMood === "aquatic" ||
+      requestedMood === "floral-woody"
+    ) {
+      setAnswers((current) => ({ ...current, mood: requestedMood }));
+    }
+  }, []);
   const step = steps[stepIndex];
   const progress = showResults ? 100 : ((stepIndex + 1) / steps.length) * 100;
 
