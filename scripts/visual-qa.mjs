@@ -585,6 +585,61 @@ try {
       animations: "disabled",
     });
 
+    // Reference-matched Brand Story / Our Signature section directly follows the scent finder.
+    const signatureSection = page.locator(".naseer-brand-signature");
+    await signatureSection.scrollIntoViewIfNeeded();
+    assert(await signatureSection.getByRole("heading", { name: /A Fragrance Beyond Time/i }).isVisible(), "Signature story heading is missing");
+    assert(await signatureSection.locator(".naseer-brand-signature__stage").isVisible(), "Signature bottle stage is missing");
+    assert(await signatureSection.locator(".naseer-brand-signature__feature").count() === 4, "Signature story must render four navigation feature cards");
+    assert(await signatureSection.getByRole("link", { name: /Explore Our Story/i }).getAttribute("href") === "/our-story", "Signature story CTA does not point to the story page");
+    const signatureBottle = signatureSection.locator(".naseer-brand-signature__bottle-image");
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".naseer-brand-signature__bottle-image");
+      return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+    }, null, { timeout: 12000 });
+    assert(await signatureBottle.evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0), "Signature bottle image failed to load");
+
+    const sectionOrder = await page.evaluate(() => {
+      const scent = document.querySelector(".naseer-scent-reference");
+      const story = document.querySelector(".naseer-brand-signature");
+      const gifting = document.querySelector(".naseer-discovery-gifting");
+      return Boolean(scent && story && gifting && scent.compareDocumentPosition(story) & Node.DOCUMENT_POSITION_FOLLOWING && story.compareDocumentPosition(gifting) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    assert(sectionOrder, "Homepage order must be Scent Finder, Signature Story, then Discovery & Gifting");
+
+    const signatureLayout = await signatureSection.evaluate((section) => {
+      const bounds = (selector) => {
+        const element = section.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+      };
+      return {
+        copy: bounds(".naseer-brand-signature__copy"),
+        stage: bounds(".naseer-brand-signature__stage"),
+        featureGrid: bounds(".naseer-brand-signature__features"),
+        gridColumns: getComputedStyle(section.querySelector(".naseer-brand-signature__features")).gridTemplateColumns.split(" ").length,
+      };
+    });
+    for (const [name, bounds] of Object.entries({ copy: signatureLayout.copy, stage: signatureLayout.stage, featureGrid: signatureLayout.featureGrid })) {
+      assert(Boolean(bounds && bounds.width > 0 && bounds.height > 0), `Signature story ${name} region is not visible at ${viewport.name}`);
+    }
+    if (viewport.width > 760) {
+      assert(signatureLayout.copy.right <= signatureLayout.stage.left + 5, `Signature copy and bottle stage overlap at ${viewport.name}`);
+      assert(signatureLayout.gridColumns === 4, `Signature feature cards should be a four-column row at ${viewport.name}`);
+    } else {
+      assert(signatureLayout.gridColumns === 2, `Signature feature cards should become a two-column grid at ${viewport.name}`);
+    }
+    for (let index = 0; index < 4; index += 1) {
+      const featureLink = signatureSection.locator(".naseer-brand-signature__feature-link").nth(index);
+      assert(await featureLink.isVisible(), `Signature feature link ${index + 1} is missing`);
+      assert(Boolean(await featureLink.getAttribute("href")), `Signature feature link ${index + 1} is missing a destination`);
+    }
+    await signatureSection.screenshot({
+      path: path.join(outputDir, `home-brand-signature--${viewport.name}.png`),
+      animations: "disabled",
+    });
+
     // Complete the four-step scent quiz and validate both recommendation paths.
     await page.goto(new URL("/find-your-scent?mood=aquatic", baseUrl).toString(), { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Everyday" }).click();
